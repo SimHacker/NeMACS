@@ -1,0 +1,9 @@
+
+If you answer TRUE to this question you will customize your sources to
+generate an Emacs that uses the generic terminal driver for all terminal types
+that have no "wired" driver of their own.  If you answer FALSE no generic
+driver will be compiled in, so the Emacs will only work with terminals for
+which it has wired drivers.
+The default answer to this question it TRUE, allowing the use of the general
+terminal drivers (termcap).
+

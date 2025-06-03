@@ -1,0 +1,590 @@
+%
+%               @(#) demomenu.ps 9.4 88/01/19
+%
+%  This contains the demos that appear in the root menu.
+%  This file must be read in *after* the root menu is created;
+%  because it installs itself in it via "insertitem" calls.
+%
+
+
+% filename options => -
+% Take a filename and construct the command line
+%       pp options $NEWSHOME/smi/filename
+% and then do forkunix on it.
+
+/RunPSview {
+    (psview ) exch append ( ) append (NEWSHOME) getenv append
+    (/smi/) append exch append
+    forkunix
+} def
+
+
+% images menu. pullright from demomenu.
+/imagesmenu [
+   (Display Scanned Image) { (imagedemo) RunDemoPshScript }
+   (Image Rotate)       { (rotate) RunDemoPshScript }
+   (Image Scale)        { (imagescale) RunDemoPshScript }
+   (Image Stencil)      { (stencil) RunDemoPshScript} 
+   (Image Spin)         { (imagespin) RunDemoPshScript} 
+   (Catalyst)           { (catalyst) RunDemoPshScript } 
+] /new DefaultMenu send def
+
+% games menu. pullright from demomenu.
+/gamesmenu [
+    (Go)                { (go) RunDemoProgram }
+    (Backgammon)        { (gammon -f) RunDemoProgram }
+] /new DefaultMenu send def
+
+% text menu. pullright from demomenu.
+/textmenu [
+    (Text)              { (text) RunDemoPshScript } 
+    (Text (scaled))     { (scaledtext) RunDemoPshScript } 
+    (Language Demo)     { (languagedemo) RunDemoPshScript }
+    (IconBrowse)        { (iconbrowser) RunDemoPshScript }
+] /new DefaultMenu send def
+
+% preview menu. pullright from demomenu
+/previewmenu [
+    (Golfer)            { (golfart.mac) () RunPSview }
+    (Rose)              { (roseart.mac) () RunPSview }
+    (Shuttle)           { (columbia.ps) (-0,.5-8.5,6 -B) RunPSview } 
+    (Nozzle)            { (nozzle.ps) (-0,.7-8.5,5.2 -B) RunPSview }
+    (Overview)          { (overview.ps) (-s -B) RunPSview }
+] /new DefaultMenu send def
+
+% Animation menu. pullright from demomenu.
+/animationmenu [
+    (Bounce)            { (bounce) RunDemoPshScript }
+    (Spin)              { (spin) RunDemoPshScript }
+    (Wink)              { (wink) RunDemoPshScript }
+    (Icosahedron)       { (ico) RunDemoProgram } 
+    (Icosahedron screensaver)   { (ico -s) RunDemoProgram } 
+] /new DefaultMenu send def
+
+% Color menu. pullright from demomenu.
+/colormenu [
+    (Color Cube)        { (colorcube) RunDemoPshScript } 
+    (Color Wheel)       { (colorwheel) RunDemoPshScript } 
+    (Color Names)       { (colornames) RunDemoPshScript } 
+] /new DefaultMenu send def
+
+% Line Drawing menu. pullright from demomenu.
+/linedrawingmenu [
+    (Escher's fish)     { (fish) RunDemoPshScript }
+    (Lines)             { (lines) RunDemoPshScript } 
+    (Rubber-band)       { (rubber) RunDemoProgram } 
+    (Vectors)           { (vectors) RunDemoPshScript }
+    (World)             { (world) RunDemoPshScript }
+] /new DefaultMenu send def
+
+% Miscellaneous menu. pullright from demomenu.
+/miscmenu [
+    (Flags)             { (flags) RunDemoPshScript } 
+    UserProfile /UIModule get /liteUI eq {
+        (Item Demo)             { (itemdemo) RunDemoPshScript }
+    } if
+    (Pie Chart)         { (piechart) RunDemoPshScript } 
+    (Spiral)            { (spiral) RunDemoPshScript }
+%    (Mac Demo)         { (macdemo) RunDemoPshScript }
+] /new DefaultMenu send def
+
+%  X menu.  pullright from demomenu.
+/Xmenuitem 1 def
+
+/xstartserver {
+    % do "setenv DISPLAY `hostname`:1"
+    (DISPLAY) localhostname (:1) append putenv
+    
+    /XServerPid where not {             % is the server already running?
+        /XServerDict where not {        % is the X emulator loaded yet?
+            (NeWS/X10.ps) run
+        } {
+            pop
+        } ifelse
+        xserver                         % start the X interpreter
+        % This sometimes dies in the menu code:
+        % Xmenuitem (Kill X Server) {xkillserver} /changeitem xdemomenu send
+    } {
+        pop
+    } ifelse
+} def
+
+/xtoggledebugging {
+    /DebuggingX? where {
+        dup /DebuggingX? get not /DebuggingX? exch put
+    } {
+        systemdict /DebuggingX? true put
+    } ifelse
+} def
+
+/xkillserver {
+    /XServerPid where {         % is the server already running?
+        pop XServerDict /XShutDownServer get exec
+        % This sometimes dies in the menu code:
+        % Xmenuitem (Start X Server) {xstartserver} /changeitem xdemomenu send
+    } if
+} def
+
+
+% (string) => -
+/xrundemo {
+    xstartserver                        % start the server if necessary
+    pause
+    {
+        (NEWSHOME) getenv (/demo/) append
+        exch append
+        forkunix
+    } stopped pop
+} def
+
+
+/xdemosubmenu [
+    (Analog Clock)              { (xclock -analog) xrundemo }
+    (Load Average)              { (xload) xrundemo }
+%    (bounce)                   { (xdemo bounce) xrundemo }
+%    (circle)                   { (xdemo circle) xrundemo }
+%    (circles)                  { (xdemo circles) xrundemo }
+%    (lines)                    { (xdemo lines) xrundemo }
+%    (plaid)                    { (xdemo plaid) xrundemo }
+%    (qix)                      { (xdemo qix) xrundemo }
+%    (slide)                    { (xdemo slide) xrundemo }
+%    (star)                     { (xdemo star) xrundemo }
+%    (tetra)                    { (xdemo tetra) xrundemo }
+%    (web)                      { (xdemo web) xrundemo }
+] /new DefaultMenu send def
+
+/xdemomenu [
+    (Run a Demo =>)             xdemosubmenu
+    (Kill X Server)             { xkillserver }
+] /new DefaultMenu send def
+
+% main demo menu.  pullright from root menu.
+/rootdemomenu [
+    (Animation =>)      animationmenu 
+    (Color =>)          colormenu 
+    (Games =>)          gamesmenu 
+    (Images =>)         imagesmenu 
+    (Line Drawing =>)   linedrawingmenu 
+    (Miscellaneous =>)  miscmenu 
+    (Previewer =>)      previewmenu
+    (Text =>)           textmenu 
+    (X.10 Demos =>)     xdemomenu 
+] /new DefaultMenu send def
+
+% window madness
+/IconBounce {
+         {
+            20 dict begin
+            gsave framebuffer setcanvas clippath pathbbox grestore
+            /ury exch def
+            /urx exch def
+            /lly exch def
+            /llx exch def
+            /BounceX 32 random mul 16 sub dup 0 eq { pop 3 } if def
+            /BounceY 32 random mul 16 sub dup 0 eq { pop 3 } if def
+            createevent dup /Name /ContinueBounce put expressinterest
+            createevent dup /Name /ContinueBounce put
+            { 
+              dup begin
+                  /TimeStamp currenttime def
+                  /Process currentprocess def
+              end sendevent
+              awaitevent
+              StopBouncing { exit } if
+              Iconic? not { exit } if
+              IconX BounceX add
+              dup llx lt { pop llx /BounceX BounceX neg def } if
+              dup urx IconWidth sub ge {
+                pop urx IconWidth sub /BounceX BounceX neg def
+              } if
+              IconY BounceY add
+              dup lly lt { pop lly /BounceY BounceY neg def } if
+              dup ury IconHeight sub ge {
+                pop ury IconHeight sub /BounceY BounceY neg def
+              } if
+              /move self send
+            } loop
+            end
+         } fork
+} def
+
+/WindowBounce {
+         {
+            20 dict begin
+            gsave framebuffer setcanvas clippath pathbbox grestore
+            /ury exch def
+            /urx exch def
+            /lly exch def
+            /llx exch def
+            /BounceX 32 random mul 16 sub dup 0 eq { pop 3 } if def
+            /BounceY 32 random mul 16 sub dup 0 eq { pop 3 } if def
+            createevent dup /Name /ContinueBounce put expressinterest
+            createevent dup /Name /ContinueBounce put
+            { 
+              dup begin
+                  /TimeStamp currenttime def
+                  /Process currentprocess def
+              end sendevent
+              awaitevent
+              StopBouncing { exit } if
+              Iconic? { exit } if
+              FrameX BounceX add
+              dup llx lt { pop llx /BounceX BounceX neg def } if
+              dup urx FrameWidth sub ge {
+                pop urx FrameWidth sub /BounceX BounceX neg def
+              } if
+              FrameY BounceY add
+              dup lly lt { pop lly /BounceY BounceY neg def } if
+              dup ury FrameHeight sub ge {
+                pop ury FrameHeight sub /BounceY BounceY neg def
+              } if
+              /move self send
+            } loop
+            end
+         } fork
+} def
+
+/CornerWindow { 
+    gsave
+    framebuffer setcanvas clippath pathbbox
+    grestore
+    dup 2 div FrameY FrameHeight 2 div add lt { 
+        % upper half screen
+        exch dup 2 div FrameX FrameWidth 2 div add lt { 
+            % upper right quad
+            FrameWidth sub exch FrameHeight sub 4 -2 roll pop pop
+            /move self send
+        } { 
+            % upper left quad
+            pop FrameHeight sub
+            exch pop /move self send
+        } ifelse
+    } { 
+        % lower half screen
+        exch dup 2 div FrameX FrameWidth 2 div add lt { 
+            % lower right quad
+            FrameWidth sub exch pop
+            3 -1 roll pop exch
+            /move self send
+        } { 
+            % lower left quad
+            pop pop /move self send
+        } ifelse
+    } ifelse
+} def
+/TidyIcon {
+    CurrentIconX CurrentIconY /move self send
+    /CurrentIconX CurrentIconX IconWidth add 4 add
+    dup gsave
+    framebuffer setcanvas clippath pathbbox
+    grestore
+    pop
+    4 -2 roll pop pop
+    gt { /CurrentIconY CurrentIconY IconHeight add 4 add store pop 0 } if
+    store
+} def
+
+/bouncemenu [
+    (Windows)   { systemdict /StopBouncing false put {WindowBounce} AllWin } 
+    (Icons)     { systemdict /StopBouncing false put {IconBounce} AllWin } 
+    (All)       { systemdict /StopBouncing false put
+                  {Iconic? { IconBounce } { WindowBounce } ifelse} AllWin } 
+    (Stop)      { systemdict /StopBouncing true put } 
+] /new DefaultMenu send def
+
+/rootwindowmadnessmenu [
+    (Zap)       { {ClassName /JournalControlWindow ne
+                      {/destroy self send} if} AllWin } 
+    (Open)      { {Iconic? {/flipiconic self send} if} AllWin }
+    (Close)     { {Iconic? not {/flipiconic self send} if} AllWin }
+    (Flip)      { {/flipiconic self send} AllWin }
+    (Tidy)      { systemdict /CurrentIconX 0 put
+                  systemdict /CurrentIconY 0 put
+                  {Iconic? { TidyIcon } { CornerWindow } ifelse} AllWin } 
+    (Here)      { {getfbclick /move self send} AllWin }
+    (Drop)      { {Iconic? {IconX} {FrameX} ifelse 0 /move self send} AllWin}
+    (Top)       { {Iconic? {IconX} {FrameX} ifelse
+                   gsave framebuffer setcanvas clippath pathbbox grestore
+                   4 1 roll pop pop pop /move self send
+                  } AllWin }
+    (Bounce=>)  bouncemenu
+] /new DefaultMenu send def
+
+%  This contains the SunView 1 based programs that appear in the root menu.
+/sunview1_TERMCAP (/etc/termcap) def % NeWS's TERMCAP is some thing strange
+/sunview1_TERM (sun) def             % NeWS's TERM is PostScript
+
+/fork_sunview1_tty {    % Fork a SunView 1 program that has a ttysw
+                        % (string that is the Unix command) => -
+    10 dict begin % Local storage
+    /CommandName exch def
+    % Need to set sun as the TERM type because current TERM is PostScript
+    /TERMTmp { (TERM) getenv } stopped { pop sunview1_TERM } if def
+    (TERM) sunview1_TERM putenv
+    /TERMCAPTmp { (TERMCAP) getenv } stopped { pop sunview1_TERMCAP } if def
+    (TERMCAP) sunview1_TERMCAP putenv
+    % Fork program
+    CommandName forkunix
+    % Restore TERM (and TERMCAP)
+    (TERM) TERMTmp putenv
+    (TERMCAP) TERMCAPTmp putenv
+    end
+} def
+%       at startup, we don't know if selection_svc is there,
+%       so this proc checks & starts it if necessary
+/sv1selectionsvc {              %       --  =>  --
+    (ensure_sel_svc 10) forkunix
+} def
+/sv1applicationsmenu [
+    (shelltool)             { sv1selectionsvc (shelltool) fork_sunview1_tty }
+    (cmdtool)               { sv1selectionsvc (cmdtool) fork_sunview1_tty }
+    (mailtool)              { sv1selectionsvc (mailtool) forkunix }
+    (textedit)              { sv1selectionsvc (textedit) forkunix }
+    (defaultsedit)          { sv1selectionsvc (defaultsedit) forkunix }
+    (iconedit)              { sv1selectionsvc (iconedit) forkunix }
+    (dbxtool)               { sv1selectionsvc (dbxtool) forkunix }
+    (perfmeter)             { (perfmeter) forkunix }
+    (clock)                 { (clock) forkunix }
+    (gfxtool)               { sv1selectionsvc (gfxtool) fork_sunview1_tty }
+    (console)               { sv1selectionsvc (cmdtool -C) fork_sunview1_tty }
+    (lockscreen)            { sv1selectionsvc (lockscreen) forkunix }
+    (Default .suntools)     {
+        sv1selectionsvc
+        (cmdtool -Wp 0 0 -WP 0 0 -Wh 3 -Ww 80 -Wl CONSOLE -WL console -C)
+        fork_sunview1_tty
+        (perfmeter -Wp 652 0 -WP 652 0 -Ws 64 64 -s 3) forkunix
+        (shelltool -Wp 0 71 -WP 720 0 -Wi -Wh 44 -Ww 80) fork_sunview1_tty
+        (textedit -Wp 259 98 -WP 788 0 -Wi) forkunix
+        (mailtool -Wp 492 71 -WP 856 0 -Wi) forkunix
+    }
+] /new DefaultMenu send def
+
+/sv1seltransmenu [
+    (NeWS to SunView Shelf) { (news2sv_put) forkunix }
+    (SunView to NeWS Shelf) { (sv2news_put) forkunix }
+] /new DefaultMenu send def
+
+/sunview1menu [
+    (Selection Transfer =>) sv1seltransmenu
+    (Applications =>)       sv1applicationsmenu
+] /new DefaultMenu send def
+% backgrounds
+% used in GroupPaintRoot
+/Sunlogo { % x y s = -
+ 3 1 roll               % s x y
+ gsave translate        % s
+ dup scale              % -
+ 45 rotate
+        /Uchar {
+                newpath
+                 -.1 0 moveto
+                 0 0 .1 180 360 arc
+                 0 2.9 rlineto
+                 .8 0 rlineto
+                 0 -2.9 rlineto
+                 0 0 .9 0 180 arcn
+                 0 2.9 rlineto
+                 .8 0 rlineto
+                closepath
+                fill
+                } def
+        /2Uchar { Uchar gsave 4 4 translate Uchar grestore
+                } def
+        4 { 2Uchar 6 0 translate 90 rotate } repeat
+ grestore
+} def
+
+/&PaintRootTemp 30 dict def
+
+/PlainPaintRoot /PaintRoot load def
+
+/GroupPaintRoot {
+    //&PaintRootTemp begin
+    gsave
+    framebuffer setcanvas
+        .9 monochromecanvas {setgray} {.4 1 sethsbcolor} ifelse
+    clippath fill
+        getcanvasshape setpath pathbbox scale pop pop
+        1 monochromecanvas {setgray} {0 0 setrgbcolor} ifelse
+    0 .9 .5 .1 rectpath fill
+        gsave .79 .05 translate .7813 1 scale
+        .8 monochromecanvas {setgray} {.8 .8 setrgbcolor} ifelse
+        0 0 .05 Sunlogo
+        grestore
+        0 monochromecanvas {setgray} {1 1 setrgbcolor} ifelse
+        /Times-Bold findfont .027 scalefont setfont
+        .11 .91 moveto (NeWS Window System) show
+         monochromecanvas {.5 setgray} {1 1 0 setrgbcolor} ifelse
+        /Times-Roman findfont .018 scalefont setfont
+        .11 .94 moveto (S  U  N    M  I  C  R  O  S  Y  S  T  E  M  S ,  I  N  C .) show
+    grestore
+    end
+} def
+
+% Flip between SunView and Play user interface style.
+%/SunViewFont           /Courier-Bold findfont 12 scalefont def
+/SunViewFont            /Screen-Bold findfont 12 scalefont def
+/flipsunview { % swaps between sunview & defaults.
+    flipdefaultwindowstyle
+    flipdefaultmenustyle
+    /rootmenu /flipstyle rootmenu send store
+} def
+/flipdefaultmenustyle { % - => - (Flips default menu style)
+    /DefaultMenu
+        DefaultMenu SunViewMenu eq {LitePullRightMenu} {SunViewMenu} ifelse
+        store
+} def
+/flipdefaultwindowstyle { % - => - (Flips default window style)
+    /DefaultWindow
+        DefaultWindow SunViewWindow eq {LiteWindow} {SunViewWindow} ifelse
+        store
+} def
+
+% Fake method (not in class).
+% Note: the recursion invalidates old references to nested menus.
+/flipstyle { % - => newmenu
+    0 1 MenuActions length 1 sub {
+        MenuActions 1 index get         % i ithAction
+        dup type /dicttype eq {
+            /flipstyle exch send        % i menu'
+            MenuActions 3 1 roll put    % -
+        } {pop pop} ifelse
+    } for
+    MenuKeys MenuActions /new DefaultMenu send
+} def
+
+/SunViewWindow LiteWindow []
+classbegin
+    /FrameTextColor     1 1 1 rgbcolor def
+    /FrameFillColor     0 0 0 rgbcolor def
+
+    /FrameFont          SunViewFont def
+    /IconFont           FrameFont def
+
+    /BorderWidth        4 def
+    /BorderLeft         BorderWidth def
+    /BorderBottom       BorderWidth def
+    /BorderRight        BorderWidth def
+    /BorderTop          16 def
+
+    /PaintFocus { 
+        gsave FrameCanvas setcanvas
+        KeyFocus? {KeyFocusColor} {1 1 1 rgbcolor} ifelse setcolor
+        1 1 BorderWidth 2 sub FrameHeight BorderTop sub 1 sub
+            rectpath fill
+        1 1 FrameWidth 2 sub BorderWidth 2 sub rectpath fill
+        FrameWidth BorderWidth sub 1 add 1
+            BorderWidth 2 sub FrameHeight BorderTop sub 1 sub
+            rectpath fill
+        grestore
+    } def
+    /PaintFrameLabel {
+        gsave
+        FrameTextColor setcolor FrameFont setfont
+        BorderWidth 1 add FrameHeight 12 sub moveto
+        FrameLabel show
+        % Temp: clear client here! FIX SOON!!!
+        ClientCanvas setcanvas 1 fillcanvas
+        grestore
+    } def
+    /PaintFrameControls {} def
+classend def
+/SunViewMenu LitePullRightMenu []
+classbegin
+    /MenuFont           SunViewFont def
+    /CenterItems?       false def
+classend def
+
+systemdict /Selections known {
+/inputfocusmenu [
+    (Click to Type) {/ClickFocus setfocusmode}
+    (Follow Cursor) {/CursorFocus setfocusmode}
+] /new DefaultMenu send def
+} if
+
+
+/rubberbandstylemenu [
+    (Thin)      {systemdict begin
+                    /getrect {
+                        { x0 y lineto lineto x y0 lineto closepath
+                    } getanimated } def
+                    /getclick { % -  =>  x y  (Pauses for a mouse click)
+                        0 0 {moveto 40 -40 rect} getanimated waitprocess
+                        aload pop
+                    } def
+                end}
+    (Thick)     {systemdict begin
+                    /getrect {
+                        {x y0 lineto
+                        lineto
+                        x0 y lineto
+                        x0 y0 lineto
+                        x0 1 add y0 1 add lineto
+                        x 1 add y0 1 add lineto
+                        x 1 add y 1 add lineto
+                        x0 1 add y 1 add lineto
+                        x0 1 add y0 1 add lineto
+                        } getanimated
+                    } def
+                    /getclick {
+                        0 0 {
+                        moveto 40 0 rlineto 0 -40 rlineto
+                        -40 0 rlineto 0 39 rlineto
+                        39 0 rlineto 0 -38 rlineto
+                        -38 0 rlineto 0 38 rlineto
+                        } getanimated waitprocess aload pop
+                    } def
+                end}
+    (Grid)      {systemdict begin /getrect {
+                    {0 .1 1 {
+                        x x0 sub mul x0 add y moveto 0 y0 y sub rlineto
+                    } for
+                    0 .1 1 {
+                        x0 exch y y0 sub mul y0 add moveto x x0 sub 0 rlineto
+                    } for
+                    } getanimated
+                } def end}
+] /new DefaultMenu send def
+
+/zoomstylemenu [
+    (Zoom Slow)         { LiteWindow /ZoomSteps 7 put } 
+    (Zoom Medium)       { LiteWindow /ZoomSteps 5 put } 
+    (Zoom Fast)         { LiteWindow /ZoomSteps 3 put } 
+] /new DefaultMenu send def
+
+/retainedmenu [
+    (On)                { 24 setretainthreshold }
+    (Off)               { 0 setretainthreshold }
+    (Default)           { 1 setretainthreshold }
+] /new DefaultMenu send def
+
+/wmgrstylemenu [
+    (Retained Windows =>) retainedmenu
+    (Zoom =>)           zoomstylemenu
+    (Rubber-band Box =>) rubberbandstylemenu
+    (Flip Drag)         { /dragframe? dragframe? not store } 
+] /new DefaultMenu send def
+
+/lookandfeelmenu [
+    (NeWS)              { DefaultMenu SunViewMenu eq { flipsunview } if }
+    (SunView1)          { DefaultMenu SunViewMenu ne { flipsunview } if }
+] /new DefaultMenu send def
+
+/rootimagemenu [
+    (Group)     { /PaintRoot /GroupPaintRoot load store PaintRoot }
+    (Plain)     { /PaintRoot /PlainPaintRoot load store PaintRoot }
+] /new DefaultMenu send def
+
+/userinterfacemenu [
+    (Look & Feel =>)             lookandfeelmenu
+    systemdict /Selections known {
+        (Input Focus =>)         inputfocusmenu
+    } if
+    (Style & Grace =>)           wmgrstylemenu
+    (Root Image =>)              rootimagemenu
+] /new DefaultMenu send def
+
+1 (Demos =>) rootdemomenu /insertitem rootmenu send
+2 (All Windows =>) rootwindowmadnessmenu /insertitem rootmenu send
+3 (SunView1 =>) sunview1menu /insertitem rootmenu send
+4 (User Interface =>) userinterfacemenu /insertitem rootmenu send

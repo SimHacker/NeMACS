@@ -1,0 +1,28 @@
+.SC 1 "_|_token_|_"
+ifpresent( `pageheader', 
+    section(`MLISP-ONLY'))\
+section( `SYNOPSIS',
+    ifpresent( `summary',	  contentsofnl(`summary')),
+    ifpresent( `default binding', nofillpara(`Default binding:	',
+	       				 contentsofnl(`defaultbinding'))),
+    ifpresent( `level0description',
+        para(contentsofnl(`level0description'))))\
+ifpresent(`level1description',
+    section( `DESCRIPTION', contentsofnl(`level1description')))\
+ifpresent(`returnvalue',
+    section( `RETURN VALUE',
+      nofillpara( contentsofnl(`returnvalue'))))\
+ifpresent( `example',
+    section( `EXAMPLES', contentsofnl(`examples')))\
+ifpresent( `caveats',
+    section( `CAVEATS', contentsofnl(`caveats')))\
+ifpresent( `errors',
+    section( `ERRORS', para(contentsofnl(`errors'))))\
+ifpresent( `variable',
+    section( `VARIABLES', nofillpara(contentsofnl(`variable'))))\
+ifpresent( `seealso',
+    section( `SEE ALSO', nofillpara(contentsofnl(`seealso'))))\
+ifpresent( `bugs',
+    section( `BUGS', contentsofnl(`bugs')))\
+ifpresent( `indexterm', contentsofnl(`indexterm'))\
+.SE 1

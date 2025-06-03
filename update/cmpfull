@@ -1,0 +1,11 @@
+: "cmpfull  theirs ours	    finds differences between two lists of files"
+# Current directory does not matter.
+ourtmp=/tmp/ours-$$
+theirtmp=/tmp/theirs-$$
+theirlist=$1
+ourlist=$2	#later, default this to something
+
+awk '{print $8 " " $4 " " $5 " " $6 " " $7}' $ourlist|sort >$ourtmp
+awk '{print $8 " " $4 " " $5 " " $6 " " $7}' $theirlist|sort >$theirtmp
+
+comm -3 $ourtmp $theirtmp

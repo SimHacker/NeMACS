@@ -1,0 +1,333 @@
+tmac.unipress	UniPress documentation formatting troff macros
+---------------------------------------------------------------------
+
+    Custom macros for the UniPress documentation.  All documents use this
+file.  Some documents may override things defined here by redefining them in
+their own troff library that is processed after this file.  This file assumes
+that you are using -ms macros.  Be sure to include -ms BEFORE this file,
+because several of the macros defined here replace the standard troff -ms
+macros.  The proper order of processing is as given in the following example:
+
+	    ptroff -ms tmac.unipress tmac.userguide userguide.nr
+
+	    or
+
+	    tbl -ms tmac.unipress tmac.userguide userguide.nr | ptroff
+
+The following -ms macros are redefined:
+
+    .PT	    custom version of -ms page top macro that makes sure margins and
+	    the font are correct.
+
+    .CM	    Redefined to do nothing, so that cut marks are not printed on
+	    each page.
+
+    .RS	    A simpler version of the standard RS/RE macros.  These outwardly
+	    behave exactly the same as the standard version, but they assume
+	    that the paragraph indent PI does not change inside the RS/RE.
+
+    .RE	    Matches custom RS.
+
+Sidebars
+
+    .Sb	    Starts sidebar text.  Put before a block of text you want to be a
+	    sidebar.  It collects the text in a diversion.  Use .Se to end the
+	    sidebar, or it won't get printed and bad things will happen.
+	    To ensure that the sidebar appears alongside a particular
+	    paragraph, start the sidebar after the .LP, .PP, or .QP.
+
+    .Se	    End of sidebar macro.  Ends sidebar diversion and puts the text in
+	    the left-hand sidebar column in boldface.  If the text was too
+	    long to fit on the page completely, it jumps to the next page.
+
+    .Ip <sidebar-text>
+    	    Custom version of -ms indented paragraph macro.  This one puts
+	    the first argument in the sidebar margin as a sidebar,
+	    right-justified.  The argument should be quoted if it consists
+	    of more than one word.
+
+     .It <sidebar-text> 
+            Same as .Ip, but produces a left-justified argument in the 
+	    sidebar margin. 
+
+Special blocks of text
+
+    .Cr <funcname> <args> <key-binding>
+
+	    Command reference.  Begins a standard command
+	    description.  End the description with .Ce.
+	    The three arguments are the name of the function,
+	    the function arguments (if any) and the key binding or default
+	    value.  The name is boldfaced and placed in the index, and is
+	    followed by the arguments.  The last argument is right justified.
+	    (Use "\ " instead of regular spaces in the last argument so it
+	    doesn't cause a line break.) Puts entries in the index for 
+            "<funcname>" and "Functions, <funcname>".
+
+    .Ce	    Ends a command description begun by .Cr.
+
+    .Vr <varname> <bufspec-or-global> <default-value>
+
+	    Variable reference.  Begins a standard variable description.  End
+	    the description with .Ve.  The three arguments are the name of the
+	    variable, the type (buffer-specific or global), and the default
+	    value.  The name is boldfaced and placed in the index, and is
+	    followed by the default value.  The last argument is right
+	    justified.  (Use "\ " instead of regular spaces in the last
+	    argument so it doesn't cause a line break.) Puts entries in the index
+	    for "<varname>" and "Variables, <varname>".
+
+
+    .Ve	    Ends a variable description begun by .Vr.
+
+    .MS	    Start MLisp example; use .ME to end the example.  This sets the
+	    example in fixed-pitch font, indented with no filling.
+	    Use this to embed MLisp code examples or shell command examples
+	    in documents. 
+
+    .ME	    End MLisp example.
+
+Special name macros
+
+    These macros handle the names of buffers, files, info nodes, MLisp
+    functions and variables, environment variables,
+    and keystroke sequences.
+
+    .FI <name> [<punctuation>...]
+	    file name. Italicizes, places in index under "<name>" and
+            "Files, <name>".
+	    Additional args are placed immediately after the first arg,
+	    but appear in normal typeface; use this to append punctuation
+	    characters to a file name.
+   
+    .Nd <name> [<punctuation>...]
+	    Info node name. Italicizes, places in index under "<name>" and
+            "Nodes, <name>".
+	    Additional args are placed immediately after the first arg,
+	    but appear in normal typeface; use this to append punctuation
+	    characters to a node name.
+   
+    .Bf <name> [<punctuation>...]
+	    Emacs buffer name. Boldfaces, places in index.
+	    Additional args are placed immediately after the first arg,
+	    but appear in normal typeface; use this to append punctuation
+	    characters to a buffer name.
+   
+    .Ev <name> [<punctuation>...]
+	    Environment variable name. Boldfaces, places in index.
+	    Additional args are placed immediately after the first arg,
+	    but appear in normal typeface; use this to append punctuation
+	    characters to a environment variable name.
+   
+    .KY <keystroke-sequence> [<punctuation>...]
+	    Keystroke command sequences that are to be typed by the user.
+	    These are typically short, such as ESC-x or ^X-d.
+	    Additional args are placed immediately after the first arg,
+	    but appear in normal typeface; use this to append punctuation
+	    characters to a keystroke sequence.
+	    
+   
+    .MT <word> [<punctuation>]			MLisp token name
+    	    Prints token name it in boldface and places the name in the
+	    index by sending it to stderr where it will be processed by
+	    doindex.awk.
+	    Additional args are placed immediately after the first arg,
+	    but appear in normal typeface; use this to append punctuation
+	    characters to a MLisp token.
+
+	    Use .MT to print an MLisp token name.  Accepts the token name as
+	    first argument.  The token will be printed in a special font, and
+	    is guaranteed not to be broken across a line.  Additional
+	    arguments (up to 8) will be immediately concatenated to the mlisp
+	    token with no intervening spaces, in the normal font.  Example:
+
+		The function
+		.MT append-region-to-buffer
+		will generate an error if the buffer is read-only.
+
+		Functions that modify existing files:
+		.MT append-to-file ,
+		.MT write-named-file
+
+	    Note that
+
+		.MT execute-mlisp-line,
+
+	    is not correct, because the comma is taken to be part of the
+	    token name and will be printed in the special font. The correct
+	    form is
+
+		.MT execute-mlisp-line ,
+
+Section titles
+
+    .SC <level-number> <section-title>
+
+    	    Section begin macro.  Arg 1 is section level number, arg 2 is
+	    title of section, quoted if more than one word.  
+	    This must be matched by an SE with the same level-number.
+	    Be sure to place a paragraph begin (.LP, .PP, etc) after .SC
+	    so that the line length, vertical spacing, etc. will be
+	    properly set up.
+
+		level 1 is chapter:
+
+		     Uses .PA to go to the next odd page, then prints out a
+		     line, the chapter number (1st argument) and the chapter
+		     name (2nd argument).  These two arguments also become the
+		     new page header for the rest of the chapter.
+
+		level 2 is section.
+  
+    .SE <level-number>
+    	    Section end macro.  Argument is number of section level
+	    specified in the matching .SC.
+
+Index and Table of contents
+
+    The .Ix macro places an entry into the document index.  It is used by
+    some of the "special name" macros (.MT, .FI, etc.) to place their tokens
+    in the index.  The SC section header macro places an entry into the
+    table of contents.
+    
+    As the document is processed by troff, each call to these macros emits a
+    line on stderr.  This output is called the "raw" index/toc file.  Each
+    line in this "raw" file consists of a keyword followed by the text of the
+    entry.  The keyword is one of the following:
+
+	    TOC		numbered section for table of contents	    SC
+	    TOCUN	unnumbered section for table of contents    SC
+	    INDEX	entry for index				    Ix
+
+    The raw index/toc file is then processed by awk scripts.  One script
+    extracts the TOC/TOCUN lines, and formats them to produce
+    the table of contents.  These lines already appear in the raw file
+    in the proper order, because they reflect the order that the sections
+    appear in the document.
+
+    Another script extracts the INDEX lines from the raw file, sorts them,
+    and formats them to produce the index.
+
+    .Ix	<word>	<I/B>	Index Entry
+
+	    Takes one or two arguments:  The word(s) to appear in the index,
+	    quoted if necessary, and an optional typeface specifier. This may
+            be "B" (boldface) or "I" (italics). Mlisp tokens are in boldface
+            in the index, and info nodes and file names are in italics. 
+         
+            Separate index "fields" by commas, as in
+
+		.Ix functions, new, macro-to-string
+
+	    The following tab-separated fields are written to stderr
+	    for post-processing:
+
+		    INDEX  word(s)  pageno 
+
+	    this is used by the awk script ../bin/doindex to make
+	    the index.
+
+	    NB:  This macro is different from the IX macro used earlier.
+
+     .Lb  X
+
+         Used by doindex to place letter "X" in large bold type, delimiting
+         a group of entries beginning with "X".
+
+     .Ls 
+        Creates an index marker as above for "Special Characters". This
+	feature is not currently working in ../bin/doindex.
+
+
+Document-specific strings
+
+    Each document should define these strings (with .ds) after this file has
+    been processed.
+
+    EV	Short version number, e.g. V2.15
+    ]W	inner footer 	initially "Emacs Version \*(EV"
+    ]L	outer footer	initially blank
+    ]D	inner header	initially blank
+    ]H	outer header 	set to section title by .SC 1; may not be
+			    overridden by document
+
+    OS	    is a string that is defined to be the name of the operating system
+	    which the document describes.  It is useful for sentences that are
+	    the same on all systems except for the system name, as in
+
+		.MT execute-monitor-command
+		executes a \*(OS command capturing the output into
+		a buffer.
+	    You can also use it to conditionalize the text, so that
+	    different text will be used for different systems:
+
+		This text is used for all systems, but
+		.if '\*(OS'UNIX' \{
+		this text is used for only UNIX.
+		\}
+		.if '\*(OS'VAX/VMS' \{
+		this text is used for only VAX/VMS.
+		\}
+
+	    The \{ \} pair is used for multi-line text, but the entire
+	    .if line is treated as if it was a blank line.  This can make
+	    nroff insert vertical whitespace, depending on where it is.
+	    For single-line conditionals, this works:
+
+		This text is used for all systems, but
+		this text is used for only the
+		.if '\*OS'UNIX' UNIX
+		.if '\*OS'VAX/VMS' VAX/VMS
+		operating system.
+
+Internally used macros
+
+    These macros are used internally by this troff package; user documents
+    will never mention them directly.
+
+    .Tp	    Sets up margins for a text paragraph:  a column encompassing the
+	    right third or so of the page.  Use after .PP or .LP.
+
+    .Sp	    Sets up margins for a sidebar paragraph:  a thin column on the
+	    left side of the page.  Use after .PP or .LP.
+
+    .Np	    Sets up margins for a normal paragraph:  All the way across the
+	    page.  Use after .PP or .LP.
+
+    The custom .PP, .LP, and .QP macros defined in this package use .Tp, .Sp,
+    and .Np as appropriate.  If you decide to use the standard paragraph
+    macros, note that the .Tp, .Sp and .Np macros have to be invoked after the
+    .PP, .LP, or .QP macros because they change the default margin
+    settings.  Do not put them before!
+
+
+    .PA	    Jumps to the next odd-numbered page
+	    by doing "break page" (.bp) twice on odd page, once on even.
+	    This is used by macros that start a new section.
+
+
+Obsolete macros
+
+    .Nh <level> [<header-text>]
+
+	Numbered Section Header (with Table-Of-Contents entry) [05 Feb 87 rnj]
+
+	    NOTE: Avoid using this macro directly -- try to use .SC/.SE
+	    instead.  The latter are preferred because they impose
+	    easily-identified structure on the document.
+
+	    .Nh takes two arguments:  First, the level of the header.  Second,
+	    the actual text of the header, quoted if necessary; this second
+	    argument may be omitted.
+
+	    The arguments are used to invoke the regular "-ms" NH macro,
+	    then the following tab-separated fields are sent to stderr for
+	    post-processing (by dotoc.awk):
+
+		TOC  pageno  levelnum  sectionnum  headertext
+
+	    For a subsection head.  If there are 2 arguments, the first is the
+	    subsection level (1.2.3, 1.2.3.4, etc).  It then calls the .NH
+	    macro to take care of it.  If there is only 1 argument, it just
+	    prints the subsection name as a sidebar.
+

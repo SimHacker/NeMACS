@@ -1,0 +1,30 @@
+Changes to Decus cpp made at unipress
+----------------------------------------------------------------------
+09-Feb-89   broderic
+    cpp2.c
+	Added #ident.  (from dmk's workings with the Toshiba T5100)
+
+11-Nov-86   mg
+    cpp2.c
+	Commented out code in doinclude which had kept
+	comments on #include directives from being ignored.
+    Makefile
+	Added -DUNIPRESS to enclose changes we make that don't have to do
+	with INTERACTIVE.
+    
+??-Nov-86   rehmi
+    ?
+	hey rehmi fill this in.
+    cpp2.c cpp6.c
+	Added #cleardefs, #silent, #unsilent.
+    Makefile
+	Added -DINTERACTIVE to enclose changes for "interactive" cpp.
+
+30-Jul-86   mg
+    cppdef.h
+	#define MACHINE "sun" inside #ifdef sun in SYSTEM "unix" clause.
+	Set OK_DOLLAR to FALSE.
+    cpp3.c
+	line 185, changed MAXINCLUDE to NINCLUDE as found in cppdef.h.
+    Makefile
+	Added $(OLDDEFINE) to DEFINES.

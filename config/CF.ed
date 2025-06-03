@@ -1,0 +1,62 @@
+#! /bin/sh
+#
+# This script generates a set of ed(1) commands to alter the lines
+# in a set of files that define the values of real configuration
+# parameters.  A set of parameter modification commands is read
+# from standard input and the ed script is written to standard output.
+# The format of the input file is as follows:
+#
+# 	f filename1
+#		action[modifier] symbol [value]
+#		action[modifier] symbol [value]
+#			. . .
+#	f filename2
+#		action[modifier] symbol [value]
+#		action[modifier] symbol [value]
+#			. . .
+#	
+# This file interprets the 'f' lines that specify the file names.  The
+# other action lines are passed to the CF.edlin script, which generates the
+# single ed(1) command to perform the given action on the parameter
+# definition line.
+#
+# We assume the following about the parameter definition lines in
+# the source files:
+#     -	there is a comment at the end of the line that has a +
+#	as its first nonblank character.  Only lines that are
+#	to be considered by the config system are to have such
+#	a comment.  Such lines must end in a comment sequence,
+#	because the operation of commenting the line out consists
+#	of simply prepending a comment start sequence to the line.
+#	This scheme only works in languages in which comments don't
+#	nest, which is luckily the case for C and Makefiles.
+#
+hdterm="--OORT--"		# here document terminator
+infile=0
+while read cmd args
+do
+    case $cmd in
+	f) file=$args
+	   case $infile in
+		0) infile=1
+		   echo "ed $file << \"$hdterm\""
+		   ;;
+		1) echo "w"
+		   echo "q"
+		   echo "$hdterm"
+		   echo "ed $file << \"$hdterm\""
+		   ;;
+	   esac
+	   ;;
+	*) CF.edlin $file $args
+	   ;;
+    esac
+done
+
+case $infile in
+    1)	echo "w"
+	echo "q"
+	echo "$hdterm"
+	;;
+esac
+

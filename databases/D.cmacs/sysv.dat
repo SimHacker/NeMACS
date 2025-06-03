@@ -1,0 +1,2385 @@
+The material in this database is copyright 1987 by Unipress Software, Inc.
+	assert (expression) int expression;
+Verify the program assertion given by expression.
+#include <assert.h>
+
+Assert is a macro that indicates that the expression is expected to
+be true at this point in the program.  It is useful for putting
+diagnostics into a program.  If the expression is not true, assert
+prints a diagnostic message on the standard (error) output and then
+aborts.  
+
+The message has the form:   "Assertion failed: expression, file F line N"
+F is the source file, and N is the line number of the assert statement.
+
+If the source file is compiled with the option -DNDEBUG, or with a 
+'#define NDEBUG' statement ahead of the '#include <assert.h>' statement,
+the assert statements will not be compiled into the program.
+double	atof(nptr)  char *nptr;    
+Converts the string pointed to by nptr to a floating point number.
+
+Atof converts the string pointed to by nptr to a floating point
+number.  The first unrecognized character ends the string.
+
+Atof recognizes an optional string of white-space characters (spaces
+or tabs), followed by an optional sign, a string of digits possibly
+containing a decimal point, then an optional 'e' or 'E', followed by
+an optionally signed integer.  If the string begins with an
+unrecognized character, atof returns 0.
+
+An overflow causes atof to return the value HUGE and to set the variable 
+errno to ERANGE.  If an underflow occurs, 0 is returned.
+
+SEE ALSO
+atoi
+atol
+long	strtol(str, ptr, base) char *str, **ptr; int base;
+Converts the string pointed to by str to a long integer in the given base.
+
+Strtol converts the string pointed to by str to a long integer.  If
+base is positive (and <= 36), it is used as the base of the conversion.  
+If base is 0, the contents of the string determine the base: a leading 0
+indicates octal conversion, a leading 0x or 0X indicates hexadecimal
+conversion.  Otherwise, decimal conversion is performed.
+
+The string is scanned until the first character that is inconsistent
+with the base.  If the argument ptr is not (char **)NULL, then a
+pointer to the terminating character is returned in ptr.  Strtol 
+recognizes an optional leading sign.  If the base is not 0, leading
+zeroes are ignored, and 0x or 0X is ignored if the base is 16.
+
+Overflow conditions are ignored.
+
+SEE ALSO
+atoi
+atof
+atol
+char	*bsearch( (char *)key, (char *)base, nel, width, compar)
+unsigned nel, width; int (*compar)();
+Performs a binary search for "key" in the table with first element "base".
+
+key	Points to datum being sought.
+base	Points to the element at the base of the table.
+
+	NOTE:  These pointers should be of type pointer-to-element,
+	       and cast to type pointer-to-character.
+
+nel	Number of elements in the table.
+width	Width of an element in bytes; sizeof (*key) should be used.
+compar	Name of comparison function called with two arguments that
+	point to the elements being compared.
+
+Bsearch is a binary search routine based on Knuth Algorithm B.  It
+returns a pointer into the table if the datum is found, a NULL
+pointer otherwise.  The table must sorted in increasing order
+according to the provided comparison function.  
+
+SEE ALSO
+lsearch
+long	clock()
+Returns the amount of CPU time used since the first call to clock.
+
+The time reported is the sum of the user and system times of the
+calling process and its terminated child processes for which it has
+executed wait(2) or system(3S).
+char	*ctermid(s) char *s;
+Stores the path name of the terminal for the current process in the string s.
+#include <stdio.h.>
+
+If s is a NULL pointer, the string is stored in an internal static
+area (which is overwritten by each call), the address of which is
+returned.  Otherwise, s is assumed to be large enought to contain at 
+least L_ctermid characters.  The constant L_ctermid is defined in the 
+stdio.h header file.
+char	*ctime(clock) long *clock;
+Converts a time pointed to by clock into an ASCII string.
+#include <time.h>
+
+clock	Time in seconds since 00:00:00 GMT, January 1, 1970
+
+Ctime returns a pointer to a 26-character string in the following form:
+
+    Wed Aug 20 14:19:15 1986\n\0
+
+All fields have fixed width.  The return value points to static data,
+which is overwritten with each call.
+struct tm   *localtime(clock) long *clock;
+The time pointed to by clock is broken down into parts: sec, min, hours, etc.
+#include <time.h>
+
+clock	Time in seconds since 00:00:00 GMT, January 1, 1970
+
+Localtime returns a pointer to a tm structure of the following form:
+
+    struct tm {
+	int tm_sec;
+	int tm_min;
+	int tm_hour;
+	int tm_mday;
+	int tm_mon;
+	int tm_year;
+	int tm_wday;
+	int tm_yday;
+	int tm_isdst;	/* Non-zero if Daylight Savings Time in effect */
+    };
+It corrects for the time zone and possible daylight savings time.  The
+return value points to static data, which is overwritten with each call.
+struct tm   *gmtime(clock) long *clock;
+The time pointed to by clock is converted to GMT and broken down into parts.
+#include <time.h>
+
+clock	Time in seconds since 00:00:00 GMT, January 1, 1970
+
+Gmtime converts the argument value to GMT (Greenwich Mean Time),
+returning a pointer to a tm structure of the following form:
+
+    struct tm {
+	int tm_sec;
+	int tm_min;
+	int tm_hour;
+	int tm_mday;
+	int tm_mon;
+	int tm_year;
+	int tm_wday;
+	int tm_yday;
+	int tm_isdst;	/* Non-zero if Daylight Savings Time in effect */
+    };
+The return value points to static data, which is overwritten with
+each call.
+char	*asctime(tm) struct tm *tm;
+Converts a broken down time pointed to by tm to an ASCII string.
+#include <time.h>
+
+Asctime converts a tm structure containing a broken down time in the
+following form,
+    struct tm {
+	int tm_sec;
+	int tm_min;
+	int tm_hour;
+	int tm_mday;
+	int tm_mon;
+	int tm_year;
+	int tm_wday;
+	int tm_yday;
+	int tm_isdst;	/* Non-zero if Daylight Savings Time in effect */
+    };
+and returns a pointer to a 26-character string in the following form:
+    Wed Aug 20 14:44:36 1986\n\0
+
+All the fields have constant width.  The return value points to
+static data, which is overwritten with each call.
+extern long timezone;
+Contains the difference, in seconds, between GMT and local standard time.
+#include <time.h>
+
+extern int  daylight;
+Variable is non-zero iff Daylight Savings Time conversion should be applied.
+#include <time.h>
+
+The program knows about the pecularities of the standard U.S. DST
+conversion in 1974 and 1975.
+extern char *tzname[2];
+Contains time zone names set from the environment variable TZ.
+#include <time.h>
+
+The value of TZ, if present, must be a 3-letter time zone name,
+followed by a number representing the difference between local time
+and GMT in hours, followed by an optional 3-letter name for a
+daylight time zone.  For example, the setting for New Jersey would be
+EST5EDT.
+void	    tzset()
+Sets time zone names in external variable tzname from environment variable TZ.
+#include <time.h>
+
+The value of TZ, if present, must be a 3-letter time zone name,
+followed by a number representing the difference between local time
+and GMT in hours, followed by an optional 3-letter name for a
+daylight time zone.  For example, the setting for New Jersey would be
+EST5EDT.
+char	*cuserid(s) char *s;
+Generates a character string representation of the user's login name.
+#include <stdio.h>
+ 
+Cuserid generates a character string representation of the login name
+of the user of the current process.  If s is a NULL pointer, the
+string is generated in an internal static area.  The address of this
+area is returned by the function.  If s is not null, the string is
+stored in s and a terminating null character is added to the end.
+
+If s is not null, it is assumed to point to an array of at least
+L_cuserid length, where L_cuserid is a constant defined in the stdio.h
+header file.
+
+If the login name can not be found, cuserid will return a NULL
+pointer.
+int	dial(call) CALL *call;
+Returns a file descriptor for a terminal line open for read/write.
+#include <dial.h>
+
+The CALL structure has the following form:
+
+ typedef struct {
+    struct termio   *attr;  /* pointer to termio attribute struct */
+    int		    baud;   /* transmission data rate */
+    int		    speed;  /* 212A modem: low=300, high=1200 */
+    char	    *line;  /* device name for out-going line */
+    char	    *telno; /* pointer to tel-no digits string */
+    int		    modem;  /* specify modem control for direct lines */
+ } CALL ;
+
+SEE ALSO
+undial
+void	undial(fd) int fd;
+Releases the terminal line, indicated by fd, that had been open for read/write.
+#include <dial.h>
+
+Undial releases the semaphore that had been set during the allocation
+of the terminal device.
+	execve(name, argv, envp) char *name, *argv[], *envp[];
+Executes the file "name" with the given arguments and environment.
+
+Execve transforms the calling process into a new process constructed
+from an ordinary file, called the new process file, identified by
+name.  There can be no return from a successful execve because the
+calling process is overlaid with the new process.
+
+argv	Array of character pointers to null-terminated strings.
+	These strings are the argument list to the new process.
+	The first element of the array should be the name of the
+	progam (last component of name).
+envp	Array of character pointers to null-terminated strings.
+	These strings specify the environment of the new process.
+
+For more information, consult the exec(2) entry in your manual.
+	execle(name, arg0, .., argn, 0, envp) char *name, *arg0 .., *envp[];
+Executes the file "name" with the given arguments and environment.
+
+Execle transforms the calling process into a new process constructed
+from an ordinary file, called the new process file, identified by
+name.  There can be no return from a successful execle because the
+calling process is overlaid with the new process.
+ 
+arg0-n	The argument list to the new process.  Arg0 is the name of
+	the file being executed.
+envp	Array of character pointers to null-terminated strings.
+	These strings specify the environment of the new process.
+
+For more information, consult the exec(2) entry in your manual.
+	execv(name, argv) char *name, *argv[];
+Executes the file "name".  "argv" is an array of string arguments.
+
+Execv transforms the calling process into a new process constructed
+from an ordinary file, called the new process file, identified by
+name.  There can be no return from a successful execv because the
+calling process is overlaid with the new process.
+
+argv	Array of character pointers to null-terminated strings.
+	These strings are the argument list to the new process.
+	The first element of the array should be the name of the
+	progam (last component of name).
+
+Execv is useful when the number of arguments is unknown in advance.
+
+For more information, consult the exec(2) entry in your manual.
+	execl(name, arg0, arg1, .., argn, 0) char *name, *arg0, ..., *argn;
+Executes the file "name" with the arguments provided.  arg0 is "name".
+
+Execl transforms the calling process into a new process constructed
+from an ordinary file, called the new process file, identified by
+name.  There can be no return from a successful execl because the
+calling process is overlaid with the new process.
+
+Execl is useful when a known file with known arguments is being called.
+
+For more information, consult the exec(2) entry in your manual.
+	execlp(name, arg0, .., argn, 0) char *name, *arg0, .., *argn;
+Executes the file "name" with the arguments provided.  arg0 is "name".
+
+Execlp transforms the calling process into a new process constructed
+from an ordinary file, called the new process file, identified by
+name.  There can be no return from a successful execlp because the
+calling process is overlaid with the new process.
+
+Execlp searches for the executable files in the list of directories
+obtained from the environment.
+
+For more information, consult the exec(2) entry in your manual.
+	execvp(name, argv) char *name, *argv[];
+Executes the file "name".  "argv" is an array of string arguments.
+
+Execvp transforms the calling process into a new process constructed
+from an ordinary file, called the new process file, identified by
+name.  There can be no return from a successful execvp because the
+calling process is overlaid with the new process.
+
+Execvp searches for the executable files in the list of directories
+obtained from the environment.
+
+For more information, consult the exec(2) entry in your manual.
+int	ftw(path, func, depth) char *path; int (*func) (); int depth;
+Walks the file tree rooted in path, calls func with each object in hierarchy.
+#include <ftw.h>
+
+func	Function called with each object in the hierarchy.
+depth	Ftw uses one file descriptor for each level in the tree.
+	The value of depth limits the number of descriptors used,
+	and should not be greater than the number of descriptors
+	availabe for use.  It is recommended that depth is at least
+	as large as the number of levels in the tree.
+
+Tree traversal continues until:
+    - Tree is exhausted
+	- Ftw returns 0
+    - An invocation of func returns a non-zero value
+	- Ftw returns value returned by func
+    - Some error is detected within the ftw itself
+	- Ftw returns -1 and sets the external variable errno
+char	*getcwd(buf, size) char *buf; int size;
+Returns a pointer to a string containing the current directory pathname.
+
+size	Must be at least 2 greater than the length of the pathname to
+	be returned.
+buf	If NULL, getcwd obtains size bytes using malloc.  In this
+	case, the pointer returned may be used as the argument in
+	a subsequent call to free.
+
+Getcwd returns NULL if size is not large enough.
+char	*getpass(prompt) char *prompt;
+Reads a password from the file /dev/tty.
+
+Getpass reads up to EOF or newline from /dev/tty, after prompting on
+the standard error output with the prompt string and disabling
+echoing.  A pointer is returned to a string of at most 8 characters.
+If /dev/tty cannot be opened, a NULL pointer is returned.
+
+The return value points to static data, which is overwritten with
+each call.
+struct passwd	*getpwent()
+Reads next line from file, /etc/passwd, stores information in passwd structure.
+#include <pwd.h>
+
+Getpwent reads the next line from the /etc/passwd file (opening the
+file if necessary), returning a pointer to a passwd structure
+containing the broken-out fields of the line:
+
+    struct  passwd {
+	char	*pw_name;
+	char	*pw_passwd;
+	int	pw_uid;
+	int	pw_gid;
+	char	*pw_age;
+	char	*pw_comment;
+	char	*pw_gecos;
+	char	*pw_dir;
+	char	*pw_shell;
+    };
+
+The return value points to static data, which is overwritten with
+each call.
+
+SEE ALSO
+getpwuid
+getpwnam
+setpwent
+endpwent
+struct passwd	*getpwuid(uid) int uid;
+Searches the password file, /etc/passwd, for an entry with matching uid.
+#include <pwd.h>
+
+Getpwuid searches from the beginning of the file for an entry whose
+pw_uid field matches uid, returning a pointer to the structure if found,
+and a NULL pointer otherwise.
+
+The passwd structure has the following form:
+    struct  passwd {
+	char	*pw_name;
+	char	*pw_passwd;
+	int	pw_uid;
+	int	pw_gid;
+	char	*pw_age;
+	char	*pw_comment;
+	char	*pw_gecos;
+	char	*pw_dir;
+	char	*pw_shell;
+    };
+
+The return value points to static data, which is overwritten with
+each call.
+
+SEE ALSO
+getpwent
+getpwnam
+setpwent
+endpwent
+struct passwd	*getpwnam(name) char *name;
+Searches the password file, /etc/passwd, for an entry with matching name.
+#include <pwd.h>
+
+Getpwnam searches from the beginning of the file for an entry whose
+pw_name field matches name, returning a pointer to the structure if found,
+and a NULL pointer otherwise.
+
+The passwd structure has the following form:
+    struct  passwd {
+	char	*pw_name;
+	char	*pw_passwd;
+	int	pw_uid;
+	int	pw_gid;
+	char	*pw_age;
+	char	*pw_comment;
+	char	*pw_gecos;
+	char	*pw_dir;
+	char	*pw_shell;
+    };
+
+The return value points to static data, which is overwritten with
+each call.
+
+SEE ALSO
+getpwent
+getpwuid
+setpwent
+endpwent
+struct utmp getutent()
+Reads the next line from an /etc/utmp-like file.
+#include <utmp.h>
+
+Getutent reads the next entry from a utmp-like file (usually either
+/etc/utmp or /etc/wtmp), opening the file if necessary.  It returns a
+pointer to a utmp structure of the following form:
+
+    struct  utmp {
+	char	ut_user[8];	/* User login name */
+	char	ut_id[4];	/* /etc/inittab id (usually line #) */
+	char	ut_line[12];	/* device name (console, inxx) */
+	short	ut_pid;		/* process id */
+	short	ut_type;	/* type of entry */
+	struct	exit_status {
+	    short e_termination; /* Process termination status */
+	    short e_exit;	 /* Process exit status */
+	} ut_exit;		/* The exit status of a process
+				 * marked as DEAD_PROCESS */
+	time_t	ut_time;	/* time entry was made */
+    };
+
+The information is contained in a static area, therefore it must be
+copied before further accesses are made.
+
+SEE ALSO
+getutid
+getutline
+pututline
+setutent
+endutent
+utmpname
+struct utmp *getutid(id) struct utmp *id;
+Looks in utmp file for entry matching type (& possibly id) field(s) of 'id'.
+#include <utmp.h>
+
+Getutid searches forward from the current point in the currently open
+utmp-like file (usually either /etc/utmp or /etc/wtmp).  Its action
+depends on the ut_type field of the structure specified by id.
+
+If id->ut_type is RUN_LVL, BOOT_TIME, OLD_TIME, or NEW_TIME:
+    Searches until it finds an entry with a matching ut_type field.
+If id->ut_type is INIT_PROCESS, LOGIN_PROCESS, USER_PROCESS, or
+DEAD_PROCESS:
+    Searches for the first entry with matching ut_type and ut_id fields.
+
+If a matching entry is found, getutid returns a pointer to a utmp
+structure of the following form, NULL otherwise:
+
+    struct  utmp {
+	char	ut_user[8];	/* User login name */
+	char	ut_id[4];	/* /etc/inittab id (usually line #) */
+	char	ut_line[12];	/* device name (console, inxx) */
+	short	ut_pid;		/* process id */
+	short	ut_type;	/* type of entry */
+	struct	exit_status {
+	    short e_termination; /* Process termination status */
+	    short e_exit;	 /* Process exit status */
+	} ut_exit;		/* The exit status of a process
+				 * marked as DEAD_PROCESS */
+	time_t	ut_time;	/* time entry was made */
+    };
+
+The information is contained in a static area, therefore it must be
+copied before further accesses are made.
+
+SEE ALSO
+getutent
+getutline
+pututline
+setutent
+endutent
+utmpname
+struct utmp *getutline(line) struct utmp *line;
+Looks in utmp file for entry of type LOGIN_PROCESS or USER_PROCESS
+matching the line field of 'line'.
+#include <utmp.h>
+
+Getutline searches forward from the current point in the currently open
+utmp-like file (usually either /etc/utmp or /etc/wtmp), until it
+finds an entry of the type LOGIN_PROCESS or USER_PROCESS and whose
+ut_line field matches line->ut_line.  If the entry is found, getutline 
+returns a pointer to a utmp structure of the following form, NULL otherwise:
+
+    struct  utmp {
+	char	ut_user[8];	/* User login name */
+	char	ut_id[4];	/* /etc/inittab id (usually line #) */
+	char	ut_line[12];	/* device name (console, inxx) */
+	short	ut_pid;		/* process id */
+	short	ut_type;	/* type of entry */
+	struct	exit_status {
+	    short e_termination; /* Process termination status */
+	    short e_exit;	 /* Process exit status */
+	} ut_exit;		/* The exit status of a process
+				 * marked as DEAD_PROCESS */
+	time_t	ut_time;	/* time entry was made */
+    };
+
+The information is contained in a static area, therefore it must be
+copied before further accesses are made.
+
+SEE ALSO
+getutent
+getutid
+pututline
+setutent
+endutent
+utmpname
+void	pututline(utmp) struct utmp *utmp;
+Writes the utmp structure, utmp, to the utmp file.
+#include <utmp.h>
+
+Pututline writes the supplied utmp structure to the currently open 
+utmp-like file (usually either /etc/utmp or /etc/wtmp).  If it finds it 
+is not already at the proper place, pututline searches forward with getutid.
+
+Normally, the user will have searched for the proper entry using
+getutent, getutid, or getutline.  If pututline does not find a
+matching slot for the entry, it will append the entry to the file.
+
+A utmp structure has the following form:
+
+    struct  utmp {
+	char	ut_user[8];	/* User login name */
+	char	ut_id[4];	/* /etc/inittab id (usually line #) */
+	char	ut_line[12];	/* device name (console, inxx) */
+	short	ut_pid;		/* process id */
+	short	ut_type;	/* type of entry */
+	struct	exit_status {
+	    short e_termination; /* Process termination status */
+	    short e_exit;	 /* Process exit status */
+	} ut_exit;		/* The exit status of a process
+				 * marked as DEAD_PROCESS */
+	time_t	ut_time;	/* time entry was made */
+    };
+
+SEE ALSO
+getutent
+getutid
+getutline
+setutent
+endutent
+utmpname
+void	setutent()
+Rewinds the currently open utmp-like file to the beginning.
+#include <utmp.h>
+
+SEE ALSO
+getutent
+getutid
+getutline
+pututline
+endutent
+utmpname
+void	endutent()
+Closes the currently open utmp-like file.
+#include <utmp.h>
+
+SEE ALSO
+getutent
+getutid
+getutline
+pututline
+setutent
+utmpname
+void	utmpname(file) char *file;
+Changes name of file examined by getut routines from /etc/utmp to 'file'.
+#include <utmp.h>
+
+The other file is usually /etc/wtmp.  If the file doesn't exist, this
+will not be obvious until the first attempt to reference the file is
+made.  Utmpname does not open the new file, but it does close the
+old file if it is currently open.
+
+SEE ALSO
+getutent
+getutid
+getutline
+pututline
+setutent
+endutent
+ENTRY	*hsearch(item, action) ENTRY item; ACTION action;
+Hash table search routine, returns pointer to location where item can be found.
+#include <search.h>
+
+item	Structure of type ENTRY containing two pointers:
+	- item.key points to the comparison key
+	- item.dataa points to associated data
+action	Indicates what to do if entry is not found in table:
+	ENTER	item should be inserted
+	FIND	make no entry
+
+Hsearch is a hash-table search routine based on Knuth Algorithm D.  
+It returns a pointer into the table if the datum is found, a NULL
+pointer otherwise.
+
+The function hcreate must have been called to create the hash table,
+before hsearch can be used.
+SEE ALSO
+hcreate
+hdestroy
+int	hcreate(nel) unsigned nel;
+Creates a hash table with enough space for a maximum of nel elements.
+#include <search.h>
+
+Hcreate must be used before a call to hsearch.
+
+SEE ALSO
+hsearch
+hdestroy
+void	hdestroy()
+Destroys a previously created hash table.
+#include <search.h>
+
+SEE ALSO
+hsearch
+hcreate
+void	l3tol(lp, cp, n) long *lp; char *cp; int n;
+Converts packed char list of n 3-byte ints (cp) into list of long ints (lp).
+
+ cp   Points to a list of n 3-byte integers packed into a character string.
+ lp   Points to a list of long integers that are the result of the
+      conversion.
+
+The numerical values of the long integers are machine-dependent.
+void	ltol3(cp, lp, n) char *cp; long *lp, int n;
+Converts list of n long ints (lp) into a packed char list of 3-byte ints (cp).
+
+ cp   Points to a list of n 3-byte integers packed into a character
+      string that are the result of the conversion.
+ lp   Points to a list of long integers.
+
+The numerical values of the long integers are machine-dependent.
+char	*logname()
+Returns login name of the user, as given by the environment variable, LOGNAME.
+
+The return value points to static data, which is overwritten by each
+call.
+char	*lsearch((char *)key; (char *)base, nelp, width, compar)
+unsigned *nelp, width; int (*compar)();
+Performs a linear search for "key" in the table with first element "base".
+
+key	Points to datum being sought.
+base	Points to the element at the base of the table.
+
+	NOTE:  These pointers should be of type pointer-to-element,
+	       and cast to type pointer-to-character.
+
+nel	Current number of elements in the table.
+width	Width of an element in bytes; sizeof (*key) should be used.
+compar	Name of comparison function called with two arguments that
+	point to the elements being compared.
+
+Lsearch is a linear search routine based on Knuth Algorithm S.  It
+returns a pointer into the table if the datum is found.  If the datum
+is not found, it is added to the end of the table, in which case nelp
+is incremented.  Undefined results can occur if there is not enough
+room in the table to add a new item.
+
+SEE ALSO
+bsearch
+int	matherr(x) struct exception x;
+Invoked by functions in the math library when errors are detected.
+#include <math.h>
+
+See the matherr(3M) entry in your manual.
+char	*memccpy(sto, sfrom, c, n) char *to, *from; int c, n;
+Copies chars from 'sfrom' to 'sto' until character 'c' occurs or n are copied.
+#include <memory.h>
+
+Memccpy copies characters from the string "sfrom" to the string
+"sto", stopping after the first occurrence of character c has been
+copied, or n characters have been copied, whichever comes first.  It
+returns a pointer to the character after the copy of c in "sto", or a
+NULL pointer if c was not found in the first n characters of "sfrom".
+
+This function does not check for overflow in the receiving area.
+
+SEE ALSO
+memchr
+memcmp
+memcpy
+memset
+char	*memchr(s, c, n) char *s; int c, n;
+Returns pointer to 1st occurrence of char c in first n chars of memory area s.
+#include <memory.h>
+
+If the character c does not occur in the first n characters of s, a
+NULL pointer is returned.
+
+SEE ALSO
+memccpy
+memcmp
+memcpy
+memset
+int	memcmp(s1, s2, n) char *s1, *s2; int n;
+Compares first n characters of s1 with first n characters of s2.
+#include <memory.h>
+
+Memcmp returns an integer less than, equal to, or greater than 0,
+according to whether "s1" is lexicographically less than, equal to, 
+or greater than "s2", looking at the first n characters only.
+
+This function does not check for overflow in the receiving area.
+
+SEE ALSO
+memccpy
+memchr
+memcpy
+memset
+char	*memcpy(to, from, n) char *to, *from; int n;
+Copies n characters from memory area 'from' to memory area 'to', returns 'to'.
+#include <memory.h>
+
+This function does not check for overflow in the receiving area.
+
+SEE ALSO
+memccpy
+memchr
+memcmp
+memset
+char	*memset(s, c, n) char *s; int c, n;
+Sets first n characters in s to the value of c.  Returns s.
+#include <memory.h>
+
+This function does not check for overflow in the receiving area.
+
+SEE ALSO
+memccpy
+memchr
+memcmp
+memcpy
+int	putpwent(pwd, file) struct passwd *pwd; FILE *file;
+Takes information in pwd and writes it to file in format of /etc/passwd.
+#include <pwd.h>
+
+Pwd is a pointer to a passwd structure created by getpwent, getpwuid,
+or getpwnam.  Putpwent writes a line containing the information to the 
+specified file, matching the format of /etc/passwd.
+
+    struct  passwd {
+	char	*pw_name;
+	char	*pw_passwd;
+	int	pw_uid;
+	int	pw_gid;
+	char	*pw_age;
+	char	*pw_comment;
+	char	*pw_gecos;
+	char	*pw_dir;
+	char	*pw_shell;
+    };
+
+Putpwent returns 0 upon successful completion, non-zero otherwise.
+
+SEE ALSO
+getpwent
+void	qsort((char *)base, nel, width, compar) int (*compar)();
+	      unsigned int nel, width;
+Quick sort of nel elements in table pointed to by base.
+
+ base	Pointer to the base of the data.  Should be of type
+	pointer-to-element, and cast to type pointer-to-character.
+ nel	Number of elements.
+ width	Width of an element in bytes (sizeof(*base) should be used.)
+ compar Name of a comparison routine called with two arguments that
+	point to the elements being compared.
+
+Qsort is an implementation of the quicker-sort algorithm.  The table
+is sorted in place.
+char	*regcmp(str1, ..., 0) char *str1, ...;
+Compiles the regular expression(s) given by the string arg(s).  
+
+Regcmp compiles the regular expression, returning a pointer to the
+compiled form.  Malloc is used to create space for the vector and it
+is the user's responsibility to free the space when it is no longer
+needed.
+
+Regcmp returns a NULL pointer if the argument is incorrect.
+
+The syntax and semantics of regcmp have mostly been borrowed from
+ed(1), but is slightly different.  Consult the regcmp(3X) entry in
+your manual for the valid symbols and meanings.
+
+SEE ALSO
+regex
+char	*regex(re, subject, ret0, ...) char *re, *subject, *ret0, ...;
+extern  char *loc1;
+Executes a compiled re pattern, re, against the subject string.
+
+The additional arguments, ret0, ..., receive the values back.  The
+global character pointer loc1 points to where the match began.
+Regex returns a pointer to the next unmatched character, and a NULL
+pointer upon failure.
+
+The syntax and semantics of regex have mostly been borrowed from
+ed(1), but is slightly different.  Consult the regcmp(3X) entry in
+your manual for the valid symbols and meanings.
+
+SEE ALSO
+regcmp
+int	setuid(u) int u;
+Used to set the real and effective user IDs of the current process to u.
+
+If the effective user ID of the calling process is super-user, the
+real and effective user IDs are set to u.
+
+If the effective user ID of the calling process is not the
+super-user, but its real user ID is the same as u, the effective user
+ID is set to u.
+
+SEE ALSO
+setgid
+int	setgid(g) int g;
+Used to set the real and effective group IDs of the current process to g.
+
+If the effective user ID of the calling process is super-user, the
+real and effective user group IDs are set to g.
+
+If the effective user ID of the calling process is not the
+super-user, but its real user ID is the same as g, the effective user
+group ID is set to u.
+
+SEE ALSO
+setuid
+int	(*signal(sig, func))() int sig; int (*func)();
+Specify what to do upon receipt of the specified signal.
+#include <sys/signal.h>
+
+Consult the signal(2) entry in your manual for a description of the
+possible values for the parameters sig and func.
+unsigned	sleep(seconds) unsigned seconds;
+Suspends current process from execution for number of seconds specified.
+
+	sputl(value, buffer) long value; char *buffer;
+Takes 4 bytes of the long 'value' and puts them in memory at address 'buffer'.
+Program using this must be loaded with object file libid.a.
+
+The use of sputl and its companion function sgetl provides a machine
+independent way of storing long numeric data in an ASCII file.
+long	sgetl(buffer) char *buffer;
+Retrieves 4 bytes in memory at address 'buffer', returns long value.
+Program using this must be loaded with object file libid.a.
+
+Returns long value in the byte ordering of the host machine.
+
+The use of sgetl and its companion function sputl provides a machine
+independent way of storing long numeric data in an ASCII file.
+int	(*ssignal(sig, action))() int sig, (*action)();
+Associates the procedure, action, with the software signal, sig.
+#include <signal.h>
+
+ sig	An integer between 1 and 15 inclusive, identifying the type of 
+	signal for which the action is to be established.
+ action The name of a (user defined) action function or one of the
+	constants SIG_DFL (default) or SIG_IGN (ignore).
+
+Ssignal associates the action with the software signal specified by
+sig.  A software signal is raised by using the companion function,
+gsignal, which causes the action established for that signal to be
+taken.  Ssignal returns the previously established action for that
+signal type, or SIG_DFL if none exists or the value of sig is invalid.
+
+SEE ALSO
+gsignal
+int	gsignal(sig) int sig;
+Raises the software signal, sig.
+#include <signal.h>
+
+ sig	An integer between 1 and 15 inclusive.
+
+When the software signal is raised, it causes the action established
+for that signal type to be taken.  An action is associated with a
+signal type with the companion function, ssignal.
+
+ - If an action function has been established for sig, then that
+   action is reset to the constant SIG_DFL (default) and the action
+   function is entered with argument sig.  Gsignal returns the value
+   returned to it by the action function.
+
+ - If the action for sig is SIG_IGN (ignore), gsignal returns 1, 
+   taking no action.
+
+ - If the action for sig is SIG_DFL, gsignal returns 0, taking no action.
+
+ - If sig is an illegal value, or no action was ver established for
+   sig, gsignal returns 0, taking no action.
+
+SEE ALSO
+ssignal
+key_t	ftok(path, id) char *path; char id;
+Returns a key based on path and id usable in subsequent msgget, semget, 
+and shmget system calls.
+#include <sys/types.h>
+#include <sys/ipc.h>
+
+ path	Path name of an existing file that is accessible to the process.
+ id	A character which uniquely identifies a project.
+
+Interprocess communications require the user to supply a key that is
+used by the msgget(2), semget(2), and shmget(2) calls to obtain 
+interprocess communications IDs.  Ftok provides a method for forming
+a key.
+
+Ftok returns the same key for linked files when called with the same ID.
+It will return different keys when called with the same file name but
+different IDs.
+void	swab(from, to, nbytes) char *from, *to; int nbytes;
+Copies nbytes from 'from' to 'to', exchanging adjacent even and odd bytes.
+
+Nbytes should be even.  If it is odd and positive, the quantity
+(nbytes - 1) will be used. 
+char	*tgoto(cm, destcol, destline) char *cm; int destcol, destline;
+char PC; char *BC; char *UP; short ospeed;
+Returns cursor addressing string decoded from cm to go to destcol in destline.
+
+Consult the termcap(3) entry in your manual for further information
+on the use of this function.
+
+SEE ALSO
+tgetent
+tgetnum
+tgetflag
+tgetstr
+tputs
+	tputs(cp, affcnt, outc) register char *cp; int affcnt; int (*outc)();
+char PC; char *BC; char *UP; short ospeed;
+Decodes leading padding info of cp; affcnt is number of lines affected.
+Outc is a routine called with each character.
+
+Affcnt gives the number of lines affected by the operation, or 1 if
+this is not applicable.
+
+The external variable ospeed should contain the output speed of the
+terminal as encoded by stty(2).  The external variable PC should
+contain a pad character to be used (from the pc capability) if a null
+(^@) is inappropriate.
+
+SEE ALSO
+tgetent
+tgetnum
+tgetflag
+tgetstr
+tgoto
+FILE	*tmpfile()
+Creates a temporary file, and opens it for updating.
+#include <stdio.h>
+
+The file is automatically deleted when the process using it terminates.
+char	*tempnam(dir, pfx) char *dir, *pfx;
+Generates file name, with specified directory and prefix, usable for temp file.
+#include <stdio.h>
+
+ dir	Path-name of a directory in which the temporary file is to be
+	created.  If dir is NULL, or not the path-name of an appropriate 
+	directory, the path-name defined by P_tmpdir in the header 
+	file <stdio.h> is used.  /tmp is used as a last resort.
+ pfx	A string of up to 5 characters to be the prefix of the
+	temporary filename.  This argument may be NULL.
+
+Tempnam uses malloc to create space for the filename, and returns a
+pointer to this area.  This pointer may be used as an argument in a
+subsequent call to the free function.
+
+A different filename will be generated with each call.
+
+It is the user's responsibility to use unlink(2) to remove the file
+when it is no longer needed.
+char	*tsearch((char *)key, (char **)rootp, compar) int (*compar)();
+Performs a binary search for "key" in the tree "rootp".
+#include <search.h>
+
+key	Points to datum being sought.
+rootp	Points to a variable that points to the root of the tree.
+	A NULL pointer indicates an empty tree; in this case, the
+	variable is set to point to the datum at the root of the new
+	tree.
+
+	NOTE:  These pointers should be of type pointer-to-element,
+	       and cast to type pointer-to-character.
+
+compar	Name of comparison function called with two arguments that
+	point to the elements being compared.
+
+Tsearch is a binary tree search routine based on Knuth Algorithm T.  It
+returns a pointer into the tree if the datum is found.  If the datum
+is not found, it is added to an appropriate point in the tree.
+
+SEE ALSO
+tdelete
+twalk
+char	*tdelete((char *)key, (char **)rootp, compar) int (*compar)();
+Deletes the node containing "key" from tree "rootp".
+#include <search.h>
+
+key	Points to datum being sought.
+rootp	Points to a variable that points to the root of the tree.
+
+	NOTE:  These pointers should be of type pointer-to-element,
+	       and cast to type pointer-to-character.
+
+compar	Name of comparison function called with two arguments that
+	point to the elements being compared.
+
+The deletion routine is based on Knuth Algorithm D.  The variable
+pointed to by rootp will be changed if the deleted node was the root.
+Tdelete returns a pointer to the parent of the deleted node, or NULL
+if the node was not found.
+
+SEE ALSO
+tsearch
+twalk
+void	twalk((char *)root, action) void (*action)();
+Traverses a binary tree, root, invoking the routine, action, at each node.
+#include <search.h>
+
+root	Root of the tree to be traversed.  (Any node in the tree may
+	be used as the root of a walk below that node.)
+action	Name of routine to be invoked at each node.
+	
+The action routine is itself called with 3 arguments:
+
+    1st arg) Address of node being visited
+    2nd arg) Value from enumeration data type 
+	     "typedef enum {preorder, postorder, endorder, leaf} VISIT;"
+	     depending on whether it is the 1st, 2nd, or 3rd time the
+	     node has been visited (during a depth-first, L to R
+	     traversal), or whether it is a leaf.
+    3rd arg) Level of the node in the tree, root is 0.
+
+NOTE:  The root argument to this function is one level of indirection
+       less than the rootp arguments of the tsearch and tdelete functions.
+
+SEE ALSO
+tsearch
+tdelete
+int	ttyslot()
+Returns index of the current user's entry in the /etc/utmp file.
+
+It actually scans the /etc/inittab file for the name of the terminal
+associated with the standard input, output, or error. (0, 1, or 2).
+
+0 is returned if an error was encountered searching for the terminal
+name or if none of the above file descriptors is associated with a
+terminal device.
+int	access(path, mode) char *path; int mode;
+Checks given file path for accessibility according to bit pattern in mode.
+
+Access checks the given file path for accessibility according to
+the bit pattern contained in mode, using the real user and real group
+ID's in place of the effective user and effective group ID's.  
+Mode is constructed as an inclusive or as follows:
+
+    4	 test for read permission
+    2	 test for write permission
+    1	 test for execute (search) permission
+    0    test for presence of file
+
+Note that only access bits are checked.  The function returns 0 upon
+success (requested access is permitted) and -1 otherwise.
+
+Read the access(2) entry in your manual for a description of
+conditions that would cause access to fail.
+unsigned    alarm(s) unsigned s;
+Causes signal SIGALRM to be sent to invoking process after s seconds elapse.
+
+int	brk(endds) char *endds;
+Set a process' break value (first location beyond data segment) to endds.
+
+Brk is used to dynamically change the amount of space allocated for
+the process's data segment.  The lowest data segment location not
+used by the program is called the break, ie, the address of the first
+location beyond the end of the data segment.  Brk resets the break
+value to addr and allocates the appropriate amount of space.
+
+Upon successful completion, brk returns 0, and -1 otherwise.
+
+SEE ALSO
+sbrk
+char	*sbrk(incr) int incr;
+Add incr more bytes to process' data space, return old break value.
+
+Sbrk is used to dynamically change the amount of space allocated for
+the process's data segment.  The lowest data segment location not
+used by the program is called the break, ie, the address of the first
+location beyond the end of the data segment.  Sbrk adds incr bytes to
+the break value and changes the allocated space accordingly.  Incr
+can be negative also, decreasing the amount of allocated space.
+
+Upon successful completion, sbrk returns the old break value.
+If the break could not be set, sbrk returns -1.
+
+SEE ALSO
+brk
+int	creat(path, mode) char *path; int mode;
+Creates a new file or prepares to rewrite an existing file specified by path.
+
+Creat creates a new ordinary file or prepares to rewrite an existing
+file as specified by path.  If the file already exists, it is
+truncated to 0 and the mode and owner are unchanged.  Otherwise, the
+file's owner and group ID's are set to the process's effective user
+and effective group ID's.  The low-order 12 bits of the file mode are
+set to the value of mode but modified as follows:
+    
+    All bits set in the process's file mode creation mask are cleared.
+    The "save text image after execution bit" of the mode is cleared.
+
+Upon successful completion, creat returns a file descriptor and the
+file is open for writing, regardless of whether the specified mode 
+permits writing.  The file pointer is set to the beginning of the file.
+Upon error, -1 is returned and the external variable errno is set
+indicating the error condition.
+int	fcntl(fd, cmd, arg) int fd, cmd, arg;
+Performs the specified command, cmd, on the given file descriptor, fd.
+#include <fcntl.h>
+
+The function fcntl provides for control over file descriptors.  The
+descriptor fd is operated on according to the cmd as follows:
+
+    F_DUPFD	Return a new descriptor as follows:
+		Lowest numbered available descriptor >= arg.
+		Same object references as fd.
+		Same file pointer as fd.  (They share the file pointer.)
+		Same access mode.
+		Same file status flags.
+		The close-on-exec flag associated with the new
+		descriptor is set to remain open across execve system
+		calls.
+    F_GETFD	If the low-order bit of the close-on-exec flag
+	        associated with fd is 0, the file will remain open
+		across exec; otherwise the file will be closed upon
+		execution of exec.
+    F_SETFD	Set the close-on-exec flag associated with fd to the
+	        low order bit of arg.
+    F_GETFL	Get descriptor status flags.
+    F_SETFL	Set descriptor status flags.
+
+Upon successful completion, fcntl returns values according to cmd:
+    F_DUPFD	A new file descriptor.
+    F_GETFD	Value of flag (only the low-order bit is defined).  
+    F_GETFL	Value of file flags.
+    others	Value other than -1.
+
+Otherwise, -1 is returned and the external variable errno is set
+indicating the error condition.
+int	getpgrp()
+Returns the process group ID of the calling process.
+
+SEE ALSO
+getpid
+getppid
+int	getpid()
+Returns the process ID of the calling process.
+
+SEE ALSO
+getpgrp
+getppid
+int	getppid()
+Returns the process ID of the parent of the calling process.
+
+SEE ALSO
+getpid
+getpgrp
+int	ioctl(fildes, request, argp) int fildes, request; char *argp;
+Performs a variety of functions on character special files (devices).
+
+int	kill(pid, sig) int pid, sig;
+Sends the signal sig to a process(s) specified by the number pid.
+
+Kill sends the signal sig to a process specified by the process
+number pid.  Sig is one of the signals specified in signal(2) or the
+value 0, in which case only error checking is performed (this can be
+used to check the validity of pid).
+
+The sending and receiving processes must have the same real or effective 
+user ID, unless the user is the super-user or the process is sending to
+itself.
+
+The processes with process ID's of 0 and 1 are special processes.
+For more information, consult the kill(2) entry in your manual.
+
+Upon successful completion, kill returns 0, otherwise -1 is
+returned and the external variable errno is set indicating the error
+condition.
+long	lseek(fildes, offset, whence) int fildes, whence; long offset;
+Sets file pointer associated with fildes according to 'whence' and 'offset'.
+
+Lseek sets the file pointer associated with the file descriptor
+fildes according to the values of the parameters whence and offset.
+The possibilities for the parameter whence are:
+
+   0	The pointer is set to offset bytes.
+   1	The pointer is set to its current location plus offset.
+   2	The pointer is set to the size of the file plus offset.
+
+Upon successful completion, the current file pointer value is
+returned.  Otherwise, -1 is returned and the external variable errno
+is set indicating the error condition.
+int	mknod(path, mode, dev) char *path; int mode, dev;
+Makes a directory, special, or ordinary file with name path and specified mode.
+
+Mknod creates a new file with the name specified by path, and mode
+initialized from the parameter mode.  The file's owner ID is set to
+the process's effective user ID and the group ID is set to the
+process's effective group ID.  The low order 9 bits of mode are
+modified by the process's file mode creation mask - see umask(2).
+
+If mode indicates a block or character special file, dev is a
+configuration dependent specification of the corresponding device.
+Otherwise, dev is ignored.  For more information on how the mode 
+parameter is interpretted, consult the mknod(2) entry in your manual.
+
+Only the super-user may use this function for file types other than
+FIFO special.
+
+Upon successful completion, mknod returns 0, otherwise -1 is
+returned and the external variable errno is set indicating the error
+condition.
+int	msgctl(msqid, cmd, buf) int msqid, cmd; struct msqid_ds *buf;
+Provides a variety of message control operations as specified by cmd.
+#include <sys/types.h>
+#include <sys/ipc.h>
+#include <sys/msg.h>
+
+Msgctl provides for message control operations as specified by the
+parameter cmd.  The following cmds are available:
+
+ IPC_STAT   Place current value of each member of data structure
+	    associated with msqid into structure pointed to buf.
+ IPC_SET    Set the value of the following members of the data
+	    structure associated with msqid to the corresponding
+	    value found in structure pointed to by buf:
+		msg_perm.uid, msg_perm.gid, msg_perm.mode, msg_qbtyes
+ IPC_RMID   Remove message queue identifier specified by msqid from
+	    system & destroy message queue and associated data
+	    structure.  Can only be executed by process with
+	    effective user ID equal to super-user or value of
+	    msg_perm.uid field in structure associated with msqid.
+
+Upon successful completion, msgctl returns 0, otherwise -1 is
+returned and the external variable errno is set indicating the error
+condition.
+
+SEE ALSO
+msgget
+msgsnd
+msgrcv
+int	msgget(key, msgflg) key_t key; int msgflg;
+Returns the message queue identifier associated with key.
+#include <sys/types.h>
+#include <sys/ipc.h>
+#include <sys/msg.h>
+
+Msgget returns the message queue identifier associated with key.
+
+A message queue ID and associated message queue and data structure are
+created for key if:
+    key is IPC_PRIVATE.
+    key does not already have an associated message queue ID, and
+	both the parameter msgflg and IPC_CREAT are true.
+
+Upon creation, the data structure associated with the new message
+queue ID is initialized as follows:
+    msg_perm.cuid, msg_perm.uid, msg_perm.cgid, msg_perm.gid:
+	set to effective user ID and effective group ID,
+	respectively, of the calling process.
+    msg_perm.mode:  low-order 9 bits set to low-order 9 bits of msgflg.
+    msg_qnum, msg_lspid, msg_lrpid, msg_stime, msg_rtime:  set to 0.
+    msg_ctime:  set to current time.
+    msg_qbytes:  set to system limit.
+
+Upon successful completion, a message queue ID is returned, otherwise
+-1 is returned and the external variable errno is set indicating
+the error condition.
+
+SEE ALSO
+msgctl
+msgsnd
+msgrcv
+int	msgsnd(msqid, msgp, msgsz, msgflg) 
+int msqid; struct msgbuf *msgp; int msgsz, msgflg;
+Sends message contained in structure msgp to message queue identified by msqid.
+#include <sys/types.h>
+#include <sys/ipc.h>
+#include <sys/msg.h>
+
+msqid:  message queue identifier
+msgp:	structure containing the message to be sent - has following members:
+		long mtype;	/* message type */
+		char mtext[];	/* message text */
+mtype:  a positive integer, can be used by the receiving process for
+	message selection
+msgsz:	specifies the length of the message text.
+
+For information on how the parameter msgflg is used, and for more
+details about msgsnd, consult the msgop(2) entry in your manual.
+
+Upon successful completion, msgsnd returns 0, otherwise -1 is
+returned and the external variable errno is set indicating the error
+condition.
+
+SEE ALSO
+msgctl
+msgget
+msgrcv
+int	msgrcv(msqid, msgp, msgsz, msgtyp, msgflg)
+int msqid; struct msgbuf *msgp; int msgsz; long msgtyp; int msgflg;
+Reads message from message queue identified by msqid into structure msgp.
+#include <sys/types.h>
+#include <sys/ipc.h>
+#include <sys/msg.h>
+
+msqid:	message queue identifier
+msgp:	structure into which the received message is placed -
+	composed of the following:
+		long mtype;	/* message type */
+		char mtext[];	/* message text */
+	mtype, a positive integer, is the received message's type as
+	specified by the sending process.  
+msgsz:	specifies the size in bytes of mtext - received message may
+	be truncated if it is too large.
+msgtyp:	specifies the type of message requested:
+	    0	first message on queue is received
+	   >0	first message of type msgtyp is received
+	   <0	first message of lowest type <= |msgtyp| is received
+
+msgflg: specifies action to be taken if message of desired type isn't on queue
+
+For information on how the parameter msgflg is used, and for more
+details about msgrcv, consult the msgop(2) entry in your manual.
+
+Upon successful completion, msgrcv returns the number of bytes actually
+placed in mtext, otherwise -1 is returned and the external variable errno 
+is set indicating the error condition.
+
+SEE ALSO
+msgctl
+msgget
+msgsnd
+int	open(path, oflag, [, mode]) char *path; int oflag, mode;
+Opens and returns file descriptor for file 'path'; status flags set from oflag.
+#include <fcntl.h>
+
+path:	name of file to be opened for reading and/or writing
+oflag:	formed by or'ing of the following:
+	    O_RDONLY	open for reading only
+	    O_WRONLY	open for writing only
+	    O_RDWR	open for reading and writing
+	    O_NDELAY	do not block on open
+	    O_APPEND	append on each write
+	    O_CREAT	create file if it does not exist
+	    O_TRUNC	truncate size to zero
+	    O_EXCL	error if create (O_CREAT is set also) and file exists
+mode:	specifies the mode of the file (modified by process's umask
+	value) if it is created
+
+Upon successful completion, a non-negative integer, the file descriptor,
+is returned.  The file pointer is set to the beginning of the file.
+The new descriptor will remain open across execve system calls.
+
+If an error occurs, open returns -1 and the external variable errno
+is set indicating the error condition.
+
+SEE ALSO
+close
+int	plock(op) int op;
+Allows calling process to lock its text or data segment, or both into memory.
+#include <sys/lock.h>
+
+Locked segments are immune to swapping.  Plock also allows these
+segments to be unlocked.  The effective user ID of the calling
+process must be the super-user.  Op is one of the following:
+
+    PROCLOCK	lock text & data segments into memory (process lock)
+    TXTLOCK	lock text segment into memory (text lock)
+    DATALOCK	lock data segment into memory (data lock)
+    UNLOCK	remove locks
+
+Upon successful completion, plock returns 0, otherwise -1 is returned
+and the external variable errno is set indicating the error condition.
+	profil(buf, bufsz, offset, scale) char *buf; int bufsz, offset, scale;
+Execution time profile.
+
+buf:	area of core whose length in bytes is given by bufsz.
+	
+	Profiling is rendered ineffective if bufsz is 0.
+offset,
+ scale:	after a call to profil, the user's program counter (pc) is
+	examined after each clock tick - offset is subtracted from it,
+	and the result is multiplied by scale.
+
+	If scale is 0 or 1, profiling is turned off.
+
+For more information on how profil works, consult the profil(2) entry
+in your manual.  The return value is not defined.
+int	ptrace(request, pid, addr, data) int request, pid, addr, data;
+Provides a way for a parent process to control execution of a child process.
+Primarily used for implementation of breakpoint debugging.
+
+Ptrace allows a parent process to control the execution of a child
+process, and examine and change its core image.  The interpretation
+of the arguments depends on the value of the request argument.  The
+pid argument is generally the process ID of the traced process.
+
+The value of request determines the precise action of the ptrace call:
+ 0   Only request used by child - declares that the process is to be
+     traced by its parent - other arguments ignored.
+
+The following calls can be used only when the subject process has stopped.
+ 1,2 Word in child's address space at addr is returned.  Addr must be
+     the start address of a word.  The data argument is ignored.
+ 3   The word at addr in the child's USER area in the system's
+     address space (see <sys/user.h>) is returned.  Addresses are
+     system dependent.  Data argument is ignored.
+ 4,5 The given data is written in process's address space at addr, which 
+     must the start address of a word.
+ 6   A few entries in the child's USER area can be written - data
+     argument is value to be written at address given by addr.
+ 7   Causes child to resume execution.  Addr argument must be 1.
+     If data = 0, all pending signals including the one that caused
+     the child to stop, are cancelled.  Otherwise, the child resumes
+     execution as if it had incurred the signal specified in data.
+ 8   The traced process terminates.
+ 9   Sets the trace bit in the PSW of the child, then executes as in
+     request 7.  Effectively allows single-stepping of child.
+
+For more information, consult the ptrace(2) entry in your manual.
+int	read(fd, buf, nbyte) int fd; char *buf; unsigned nbyte;
+Reads nbyte bytes from file associated with fd into buffer addressed by buf.
+
+int	semctl(semid, semnum, cmd, arg) int semid, cmd, semnum;
+union semun {int val; struct semid_ds *buf; ushort array[];} arg;
+Provides a variety of semaphore control operations as specified by cmd.
+#include <sys/types.h>
+#include <sys/ipc.h>
+#include <sys/sem.h>
+
+The following cmds are executed with respect to the semaphore specified 
+by semid and semnum:
+    GETVAL  Return the value of semval.
+    SETVAL  Set value of semval to arg.val.
+    GETPID  Return the value of sempid.
+    GETNCNT Return the value of semncnt.
+    GETZCNT Return the value of semzcnt.
+The following cmds return and set, respectively, every semval in the
+set of semaphores.
+    GETALL  Place semvals into array pointed to by arg.array.
+    SETALL  Set semvals according to array pointed to by arg.array.
+The following cmds are also available:
+    IPC_STAT Place the current value of each member of data structure 
+	     associated with semid into structure pointed to by arg.buf.
+    IPC_SET  Set the value of the following members of data structure
+	     associated with semid to corresponding value found in
+	     structure pointed to by arg.buf:
+		sem_perm.uid, sem_perm.gid, sem_perm.mode (only low 9 bits)
+    IPC_RMID Remove semaphore ID specified by semid from system and
+	     destroy the set of semaphores & associated data structure.  
+	     Can only be executed by process with effective user ID equal 
+	     to super-user or value of sem_perm.uid field in structure 
+	     associated with semid.
+
+Upon successful completion, the value returned depends on cmd.
+Otherwise, -1 is returned and the external variable errno is set
+indicating the error condition.
+
+SEE ALSO
+semget
+semop
+int	semget(key, nsems, semflg) key_t key; int nsems, semflg;
+Returns the semaphore identifier associated with key.
+#include <sys/types.h>
+#include <sys/ipc.h>
+#include <sys/sem.h>
+
+Semget returns the semaphore identifier associated with key.
+
+A semaphore id and associated data structure and set containing nsems
+semaphores are created for key if:
+    key is IPC_PRIVATE.
+    key does not already have an associated semaphore id, and
+	both the parameter semflg and IPC_CREAT are true.
+
+Upon creation, the data structure associated with the new semaphore
+id is initialized as follows:
+    sem_perm.cuid, sem_perm.uid, sem_perm.cgid, sem_perm.gid:
+	set to effective user ID and effective group ID,
+	respectively, of the calling process.
+    sem_perm.mode:  low-order 9 bits set to low-order 9 bits of semflg.
+    sem_nsems:  set equal to value of argument nsems.
+    sem_otime, sem_ctime:  set to current time.
+
+Upon successful completion, a semaphore ID is returned; otherwise, -1
+is returned and the external variable errno is set indicating the
+error condition.
+
+SEE ALSO
+semctl
+semop
+int	semop(semid, sops, nsops) int semid, nsops; struct sembuf (*sops)[];
+Atomically performs the semaphore operations in the array sops on the
+set of semaphores associated with the semaphore id specified by semid.
+#include <sys/types.h>
+#include <sys/ipc.h>
+#include <sys/sem.h>
+
+The argument sops is a pointer to an array of semaphore-operation
+structures; nsops is the number of elements in the array.  The
+contents of each structure includes:
+    short   sem_num;	/* semaphore number */
+    short   sem_op;	/* semaphore operation */
+    short   sem_flg;	/* operation flags */
+
+Each semaphore operation specified by sem_op is performed on the
+corresponding semaphore specified by semid and sem_num.
+
+For information on the semaphore operations sem_op specifies and 
+return values, consult the semop(2) entry in your manual.
+
+SEE ALSO
+semctl
+semget
+int	shmctl(shmid, cmd, buf) int shmid, cmd; struct shmid_ds *buf;
+Provides a variety of shared memory control operations as specified by cmd.
+#include <sys/types.h>
+#include <sys/ipc.h>
+#include <sys/shm.h>
+
+The following cmds are available:
+ IPC_STAT   Place current value of each member of data structure
+	    associated with shmid into structure pointed to by buf.
+ IPC_SET    Set the value of the following members of the data
+	    structure associated with shmid to corresponding value
+	    found in structure pointed to by buf:
+		shm_perm.uid, shm_perm.gid, shm_perm.mode (only low 9 bits)
+	    Can only be executed by process with effective user ID equal 
+	    to super-user or value of shm_perm.uid field in structure 
+	    associated with shmid.
+ IPC_RMID   Remove shared memory ID specified by shmid from system &
+	    destroy shared memory segment and associated data
+	    structure.  Can only be executed by process with effective 
+	    user ID equal to super-user or value of shm_perm.uid field in 
+	    structure associated with shmid.
+
+Upon successful completion, shmctl returns 0, otherwise -1 is returned
+and the external variable errno is set indicating the error condition.
+
+SEE ALSO
+shmget
+shmat
+shmdt
+int	shmget(key, size, shmflg) key_t key; int size, shmflag;
+Returns the shared memory identifier associated with key.
+#include <sys/types.h>
+#include <sys/ipc.h>
+#include <sys/shm.h>
+
+Shmget returns the shared memory identifier associated with key.
+
+A shared memory ID and associated data structure and shared memory segment
+of size size bytes are created for key if:
+    key is IPC_PRIVATE.
+    key does not already have an associated shared memory ID, and
+	both the parameter shmflg and IPC_CREAT are true.
+
+Upon creation, the data structure associated with the new shared
+memory ID is initialized as follows:
+    shm_perm.cuid, shm_perm.uid, shm_perm.cgid, shm_perm.gid:
+	set to effective user ID and effective group ID,
+	respectively, of the calling process.
+    shm_perm.mode:  low-order 9 bits set to low-order 9 bits of shmflg.
+    shm_segsz:	set to value of parameter size.
+    shm_lpid, shm_nattch, shm_atime, shm_dtime: set to 0.
+    shm_ctime:  set to current time.
+
+Upon successful completion, a shared memory ID is returned, otherwise
+-1 is returned and the external variable errno is set indicating
+the error condition.
+
+SEE ALSO
+shmctl
+shmat
+shmdt    
+char	*shmat(shmid, shmaddr, shmflg) int shmid; char *shmaddr; int shmflg;
+Attaches the shared memory segment associated with the shared memory	
+identifier specified by shmid to the data segment of the calling process.   
+#include <sys/types.h>
+#include <sys/ipc.h>
+#include <sys/shm.h>
+
+For information on the interpretation of shmaddr and shmflg, consult
+the shmop(2) entry in your manual.
+
+Upon successful completion, shmat returns the data segment start
+address of the attached shared memory segment.  Otherwise, -1 is
+returned and the external variable errno is set to indicate the error.
+
+SEE ALSO
+shmctl
+shmget
+shmdt
+int	shmdt(shmaddr) char *shmaddr;
+Detaches shared memory segment at shmaddr from calling process's data segment.
+#include <sys/types.h>
+#include <sys/ipc.h>
+#include <sys/shm.h>
+
+Upon successful completion, shmdt returns 0, otherwise -1 is returned
+and the external variable errno is set indicating the error condition.
+
+SEE ALSO
+shmctl
+shmget
+shmat
+int	stime(tp) long *tp;
+Sets the system's idea of the time and date.
+
+Tp points to the value of the time measured in seconds from 00:00:00
+GMT January 1, 1970.  The effective user ID of the calling process
+must be the super-user.
+
+Upon successful completion, stime returns 0, otherwise -1 is returned
+and the external variable errno is set indicating the error condition.
+long	times(buffer) struct tms *buffer;
+Returns time-accounting information for current process & terminated children.
+#include <sys/types.h>
+#include <sys/times.h>
+
+Times fills the tms structure pointed to by buffer with time-accounting
+information.  The information comes from the calling process and each of 
+its terminated children for which a wait has been executed.  It returns 
+the elapsed real time since an arbitrary point in the past, which does not 
+change from one invocation to another.  Times are in 60ths of a second.
+
+    struct tms {
+	time_t	tms_utime;  /* CPU time used while executing instructions 
+			       in user space of calling process */
+	time_t	tms_stime;  /* CPU time used by system on behalf of
+			       calling process */
+	time_t	tms_cutime; /* Sum of tms_utimes and tms_cutimes of
+			       the child processes */
+	time_t	tms_cstime; /* Sum of tms_stimes and tms_cstimes of
+			       the child processes */
+    };
+int	umount(spec) char *spec;
+Unmounts mounted file system contained on block special device given by spec.
+
+Umount requests that a previously mounted file system contained on
+the block special device pointed to by spec be unmounted.  The
+argument is a pointer to a pathname.
+
+Only the super-user may use this function.
+
+Upon successful completion, umount returns 0, otherwise -1 is returned
+and the external variable errno is set indicating the error condition.
+int	uname(name) struct utsname *name;
+Stores information identifying current UNIX system in utsname structure name.
+#include <sys/utsname.h>
+
+The utsname structure has the following form:
+    struct  utsname {
+	char	sysname[9];
+	char	nodename[9];
+	char	release[9];
+	char	version[9];
+	char	machine[9];
+    };
+
+Upon successful completion, uname returns a non-negative value, otherwise
+-1 is returned and the external variable errno is set indicating the 
+error condition.
+int	ustat(dev, buf) int dev; struct ustat *buf;
+Returns via buf information about a mounted file system contained on dev.
+#include <sys/types.h>
+#include <ustat.h>
+
+The argument dev is a device number identifying a device containing a
+mounted file system.  The ustat structure pointed to by buf includes
+the following members:
+
+    daddr_t f_tfree;	/* Total free blocks */
+    ino_t   f_tinode;	/* Number of free inodes */
+    char    f_fname[6]; /* Filsys name */
+    char    f_fpack[6]; /* Filsys pack name */
+
+Upon successful completion, ustat returns 0, otherwise -1 is returned
+and the external variable errno is set indicating the error condition.
+int	utime(file, times) char *file; struct utimbuf *times;
+Sets access and modification times of the specified file.
+#include <sys/types.h>
+
+file	A pointer to the file name.
+times	A utimbuf structure:
+	struct	utimbuf {
+		time_t	actime;	    /* access time */
+		time_t	modtime;    /* modification time */
+	};
+	
+If times is NULL, the access and modification times of the file are set
+to the current time.  In this case, the process must be the owner of the 
+file or have write permission.
+
+Otherwise, the access and modification times of the file are set to
+the values supplied in the utimbuf structure.  In this case, the
+process must be the owner of the file or the super-user.
+
+Upon successful completion, utime returns 0, otherwise -1 is returned
+and the external variable errno is set indicating the error condition.
+int	wait(stat_loc) int *stat_loc;
+Suspends caller until signal is received or child process terminates or stops.
+
+Wait suspends the calling process until it receives a signal that is
+to be caught, or until any of its children stops in a trace mode or
+terminates.
+
+- If a child has died or stopped due to tracing, and has yet to be
+  reported via wait, return is immediate, returning the process id and
+  exit status of one of those children.   
+- If there are no unwaited-for children, wait immediately returns -1,
+  and sets the external variable errno to ECHILD.
+- If there are only running or stopped, but reported, children, the
+  calling process is suspended.
+- If wait returns due to the receipt of a signal, -1 is returned and
+  the external variable errno is set to EINTR.
+
+If stat_loc is non-zero, 16 bits of information called status are
+stored in the low order 16 bits of the location pointed to by stat_loc.
+For details on the interpretation of the status, consult the wait(2)
+entry in your manual.
+int	write(fildes, buf, nbyte) int fildes; char *buf; unsigned nbyte;
+Writes nbytes of data from buf to the file associated with the fildes.
+
+If the object referenced by descriptor fildes is capable of seeking, write
+will start from the position given by the associated pointer, and will 
+increment the pointer by the number of bytes actually written.  
+Otherwise, objects are written from the current position.
+
+If the O_APPEND flag of the file status flags is set, the file
+pointer will be set to the end of the file prior to each write.
+
+Upon successful completion, the number of bytes written is returned.
+Otherwise, -1 is returned and the external variable errno is set to
+indicate the error.
+char	*strcat(s1, s2) char *s1, *s2; 
+Appends the contents of string "s2" to the end of string "s1".
+#include <string.h>
+
+Strcat appends the contents of string "s2" to the end of of string
+"s1", returning a pointer to the first character of "s1".  The
+characters from "s2", followed by a new terminating null character, 
+overwrite the null character that terminated "s1" and possibly
+other characters that followed string "s1" in memory.
+
+Characters are copied from "s2" until a null character is
+encountered.  It is the user's responsibility to ensure that string
+"s2" contains a terminating null character and that "s1" is large
+enough to contain the additional characters from string "s2".
+Results are unpredictable if the two strings overlap in memory.
+
+SEE ALSO
+strncat
+char *strncat(s1, s2, n) char *s1, *s2; int n;
+Appends up to n characters from string "s2" to the end of string "s1".
+#include <string.h>
+
+Strncat appends up to n characters from the null-terminated string
+"s2" to the end of string "s1", returning a pointer to the first
+character in "s1".  The characters from "s2", followed by a new 
+terminating null character, overwrite the null character that 
+terminated "s1" and possibly other characters that followed string 
+"s1" in memory.
+
+If the string "s2" has less than n characters, then the entire string
+is appended to "s1", including the new terminating null character,
+but no more characters are copied after that.  If a null character is
+not among the first n characters of "s2", the n characters are copied,
+followed by a terminating null (n+1 characters in all).  If n is less
+than or equal to 0, no changes are made to the contents of memory.
+
+It is the user's responsibility to ensure that string "s1" is large
+enough to contain the additional characters from string "s2".
+Results are unpredictable if the two strings overlap in memory.
+
+SEE ALSO
+strcat
+char	*strchr(s, c) char *s, c; 
+Searches the string "s" for the first occurrence of the character "c".
+#include <string.h>
+
+Strchr searches the null-terminated string "s" for the first
+occurrence of the character "c", returning a pointer to the position
+if "c" is found in the string, and a null character pointer (NULL)
+otherwise.  For the purposes of the search, the terminating null
+character is considered as part of "s"; therefore, searching for the
+null character will return a pointer to its position, not the NULL
+pointer.
+
+ALSO KNOWN AS
+index
+
+SEE ALSO
+strrchr
+char	strrchr(s, c) char *s, c;
+Searches the string "s" for the last occurrence of the character "c".
+#include <string.h>
+
+Strrchr searches the null-terminated string "s" for the last
+occurrence of the character "c", returning a pointer to the position
+if "c" is found in the string, and a null character pointer (NULL)
+otherwise.  For the purposes of the search, the terminating null
+character is considered as part of "s"; therefore, searching for the
+null character will return a pointer to its position, not the NULL
+pointer.
+
+ALSO KNOWN AS
+rindex
+
+SEE ALSO
+strchr
+int	strcmp(s1, s2) char *s1, *s2; 
+Compares contents of string "s1" with the contents of string "s2".
+#include <string.h>
+
+Strcmp performs a lexicographic comparison of the null-terminated
+strings "s1" and "s2".  It returns a value as follows:
+
+    < 0	    if string "s1" is less than string "s2"
+    = 0	    if string "s1" is equal to string "s2"
+    > 0	    if string "s1" is greater than string "s2"
+
+The two strings are equal if their contents are identical.  String
+"s1" is said to be lexicographically less than string "s2" if:
+
+    1.  The two strings are equal up to some position, and at the
+	first position where the characters differ, the character
+	from string "s1" is less than the character from "s2".
+
+    2.  String "s1" is shorter than "s2", and is identical to "s2"
+	for the length of "s1".
+
+SEE ALSO
+strncmp
+int	strncmp(s1, s2, n) char *s1, *s2; int n;
+Compares up to n characters of "s1" with up to n characters of "s2".
+#include <string.h>
+
+Strncmp performs a lexicographic comparison of up to n characters in
+each of the null-terminated strings "s1" and "s2".  It returns a value 
+as follows:
+
+    < 0	    if string "s1" is less than string "s2"
+    = 0	    if string "s1" is equal to string "s2"
+    > 0	    if string "s1" is greater than string "s2"
+
+If a string contains fewer than n characters, the entire string
+is used in the comparison, otherwise only the first n characters are
+considered.  The characters used are called the restricted contents.
+
+The two strings are equal if their restricted contents are identical,
+or if n is less than or equal to zero.
+String "s1" is said to be lexicographically less than string "s2" if:
+
+    1.  The restricted contents of the two strings are equal up to 
+	some position, and at the first position where the characters 
+	differ, the character from string "s1" is less than the character 
+	from "s2".
+
+    2.  String "s1" is shorter than "s2", and the restricted contents of
+	"s1" are identical to "s2" up to the length of "s1".
+
+SEE ALSO
+strcmp
+char	*strcpy(s1, s2) char *s1, *s2;
+Copies the contents of string "s2" to the string "s1".
+#include <string.h>
+
+Strcpy copies the contents of string "s2" to the string "s1", returning
+a pointer to "s1".  The original contents of "s1" are overwritten.
+The entire contents of string "s2" are copied, plus the terminating
+null character, even if "s2" is longer than "s1".
+
+Results are unpredictable if the strings overlap in memory.
+
+SEE ALSO
+strncpy
+char *strncpy(s1, s2, n) char *s1, *s2; int n;
+Copies exactly n characters to the string "s1".
+#include <string.h>
+
+Strncpy copies up to n characters from string "s2" to the string "s1",
+returning a pointer to "s1".  If "s2" has n or more characters, only n
+characters are copied from "s2" to "s1".
+
+NOTE:  The copy in "s1" will be terminated by a null character only
+       if "s2" contains fewer than n characters.
+
+If the value of n is less than or equal to zero, no net changes are
+made to the contents of memory.  Results are unpredictable if the
+strings overlap in memory.
+
+SEE ALSO
+strcpy
+int   strcspn(s, set) char *s, *set;
+Searches in "s" for the first occurrence of a character from "set".
+#include <string.h>
+
+Strcspn searches in the string "s" for the first occurrence of a
+character that is contained in the string "set".  Both "s" and "set" 
+are null-terminated.  Characters in "s" that are not in "set" are
+skipped over.  The function returns the length of the longest initial 
+substring of "s" that is made up of characters that are NOT contained 
+in "set".  
+
+"Set" is regarded as a set of characters - the order, or whether there
+are duplications, is irrelevant.  If no characters from "set" occur
+in "s", then the length of the string "s" (not counting the terminating
+null) is returned; this will occur if "set" is the empty string.
+
+ALSO KNOWN AS
+instr
+
+SEE ALSO
+strspn
+strpbrk
+char	*strpbrk(s, set)  char *s, *set;
+Searches in "s" for the first occurrence of a character from "set".
+#include <string.h>
+
+Strpbrk searches in the string "s" for the first occurrence of a
+character that is contained in the string "set".  Both "s" and "set" 
+are null-terminated.  Characters in "s" that are not in "set" are
+skipped over.  If a character from "set" is found in "s", a pointer
+to its position in "s" is returned, otherwise a NULL pointer is
+returned.
+
+"Set" is regarded as a set of characters - the order, or whether there
+are duplications, is irrelevant.
+
+SEE ALSO
+strrpbrk
+strcspn
+char	*strrpbrk(s, set) char *s, *set;
+Searches in "s" for the last occurrence of a character from "set".
+#include <string.h>
+
+Strrpbrk searches in the string "s" for the last occurrence of a
+character that is contained in the string "set".  Both "s" and "set" 
+are null-terminated.  Characters in "s" that are not in "set" are
+skipped over.  If a character from "set" is found in "s", a pointer
+to the last such character in "s" is returned; otherwise a NULL pointer is
+returned.
+
+"Set" is regarded as a set of characters - the order, or whether there
+are duplications, is irrelevant.
+
+SEE ALSo
+strpbrk
+int	strlen(s) char *s;  
+Returns the length of the string "s".
+#include <string.h>
+
+Strlen returns the length of the string "s", not including the
+terminating null character.  The length of an empty string is 0.
+
+ALSO KNOWN AS
+lenstr
+int	strspn(s, set) char *s, *set;
+Searches in "s" for the first occurrence of a character not in "set".
+#include <string.h>
+
+Strspn searches in the string "s" for the first occurrence of a
+character that is NOT contained in the string "set".  Both "s" and "set" 
+are null-terminated.  Characters in "s" that are also in "set" are
+skipped over.  The function returns the length of the longest initial 
+substring of "s" that consists of characters contained in "set".  
+
+"Set" is regarded as a set of characters - the order, or whether there
+are duplications, is irrelevant.  If all the characters from "set" occur
+in "s", then the length of the string "s" (not counting the terminating
+null) is returned; if "set" is the empty string, 0 is returned.
+
+ALSO KNOWN AS
+notstr
+
+SEE ALSO
+strcspn
+char *strtok(s1, s2) char *s1, *s2;
+Returns successive tokens in s1 as defined by separators in s2.
+#include <string.h>
+
+Strtok regards string "s1" as a sequence of zero or more text tokens
+separated by spans of one or more characters from the separator 
+string "s2".  The pointer "s1" must be specified in the first call to
+strtok, which returns a pointer to the first character of the first
+token and places a null character into the string immediately
+following the returned token.  Strtok keeps track of its position in 
+"s1" between calls, so that subsequent calls will work through the 
+string until no more tokens remain.  Subsequent calls to retrieve 
+the remaining tokens in "s1" should give a NULL pointer as the 
+first argument.  The separator string "s2" may be different across 
+function calls.  When no tokens remain in "s1", a NULL pointer is 
+returned.
+cfree(ptr, count, elsize) char *ptr; unsigned count, elsize;  
+Deallocates a region of memory.
+
+Cfree frees a region of memory previously allocated by a calloc (or
+clalloc) command.  The pointer argument, ptr, must be a pointer previously
+returned by calloc (possible type casting is allowed for), and one
+that has not already been used in a call to cfree.  The count and 
+elsize arguments are the same as those used in the call to calloc.
+
+Although in some implementations, the functions cfree and free may be
+used interchangeably, it is recommended that cfree be used to
+free a region allocated by calloc (or clalloc) and free be used to free 
+a region allocated by malloc, realloc, or relalloc.
+
+You should not use a region of memory that has been deallocated.
+
+SEE ALSO
+free
+double	acos(x) double x;
+Returns the arc cosine of x, in the range 0 to PI.
+#include <math.h>
+
+Acos computes a floating point approximation to the arc cosine of x.
+Both the argument and result are of type double.  The result is in
+radians in the range 0 to PI.  
+
+If the |x| > 1, 0 is returned.  The error code EDOM is stored in the 
+external variable errno.  A message indicating DOMAIN error is
+printed on the standard error output.
+
+SEE ALSO
+asin
+double	asin(x) double x;
+Returns the arc sine of x, in the range -PI/2 to PI/2.
+#include <math.h>
+
+Asin computes a floating point approximation to the arc sine of x.
+Both the argument and result are of type double.  The result is in
+radians in the range -PI/2 to PI/2.
+
+If the |x| > 1, 0 is returned.  The error code EDOM is stored in the 
+external variable errno.  A message indicating DOMAIN error is
+printed on the standard error output.
+double	cos(x) double x;
+Returns the cosine of x, which is assumed to be in radians.
+#include <math.h>
+
+Cosine computes a floating point approximation to the cosine of x,
+which is assumed to be in radians.
+
+Cos loses accuracy when x is very large.  Cos will return 0 for values 
+of x that are large enough to cause a complete loss of significance.  
+When this happens, a TLOSS or PLOSS error is generated, the external 
+variable errno is set to ERANGE, and an error message may be written 
+to stderr.
+
+SEE ALSO
+sin
+double	cosh(x) double x;
+Returns the hyperbolic cosine of x.
+#include <math.h>
+
+Cosh computes a floating point approximation to the hyperbolic cosine
+of x.
+
+If the result is too large to be represented, the value
+of HUGE is returned and the value ERANGE is stored in the variable errno.
+
+SEE ALSO
+sinh
+double	erf(x) double x;
+Returns the error function of x.
+#include <math.h>
+
+Erf returns the error function of x.  Look in the entry, erf(3M), in
+your manual for the definition of the error function.
+
+SEE ALSO
+erfc
+double	erfc(x) double x;
+Returns 1-erf(x), where erf is the error function of x.
+#include <math.h>
+
+Erfc returns 1 - erf(x), where erf is the error function of x.  Erfc
+is provided because there is a loss of accuracy if erf is called with
+a large x, and the result is subtracted from one.  (For x=5, 12
+places are lost.)   Look in the entry, erf(3M), in your manual for
+the definition of the error function.
+
+SEE ALSO
+erf
+double	exp(x) double x;
+Returns the the exponential function of x:  e**x.
+#include <math.h>
+
+Exp computes a floating point approximation to the expontential function 
+of x, ie e**x, where e is the base of natural logarithms.
+
+If the result is too large, exp returns the value HUGE and sets the
+external variable errno to the value ERANGE.
+
+SEE ALSO
+log
+double	fmod(x, y) double x, y;
+Returns the remainder of x/y.
+#include <math.h>
+
+Fmod returns the remainder of x/y.  More specifically, it returns the
+number f, with the same sign as x and |f| < |y|, such that 
+		    i*y + f = x, where i is an integer.  
+double	hypot(x,y) double x, y;
+#include <math.h>
+Returns the Euclidean distance between x and y.
+
+Hypot computes a floating point approximation to:
+	sqrt(x*x + y*y).
+
+When the result is too large, the function returns HUGE and the value
+ERANGE is stored in the variable errno.
+double	yn(n, x) int n; double x;
+Returns the Bessel function of x of the second kind of order n.
+#include <math.h>
+
+yn returns the Bessel function of x of the second kind of order n.
+x must be positive.
+
+If x is negative, the function returns HUGE and the value EDOM is stored in 
+the external variable errno.  A message indicating DOMAIN error is printed 
+on the standard error output.
+
+SEE ALSO
+j0 j1 jn
+y1 y2
+double	y1(x)
+Returns the Bessel function of x of the second kind of order 1.
+#include <math.h>
+
+y1 returns the Bessel function of x of the second kind of order 1.
+x must be positive.
+
+If x is negative, the function returns HUGE and the value EDOM is stored in 
+the external variable errno.  A message indicating DOMAIN error is printed 
+on the standard error output.
+
+SEE ALSO
+j0 j1 jn
+y0 yn
+double	y0(x)
+Returns the Bessel function of x of the second kind of order 0.
+#include <math.h>
+
+y0 returns the Bessel function of x of the second kind of order 0.
+x must be positive.
+
+If x is negative, the function returns HUGE and the value EDOM is stored in 
+the external variable errno.  A message indicating DOMAIN error is printed 
+on the standard error output.
+
+SEE ALSO
+j0 j1 jn
+y1 yn
+double	ldexp(value, exp) double x; int exp;
+Returns the quantity value * (2 ** exp).
+
+Ldexp returns the quantity value * (2 ** exp).
+
+If the result is too large, ldexp returns the value HUGE and sets
+the external variable errno to ERANGE.
+SEE ALSO
+frexp
+double	log(x) double x;
+Returns the natural logarithm of x.
+#include <math.h>
+
+Log computes a floating point approximation to the natural logarithm
+of x.  X must be positive.
+
+If x is negative, the value EDOM is stored in the variable errno and
+depending on your system, the function may return 0, or the negative	 
+of the largest representable floating point number.  An error message
+is printed on the standard error output.
+
+SEE ALSO
+log10
+double	log10(x) double x;
+Returns the base 10 logarithm of x.
+#include <math.h>
+
+Log10 computes a floating point approximation to the base 10
+logarithm of x.  X must be positive.
+
+If x is negative, the value EDOM is stored in the variable errno and
+depending on your system, the function may return 0, or the negative	 
+of the largest representable floating point number.  An error message
+is printed on the standard error output.
+
+SEE ALSO
+log
+double	modf(value, iptr) double value; int *iptr;
+Returns x and stores n in *iptr such that value = n + x.
+
+Modf splits a floating point number into an integer part, n, and a
+fractional part x such that the argument, value, is equal to n + x.
+The function returns x and stores the integer n in the location pointed 
+to by iptr.  The |x| < 1.0.  
+
+The value x is properly called a remainder; however, modf should not
+be confused with fmod, which computes the remainder by evenly
+dividing one floating point number by another.  When x is positive,
+the value returned by modf(value, iptr) = the value returned by
+fmod(value, 1.0)
+
+SEE ALSO
+frexp
+fmod
+double	pow(x,y) double x, y;
+Returns x ** y.
+#include <math.h>
+
+Pow computes a floating point approximation to x ** y.
+The values of x and y may not both be 0.  If x is not positive, y must be
+an integer.
+
+If y is 0, the result is 1.0.
+If x is 0 and y is positive, the result is 0.
+When x < 0 and y is an integer, pow(x, y) is computed as pow(-x, y)
+if y is even, and as -pow(-x, y) if y is odd.
+
+If x < 0 and y is not an integer, or if x and y are both 0, or if 
+x = 0 and y is not positive, the value EDOM is stored in the variable
+errno and depending on your system, the function may return 0,
+or the negative of the largest representable floating point number.
+
+If the result of the function is too large, pow returns the value HUGE 
+and stores the value ERANGE in the variable errno.
+int	rand( )
+Returns a psuedo-random number in the range 0 to 2**15 - 1.
+
+Successive calls to rand returns psuedo-random numbers in the range 0
+to 2**15 - 1.  The random number generator has period 2**32.
+
+SEE ALSO
+srand
+void	srand(seed) int seed;
+Resets the random number generator to a random starting point.
+
+Srand resets the random number generator to a random starting point.
+It is initially seeded with a value of 1.
+A better random number generator is provided by the function srandom.
+
+SEE ALSO
+srandom
+rand
+double	sin(x) double x;
+Returns the sine of x, which is assumed to be in radians.
+#include <math.h>
+
+Sin computes a floating point approximation to the trigonometric sine
+function of x, which is assumed to be in radians.
+
+Sin loses accuracy when x is very large.  Sin will return 0 for values 
+of x that are large enough to cause a complete loss of significance.  
+When this happens, a TLOSS or PLOSS error is generated, the external 
+variable errno is set to ERANGE, and an error message may be written 
+to stderr.
+
+SEE ALSO
+cos
+double	sinh(x) double x;
+Returns the hyperbolic sine of x.
+#include <math.h>
+
+Sinh computes a floating point approximation to the hyperbolic sine
+of x.
+
+If the result is too large to be represented, the value HUGE is returned 
+and the value ERANGE is stored in the variable errno.
+
+SEE ALSO
+cosh
+double	sqrt(x) double x;
+Returns the square root of x.
+#include <math.h>
+
+Sqrt computes a floating point approximation to the square root of x.
+X may not be negative.
+
+If x is negative, the value EDOM is stored in the external variable
+errno and the function returns 0.  A message indicating DOMAIN error
+is printed on the standard error output.
+double	tan(x) double x;
+Returns the tangent of x, which is assumed to be in radians.
+#include <math.h>
+
+Tan computes a floating point approximation to the trigonometric
+tangent function of x, which is assumed to be in radians.
+
+Tan loses accuracy when x is very large.  Tan will return 0 for values 
+of x that are large enough to cause a complete loss of significance.  
+When this happens, a TLOSS or PLOSS error is generated, the external 
+variable errno is set to ERANGE, and an error message may be written 
+to Stderr.  Tan returns the value HUGE and sets the external variable 
+errno to ERANGE if the argument x is near an odd multiple of PI/2 and 
+the result would cause an overflow.
+
+SEE ALSO
+tanh
+int	tolower(c) char c;
+Returns the corresponding lowercase letter of the uppercase character c.
+#include <ctype.h>
+
+Tolower returns the corresponding lowercase character if c is
+uppercase.  Otherwise, the argument c is returned unchanged.
+
+SEE ALSO
+_tolower
+int	toupper(c) char c;
+Returns the corresponding uppercase letter of the lowercase character c.
+#include <ctype.h>
+
+Toupper returns the corresponding uppercase character if c is
+lowercase.  Otherwise the argument c is returned unchanged.
+
+SEE ALSO
+_toupper
+int	_tolower(c) char c;
+Returns the corresponding lowercase letter of the uppercase character c.
+#include <ctype.H>
+
+_Tolower returns the corresponding lowercase character of the
+uppercase character c.  The result is undefined if c is not uppercase.
+
+SEE ALSO
+tolower
+int	_toupper(c) char c;
+Returns the corresponding uppercase letter of the lowercase character c.
+#include <ctype.H>
+
+_Toupper returns the corresponding uppercase character of the 
+lowercase character c.  The result is undefined if c is not lowercase.
+
+SEE ALSO
+toupper

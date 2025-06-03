@@ -1,0 +1,373 @@
+Known problems still outstanding in pre-alpha X2.20 Emacs:
+======================================================================
+
+======================================================================
+## Frame handling bugs
+----------------------------------------------------------------------
+If restore-window-layout is invoked in a session to which a memory file
+was not available, the CharAt macro [buffer.h] will core dump trying to
+reference into a buffer that does not contain the appropriate file.
+This may have been fixed
+----------------------------------------------------------------------
+# Frame input focus mishandling
+
+Frames should not be given input focus just because they have received a
+damage event.
+
+----------------------------------------------------------------------
+Files given as command line arguments when pop-up-frames is nonzero cause
+spurious views of those files to be created in addition to the expected views.
+----------------------------------------------------------------------
+If pop-up-frames is nonzero, then visiting the files given as command line
+arguments pops up frames with labels that do not match the buffers.  You can
+fix such frames up by invoking setup-frame within them.
+----------------------------------------------------------------------
+After a frame has been deleted, next-frame and previous-frame sometimes fail
+when invoked in the deleted frame's neighboring frames.  For instance, if
+there are frames 0, 1, and 2, and frame 1 is deleted, then invoking
+next-frame in frame 0 will sometimes have no effect.
+----------------------------------------------------------------------
+The MLisp debugger does some very strange things when pop-up-frames is on.
+This may have been fixed.
+----------------------------------------------------------------------
+
+======================================================================
+## Terminfo/termcap driver bugs
+----------------------------------------------------------------------
+
+## NeWS driver bugs
+---------------------------------------------------------------------
+
+This release is not guaranteed to work under NeWS 1.0.  It has been 
+tested successfully on NeWS 1.1.  There were some bugs in 1.0 that keep the
+multiple frame support from working well.
+
+When a new frame is created, it is sometimes painted with the image of the
+frame that was most recently current before it is painted with its own
+image.  This leaves the frame in the proper state, but it may be annoying.
+
+Once in a while when a new frame is created its image will be painted in the
+frame that was most recently current, rather than in the new frame.  This may
+be fixed by typing ^L in the new frame.  This doesn't happen very often.
+
+Sometimes a new pop-up frame resulting from visiting a directory with
+visit-file will hang (apparently because of the ls) until it is redisplayed
+from the frame menu.
+
+Zapping an frame via its frame or icon menu or often zaps some other frame.
+This seems to be due to a bug in LiteMenu that causes ThisWindow to misinform
+the menu action procedure as to which frame is to get the /destroy message.
+It turns out to be delivered to the frame that last got a message from anyone.
+(This is because ThisWindow dredges the send stack for the most recent window
+object and returns that.)  This is usually the frame that was last updated or
+touched by the mouse.  One way to avoid the problem is to stroke the frame's
+client canvas with the mouse a few times before killing it with the "Zap" menu
+item.  There is no such way to appease iconified frames.  It's better to open
+icons and zap them from the frame menu.  You can always kill the frame you
+want by switching to it and doing delete-current-frame (^X-K), or by using
+delete-frame or edit-frame-list.
+
+
+======================================================================
+## X11 bugs
+
+---------------------------------------------------------------------
+
+## X driver bugs
+---------------------------------------------------------------------
+
+The X driver does not work yet under X2.20.
+
+X10 works, X11 doesn't.
+======================================================================
+## System V bugs
+----------------------------------------------------------------------
+
+The pre-alpha X2.20 has not been extensively tested under System V.
+----------------------------------------------------------------------
+
+When using the terminfo driver, screen update pauses for about a second every
+few lines.  This may be because the check for pending input that is done every
+few lines is blocking for one second.
+----------------------------------------------------------------------
+## Helper utilities
+----------------------------------------------------------------------
+indent has trouble formatting switch statements -- if
+you have braces alone on separate lines and use a case indent of 1/2
+tab stop, indent botches the braces around the switch statement.
+----------------------------------------------------------------------
+loadst (-a option) always shows load as 0.00, when /dev/kmem is
+unreadable.
+----------------------------------------------------------------------
+## Display code
+----------------------------------------------------------------------
+There is a problem in when overwrite-mode is set to 1 and the function
+newline-and-backup (normally bound to control-O) is executed.  The display
+appears as if the rest of the line in which the cursor was situated has
+disappear, but moving the cursor off the line or repainting the screen
+makes the line reappear in the proper place (i.e.  after the inserted
+newline).
+
+I believe this is yet another manifestation of the display bug 
+we have seen before, where the update algorithm "optimizes"
+away a change within a single line. - hutch!barber (Steve Barber)
+----------------------------------------------------------------------
+
+
+======================================================================
+## Typeout windows
+----------------------------------------------------------------------
+
+Typeout windows sometimes fail to come up, but hang until aborted by control-G when there are several small
+top windows to be overlayed.  This is actually a bug in
+overlay-top-window.
+
+----------------------------------------------------------------------
+The interaction of typeout windows with the commands that read input from
+the minibuffer still is unpolished (to be polite).  Though the minibuffer
+input no longer disappears when the typeout window is displayed, the
+typeout window goes away as soon as you type something.  I think the
+typeout window should at least stay around until all the input has been
+read.  That would require that getword, GetFileName, and maybe other things
+be re-written so that once a typeout window is displayed, they leave it up
+until the input has been read (or aborted).
+Perhaps it would be useful if, once a typeout window has been
+invoked by ?, it would continue to incrementally display all the choices
+that match the input?  (Of course this could be optionally turned off.)
+[mg]
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+## Subprocess code
+----------------------------------------------------------------------
+
+When a process generates output rapidly, small parts get lost, especially if
+you do other things while the output is being placed in the buffer.  This
+results in "Bogus setmark to n" errors, where n is negative.
+----------------------------------------------------------------------
+string-to-process fails on very large output strings.
+
+----------------------------------------------------------------------
+# Pausing wedges channels
+
+Pausing and resuming an Emacs session causes its channels to be left in a
+state where they will not respond to any input, and generate no output, even
+though Emacs thinks the channel is running.
+----------------------------------------------------------------------
+
+======================================================================
+## Text editor
+----------------------------------------------------------------------
+Emacs 2.15 - text-mode doesn't auto-fill
+
+From: Matt Landau <rutgers!diamond.bbn.com!mlandau>
+
+  There's something about 2.15 that's been bugging me for a long time,
+which I just cannot seem to track down.  It appears that text-mode is
+supposed to turn on auto-fill-mode, but when a new text-mode buffer
+is created (with default-auto-major-mode set to text-mode), autofill
+isn't in effect.
+
+  I've tried activating it in every way I can think of from my own
+#text-mode-hook, but nothing seems to work.  Moreover, the first 
+time I try to turn it on MANUALLY (^U 1 Meta-X auto-fill-mode) nothing
+happens.  The second time, it works.
+
+  Any known problems with the 2.15 auto-fill-mode?  If not, you can
+add this one to the "weird things that only happen to one person" file.
+
+
+## Syntax tables
+----------------------------------------------------------------------
+
+## Searching, regular expressions
+----------------------------------------------------------------------
+From: Scott Comer <sunrise!sun!wert%rice.ARPA>
+
+The * construct in regular expressions matches strings of zero or
+more elements, not one or more.  See item 15, section 6.2, page 24,
+"Unix Emacs", dated January 1983.
+
+(pop-to-buffer "Silly demonstration")
+(erase-buffer)
+(insert-string "before <middle>")
+(beginning-of-file)
+(re-replace-string "\\(.*\\)<.*>\\(.*\\)" "\\1\\2")
+
+This should leave "before " in the buffer, but it doesn't.  Putting any
+character after the ">" in the buffer causes this to work as advertised.
+Also, this works fine:
+
+(pop-to-buffer "Silly demonstration")
+(erase-buffer)
+(insert-string "before <> ")
+(beginning-of-file)
+(re-replace-string "\\(.*\\)<.*>\\(.*\\)" "\\1\\2")
+
+The "<>" is correctly matched, and eliminated from the string, even though
+a ".*" part of the expression matches the null string. I suspect that what
+is happening here is that when using the bracketing something gets screwed
+up with the string matching stuff.
+----------------------------------------------------------------------
+the MLisp code is littered with places where regular expressions are
+used wrong.  The most common wrong assumption is that * doesn't
+match newline, while it really does.  This broke tags in the first
+release, and seems to be responsible for at least some of the
+rmail/smail problems.
+
+======================================================================
+## undo
+----------------------------------------------------------------------
+undo is sick.  I am looking into why it suddenly has started
+saying Unundoable - bug in Emacs.  If this happens to you, please
+try to recall exactly what you were doing and tell me about it.
+----------------------------------------------------------------------
+undo has some problem associated with trying to undo ^Un^Xe, however.  It
+seems not to be able to undo things it used to undo, and when it can't
+undo, instead of saying something graceful, it beeps and says its a bug in
+emacs.  Perhpas this is only in the case of macros that have aborted.
+----------------------------------------------------------------------
+undo sometimes undoes deletions incorrectly so that text goes into
+the minibuf instead of the buffer it was supposed to, at least while
+generating MLisp.
+----------------------------------------------------------------------
+The undo facility does not know how to undo changes made to the
+text while in overwrite-mode.
+
+======================================================================
+## Files
+----------------------------------------------------------------------
+when I 'cd ~' in Emacs 2.2, it correctly expands this to /usr/u1/fhp.
+Yet If I issue the 'cd ~' from within a shell window, it expands to 
+/usr/u2/fhp.  What's up????
+----------------------------------------------------------------------
+I had a large file (>100K). I deleted much of it, so that it became approx
+50K. I then wrote the new version (^X-^S) and got a message stating that the
+file system was full. 
+
+I found that emacs had left me a zero byte file!!!  I didn't even have the
+original version!!! This is not a good feature, you know? - fhp
+----------------------------------------------------------------------
+The installation of the set read-only buffer for read-only files left
+some unfilled holes:
+
+write-named-file fails on read-only buffers.
+
+Try visiting a file into a buffer that is read-only.  (e.g. visit a file
+that would go into a buffer that already exists with ask-about-buffer-names
+on, and give the name of the read-only buffer.)  It changes the filename
+associated with the buffer but does not do anything further before
+complaining "buffer n is read-only, you cannot change it".
+------------------------------------------------------------------------------
+visit-file does not properly handle the case where a buffer used to be
+visiting a file but has had the associated file name changed by write
+file (maybe also read-file, I haven't tried that).  If you visit
+/etc/group, write-named-file "/tmp/q", then do visit-file "/etc/group"
+it will put you back into the buffer that had supposedly been /tmp/q.
+[mg]
+
+======================================================================
+## Miscellaneous problems
+----------------------------------------------------------------------
+berkmail.ml sends outgoing mail from root, rather than from
+me, if I'm su'ed at the time of sending. -- this is quite bad!
+----------------------------------------------------------------------
+^U-^Q%  inserts only one % not 4 as it should.
+----------------------------------------------------------------------
+Typing '?' at a get-tty-buffer beeps without giving the list of buffers.
+----------------------------------------------------------------------
+is-function-bound returns nonzero when the function is merely
+autoloaded...
+----------------------------------------------------------------------
+set-paragraph-style does not set right-margin.  This isn't really a bug,
+but may be unexpected.
+----------------------------------------------------------------------
+print truncates displayed strings at the first null.
+----------------------------------------------------------------------
+replace-string et al do not adjust markers properly if the target string
+encloses a marker and the replacement string is of different length.
+----------------------------------------------------------------------
+"you still have 1 process running. shall i kill them? "
+should be "shall i kill it? "
+----------------------------------------------------------------------
+When "filling"  a paragraph,  every period is made to have two spaces
+following it.   There's  a problem  here -- what about abbreviations,
+such as "vs.", and so on?
+----------------------------------------------------------------------
+trying to local-bind-to-key something to ^X-<anything>
+interactively fails because the keymap walk stops
+after the ^X, since it is not yet locally bound to its keymap.
+----------------------------------------------------------------------
+neither (setq-default case-fold-search (value)) nor
+(setq default-case-fold-search (value)) has any effect on the
+default value of case-fold-search when in .emacs_pro.  This
+seems to be the only such variable... 
+also seems to affect overwrite-mode.
+----------------------------------------------------------------------
+It appears the "stop-remembering" command is not functioning properly
+when run stand alone and not from a bound key i.e. ^X).
+
+	repeat with:
+
+	^X( aaaaaaaaaaaaaa(return)
+	ESC-X stop-remembering
+	^Xe	will put the a's in the buffer, the message
+		": stop-remembering" will appear in the minibuffer.
+	^Xe	will not execute, the message "you can't call a keyboard
+		macro within itself" will appear in the minibuffer.
+*********************
+	this always works:
+	
+		^X( aaaaaaaaaaaaaa(return)
+		^X)
+		^Xe		works correctly without the message
+		^Xe		works also and no message.
+----------------------------------------------------------------------
+edit-macro always complains "<foobar> is a procedure, not a macro!"
+as long as <foobar> is not a macro, even if <foobar> is not a procedure
+(MLisp function) name.
+----------------------------------------------------------------------
+ParenScan does not ignore parens in quotes, and is confused by single
+quotes inside of comments.
+----------------------------------------------------------------------
+keys-to-string "\000" returns "[null key sequence]"
+------------------------------------------------------------------------------
+parse-error-messages-in-region should always return the number of errors
+found.  It currently only does this in certain cases.
+------------------------------------------------------------------------------
+pop-to-buffer and visit-file should not overwrite an existing window if
+the window is empty.
+----------------------------------------------------------------
+These are from Luigi Semenzato <hplabs!luigi> for 4.1bsd:
+	
+	- very long lines behave very strangely. Cursor gets to very weird
+	  positions. The behaviour also changes depending on the
+	  ctlchar-with-^ variable. (This has always been a problem even in
+	  previous versions).
+	
+	- automatic mlisp generation still screws up quoted characters.
+-----------------------------------------------------------------------
+From	Sjoerd Mullender  {philabs,decvax,seismo}!mcvax!vu44!sjoerd
+  and	Dick Grune	  sunrise!philabs!mcvax!vu44!botter!dick
+
+
++	behaves very stupidly on a non-existing file name in the
+	Error log window upon parse-error-messages-in-region. I
+	have to clean out the entire window for 
+	parse-error-messages-in-region to do anything useful for me.
+
++	The files-should-end-with-newline message is not given when the
+	write is a consequence of ^X^E.
+	[This could be fixed by having compile-it use
+	(call-interactively (write-modified-files)) -mg
+
++	next-error does no longer update the line numbers of the errors
+	when lines are inserted in or removed from the file. [I didn't
+	think it ever did? - mg]
+----------------------------------------------------------------------
++	query-replace (24 Aug 1988)
+	The counter that says "Replaced n occurances."
+	is incorrect.  It is very strange; sometimes
+	it reports too many, sometimes it reports too
+	little.  I have gotten reports of 3 for 1 replacement
+	and 2 for 3 replacements.  Sometimes it works...

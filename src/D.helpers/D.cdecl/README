@@ -1,0 +1,8 @@
+Submitted by: Chris Torek <cybvax0!harvard!mimsy.umd.edu!gymble!chris>
+Mod.sources: Volume 6, Issue 48
+Archive-name: cdecl
+
+Cdecl has been on the net for a while, but never before in mod.sources, or
+the archives.  It was written by Graham Ross, once at
+tektronix!tekmdp!grahamr.  USG sites should add "-DINDEX=strchr" to the
+CFLAGS entry in the Makefile.

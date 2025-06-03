@@ -1,0 +1,15 @@
+Cmacs V2.20  (24-Aug-89)
+
+In order to run cmacs, you must first have installed Emacs V2.20 (24-Aug-89)
+or later.  If you are likely to be satisfied with the default configuration,
+you can do this simply by reading the distribution tape into whatever directory
+you like, cd'ing to that directory, and typing "sh einstall".  It will ask you
+some questions, and configure and install Emacs.  See the file doc/Installation
+for details.
+
+To install cmacs, read the distribution tape into the Emacs distribution root
+on your system; this is the directory into which you have read the basic Emacs
+distribution tape.  Then cd to that directory and type "sh einstall cmacs".
+
+		
+For a list of known problems in this release, see the file doc/BUGS.cmacs.

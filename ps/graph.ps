@@ -1,0 +1,301 @@
+% graph.ps	view a buffer as a graph
+%
+%		Copyright (c) 1988 UniPress Software, Inc.
+%
+% GraphFrame is a subclass of EmacsDsp that can display graphs.
+% 
+EmacsDict begin
+
+/GraphFrame MainEmacsWindow dictbegin
+
+    /PageWidth	600		def	    % init width in Title coords
+    /PageHeight 400		def	    % init height in Title coords
+    /GraphWidth	500		def	    % init width in Title coords
+    /GraphHeight 300		def	    % init height in Title coords
+    /TrackSize	false		def	    % true to track size of window
+    /XTicSize	6		def	    % length of tic mark on X axis
+    /YTicSize	6		def	    % length of tic mark on Y axis
+    /TicLabelSpace  20		def	    % distance of tic label from axis
+
+    /XMin	0		def
+    /XMax	300		def
+
+    /YMin	0		def
+    /YMax	300		def
+
+    /XTic	40		def	    % interval between tics on Y axis
+    /YTic	40		def	    % interval between tics on Y axis
+
+    /RMax	100		def
+    /RTic	10		def
+
+    /Type	/point		def	    % type of graph: point, bar, pie
+    /AxisType	/rectangular	def	    % type of axis: polar, rectangular
+    /BarWidth	10		def	    % width of bars in bar graph
+
+    /BarFillColor   0.5		def	    % default to gray
+
+    /XTitle	null		def
+    /YTitle	null		def
+
+    /Title	null		def
+    /Footnote	null		def
+
+    /GraphMatrix matrix		def
+    /TitleMatrix matrix		def
+
+dictend
+classbegin
+
+    /pointsize 18 def
+
+    /tinyfont	/Times-Roman findfont	pointsize 2 idiv    scalefont def
+    /bigfont	/Times-Roman findfont	pointsize 1.3 mul   scalefont def
+    /hugefont	/Times-Roman findfont	pointsize 2.0 mul   scalefont def
+    /romanfont	/Times-Roman findfont	pointsize	    scalefont def
+    /boldfont	/Times-Bold findfont	pointsize	    scalefont def
+    /italicfont	/Times-Italic findfont	pointsize	    scalefont def
+
+    /numfont	/Helvetica findfont	pointsize 1.25 mul  scalefont def
+
+    %  initgraph => --
+    %
+    % initgraph is invoked before plotting any data.
+    % 
+    /initgraph {
+	initmatrix
+
+	TitleMatrix currentmatrix pop
+
+	TrackSize {
+	    clippath pathbbox points2rect	    % x y w h
+	    newpath
+	    /PageHeight exch def
+	    /PageWidth exch def
+	    /GraphHeight PageHeight 0.75 mul def
+	    /GraphWidth PageWidth 0.75 mul def
+	    pop pop
+	} if
+
+	GraphMatrix identmatrix setmatrix
+
+	% center the graph on the page
+	% 
+	  PageWidth GraphWidth sub 2 div
+	  PageHeight GraphHeight sub 2 div
+	translate
+
+	/YTicSize GraphWidth 100 div def
+	/XTicSize GraphHeight 100 div def
+
+	GraphWidth GraphHeight		    % w h
+
+	YMax YMin sub div		    % w ys
+	exch				    % ys w
+	XMax XMin sub div		    % ys xs
+	exch scale
+	XMin neg YMin neg translate
+	GraphMatrix currentmatrix pop
+
+	TitleMatrix setmatrix
+ 	drawaxes
+        titleaxes
+    } def
+
+    %----------------------------------------------------------------------
+    % Coordinate transformations
+    %----------------------------------------------------------------------
+    % While drawing the graph, TitleMatrix is always the current matrix,
+    % so lines and text are drawn in that coordinate system.  gc and gdc
+    % transform graph coords into TitleMatrix coords.
+
+    statusdict /product get 0 4 getinterval (NeWS) eq {
+
+	%#$!&@ NeWS doesn't implement transform for matrix arg!!!!
+	% There must be some very, very good reason why I can't do it the
+	% simple way like the laserwriter, below.
+	% 
+
+	% graphx graphy => x y
+	% 
+	/gc { 
+	    matrix currentmatrix
+		GraphMatrix setmatrix 3 1 roll moveto
+	    setmatrix
+	    currentpoint
+	} def
+
+    } { 
+	% LaserWriter implements transform properly.
+
+	% graphx graphy => x y
+	% 
+	/gc { GraphMatrix transform } def
+    } ifelse
+
+    % graphw graphh => w h
+    % 
+    /gdc { GraphMatrix dtransform } def
+
+    %----------------------------------------------------------------------
+    % graph axis drawing
+    %----------------------------------------------------------------------
+
+    /drawaxes {
+	AxisType /polar eq { DrawPolarAxes } { DrawRectangularAxes } ifelse
+    } def
+
+    /titleaxes {
+	AxisType /polar eq { TitlePolarAxes } { TitleRectangularAxes } ifelse
+    } def
+
+    /DrawRectangularAxes
+
+ 	XMin YMin gc moveto XMax XMin sub 0 gdc rlineto		% x axis
+ 	XMin YMin gc moveto 0 YMax YMin sub gdc rlineto		% y axis
+	stroke
+
+	tinyfont setfont
+
+	YMin YTic YMax {
+	    dup
+	    XMin exch gc moveto
+	    gsave
+		currentpoint
+		YTicSize 2 div neg 0 rmoveto YTicSize 0 rlineto stroke
+		moveto
+		cvr (           ) cvs
+		dup stringwidth pop 5 add neg -3 rmoveto
+		show stroke
+	    grestore
+	} for
+	XMin XTic XMax {
+	    dup
+	    YMin gc moveto
+	    gsave
+		currentpoint
+		0 XTicSize 2 div neg rmoveto 0 XTicSize rlineto stroke
+		moveto
+		cvr (           ) cvs
+		dup stringwidth pop 2 div neg TicLabelSpace neg rmoveto
+		show stroke
+	    grestore
+	} for
+	stroke
+    } def
+
+    /TitleRectangularAxes {
+	romanfont setfont
+	XTitle null ne {
+	    XMax XMin sub 2 div 0 gc moveto
+	    XTitle stringwidth pop 2 div neg  -25 rmoveto
+	    XTitle show stroke
+	} if
+
+	YTitle null ne {
+	    0    YMax YMin sub 2 div gc moveto
+	    YTitle stringwidth pop 2 div 50 sub   0 	rmoveto
+	    
+	    YTitle vertshow
+	} if
+
+	Title null ne {
+	    PageWidth 2 div
+	    PageHeight 30 sub moveto
+	    Title stringwidth pop 2 div neg 0 rmoveto
+	    Title show stroke
+	} if
+
+    } def
+
+
+    /DrawPolarAxes {
+	gsave
+	    8 {
+		0 0 gc moveto RMax 0 gdc rlineto
+		45 rotate
+	    } repeat
+	    initmatrix
+	    0 RTic RMax {
+		0 gdc pop	% radius
+		0 0 gc  3 2 roll
+		0 360 arc
+	    } for
+	    stroke
+	grestore
+    } def
+
+    /TitlePolarAxes {
+	
+    } def
+
+
+    % string vertshow	display string vertically, downward at currentpoint
+    % 
+    /vertshow {
+	{
+	    gsave
+		( ) exch 0 exch put show stroke
+	    grestore
+	    0 -15 rmoveto
+	} forall
+    } def
+
+    %----------------------------------------------------------------------
+    % Plotting data points
+    %----------------------------------------------------------------------
+
+    % x y plotxy
+    %
+    % plotxy plots the glyph for the given pair according to the type of
+    % graph (point, bar, pie, etc).
+    % 
+    /plotxy {
+	/Type load cvx exec pause
+    } def
+
+
+    % x y point
+    %
+    /point {
+	gc moveto
+	gsave
+	    currentpoint translate
+	    -1 -1 moveto
+	    1 1 lineto
+	    -1 1 moveto
+	    1 -1 lineto
+	    stroke
+	grestore
+    } def
+
+    % x y bar
+    % 
+    /bar {
+	exch			% h xc
+	BarWidth 2 div sub	% h x
+	0 gc			% h x y
+	BarWidth		% h x y w
+	4 -1 roll		% x y w h
+	gdc
+	rectpath
+	gsave
+	    BarFillColor setshade
+	    fill
+	grestore
+	stroke
+    } def
+
+    %----------------------------------------------------------------------
+    % Auxiliary utilities
+    %----------------------------------------------------------------------
+
+    % x y string	text
+    % 
+    /text {
+	3 1 roll gc moveto show
+    } def
+
+classend def	    % GraphFrame
+
+end	% EmacsDict

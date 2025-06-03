@@ -1,0 +1,14 @@
+#!/bin/sh
+#
+# usage: fe database key template-file
+
+LTMAC=${man=/usr/emacs/master/man}/tmac
+NRFLAGS="-rC0"
+db=$1
+key=$2
+template=$3
+refman=$man/D.refman
+
+dbprint "$db" "$key" | fill $template | awk -f $refman/refcond.awk |\
+    nroff -ms $NRFLAGS ${LTMAC}/common ${LTMAC}/refpage - | ul
+

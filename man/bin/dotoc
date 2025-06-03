@@ -1,0 +1,70 @@
+: "dotoc   generate table of contents from raw file produced by Ix macros"
+#
+# usage: dotoc rawindex > toc.nr
+# 
+# This script is used by documents that use the tmac.unipress macro package.
+# The first argument is the name of a file that contains the output from the
+# Ix macros in the document.  This is the file into which the stderr was
+# collected when troff was run on the document.  This script generates on
+# stdout the troff source for the table of contents, which may be formatted
+# with 'troff -ms' to produce the finished table of contents.
+
+rawindex=$1
+
+cat >TMPdotoc.awk <<"EndOfAwkScript"
+#  dotoc.awk  05 Feb 87  rnj
+#
+#  input line format:  TOC \t pagenum \t headerlevel \t headernum \t header
+
+BEGIN  {
+	FS = "\t";
+}
+
+/^TOC[^U]/  {
+	if ($3 == "H" )  {
+		print ".ne 5v";
+		print ".sp 1.25v";
+		print ".ps 14"
+		printf("\\fB%s\t%s  \t%s\\fP\n", $4, $5, $2);
+		print ".ps 10"
+		print ".sp .75v";
+	} else  {
+		# $3 should always be >= 2 but just in case
+		if ($3 <= 2)
+			indent = 0;
+		else	indent = ($3 - 2) * 5;
+		printf("%s\t\\h'%dn'%s  \t%s\n", $4, indent, $5, $2);
+	}
+}
+
+/^TOCUN/  {
+	# $3 should always be >= 2 but just in case
+	if ($3 <= 2)
+		indent = 0;
+	else	indent = ($3 - 2) * 5;
+	printf("\t\\h'%dn'%s  \t%s\n", indent, $5, $2);
+}
+
+EndOfAwkScript
+
+cat <<"EndOfHeader"
+'#\" the first few lines of toc.nr to define format
+.af PN i
+.P1
+.rs
+.TI "" "Table of Contents"
+.nf
+.ta 0.8iL 5.5i-5nR 5.5iR
+'#.ta 8PL 6.5i-5nR 6.5iR
+'# .sp 1.25v
+'# .ce 1
+'# \fBTable of Contents\fP
+.sp 1.25v
+.Np
+.ps 10					\" Why do we need this?
+
+EndOfHeader
+
+awk -f TMPdotoc.awk $rawindex
+
+rm TMPdotoc.awk

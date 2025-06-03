@@ -1,0 +1,1014 @@
+% journal.ps - write a journal of NeWS events to a file and replay them 
+%              player-piano fashion.
+%
+%             @(#)journal.ps 9.5 88/01/19
+%
+% Steven Isaac 8/25/87
+% - Based on journalling code originally developed by Jerry Farrell
+%
+% This file contains three sections: 
+%
+% journal - The base journalling system 
+% journalUI - A user interface to the journalling system
+% statebutton - A stateful button class used by the user interface.
+%
+%================================== journal ==================================
+%
+% When journal.ps is run it creates a dictionary called Journal in the
+%       systemdict. This dictionary contains all of the journalling variables 
+% and most of the code. This setup enforces the restriction that only
+%       a single instance of the journalling system can exist on a given
+%       NeWS server. 
+%
+% journal.ps adds the following entries to systemdict, which are the
+%       interface procedures to the journalling system:
+%
+% 	journalrecord  - Start recording
+% 	journalend     - Stop recording
+% 	journalplay    - Play it again, Sam!
+% 	journaldoit    - Send a message to the journalling process
+%
+% Play will stop if any of the mouse buttons are hit while the playback 
+% is taking place. 
+%
+% The following Journal variables are also used to modify the behavior
+%       and report the status of the journalling system:
+%
+% PlaySpeed - multiplier for the base replay time speed; a value of 
+%             .5 will cause playback at half the recorded speed; a value 
+%  	      of 2 will go at twice the recorded speed, etc.
+%      	      Of course, there is limit to just how fast any given 
+% 	      machine will be able to play back a given journal; 
+% 	      PlaySpeed does not discard events, it simply scales the 
+% 	      timestamps.
+%
+% RecordFile- contains the filename to put the recording journal on.
+%             This filename is relative to the server. A non-absolute
+% 	      filename is taken to be relative to the directory that
+% 	      the NeWS server was started up from. All the usual 
+% 	      special filename characters (~ .. .) are handled. The
+% 	      default for this filename is /tmp/NeWS.Journal.
+%
+% PlaybackFile - same as RecordFile, except this is the file that 
+% 	      journalling will playback. The default for this filename
+% 	      is also /tmp/NeWS.Journal.
+%
+% PlayForever - Replay the play journal forever if this variable is
+% 	      true when playback ends. 
+%
+% State	    - Contains current state of the journalling system; either
+% 	      /Stopped, /Recording, or /Playing.
+%
+% An example of the journal file format follows:
+%
+% NeWS_Journal_File				% Header
+% 0 645 304 null /MoveTo			% time x y action name
+% 0.0183411 645 304 /DownTransition /RightMouse	
+% 0.0273438 644 305 null /MoveTo
+% 4.6942 466 316 /UpTransition /RightMouse
+% 4.69754 900 0 null /EndJournal		% Last entry
+%
+% journal includes support for an arbitrary journalling  user 
+% interface by dispatching events signalling changes in state. These
+% events are all named 'JournalEvent', with the following possible
+% values for the action field:
+%
+% /BeginRecord   - Recording has started
+% /EndRecord     - Recording has ended	
+% /BeginPlay     - Playback has started
+% /EndPlay	 - Playback has ended 
+% /InterruptPlay - Playback has been interrupted (with a mouse click)
+% /Error         - Error occurred
+%
+% The Error action has two additional fields: ErrorType and ErrorArg,
+% which identify the error and pass along error specific information.
+% The currently defined Errors are:
+%
+% ErrorType            ErrorArg        
+% -----------------------------------
+% /BadRecordFileName   RecordFileName   
+% /BadPlayFileName     PlayFileName
+% /BadJournal          PlayFileName
+%
+% An example of a user interface to journalling can be found in 
+% journalUI.
+
+systemdict begin
+
+/Journal dictbegin
+/RecordFile	(/tmp/NeWS.journal)  def
+/PlaybackFile	(/tmp/NeWS.journal)  def
+/PlaySpeed	1		def
+/PlayForever	false		def
+
+/PauseControl	false		def
+/FinalEventHit  false		def
+
+/State		/Stopped	def
+/PlaybackFileVersion null	def
+
+/buffer 256     string 		def
+/fd		null		def
+/keybase	16#6f00		def
+/keymax		keybase 256 add	def
+/timebase	0		def
+
+/r_event { % - => time % Sends next event; returns time until actually delivered
+    PauseControl {rproc killprocess fproc killprocess exit} if
+    fd buffer readline not { pop exit } if
+    dictbegin
+    /deliver_time 0 def
+    cvx exec createevent begin
+	/Name exch def
+	/Action exch def
+	/XLocation exch def
+	/YLocation exch def
+	/TimeStamp exch PlaySpeed mul timebase add def
+	/deliver_time TimeStamp currenttime sub store	% time until deliver
+	deliver_time 0 lt {
+	    % If +, this process should wait deliver_time.
+	    % If -, this process should go full speed,
+	    %	the event sent should be slowed down,
+	    %	the timebase should be advanced.
+	    /TimeStamp currenttime def
+	    /timebase timebase deliver_time sub store % subbing a neg
+	    /deliver_time 0 store
+	} if
+    currentdict end
+    sendevent
+    deliver_time
+    dictend pop
+} def
+
+/rdict dictbegin
+    /MoveTo {
+	dup begin
+	    XLocation YLocation setcursorlocation
+	    /Name /MouseDragged def
+	end redistributeevent
+    } def
+    /LeftMouse {
+	dup begin
+            /Name /LeftMouseButton def 
+        end redistributeevent } def 
+    /MiddleMouse {
+	dup begin
+	    /Name /MiddleMouseButton def
+	end redistributeevent
+    } def
+    /RightMouse {
+	dup begin
+	    /Name /RightMouseButton def
+	end redistributeevent
+    } def
+    /LeftMouseButton {StopPlayback} def
+    /RightMouseButton {StopPlayback} def
+    /MiddleMouseButton {StopPlayback} def
+    /EndJournal {
+	dup begin
+	    /Name /FinalEvent def
+	end redistributeevent
+	exit
+    } def
+dictend def
+
+/StopPlayback { % - => -
+    /PauseControl true def
+} def
+    
+/final_event_monitor {
+    createevent dup begin
+	/Name	/FinalEvent	def
+	/Exclusivity	true	def
+	/Priority	10	def
+    end expressinterest
+    awaitevent pop /FinalEventHit true store 
+} def
+
+/read_updater {
+    createevent dup begin
+	/Name		[rdict {pop} forall]	def
+	/Exclusivity	true	def
+	/Priority	10	def
+    end expressinterest
+    { clear awaitevent
+      rdict 1 index /Name get known {
+        rdict 1 index /Name get get cvx exec
+      } if
+    } loop 
+} def
+
+/rproc	null	def
+/fproc	null	def
+
+/wdict 600 dict dup begin
+    /LeftMouseButton	/LeftMouse	def
+    /MiddleMouseButton	/MiddleMouse	def
+    /RightMouseButton	/RightMouse	def
+    /MouseDragged	/MoveTo		def
+    0 1 127 { dup def } for
+    keybase 1 keymax { dup def } for
+    /EndJournal		dup	def
+end def
+
+/initfile {  % fd => -  	
+    /fd exch store
+    /timebase currenttime store
+    (NeWS_Journal_File) pfieldsp version pfieldcr
+    createevent dup begin
+	/Name /MoveTo def
+	currentcursorlocation
+	/YLocation exch def
+	/XLocation exch def
+	/TimeStamp timebase def
+    end w_event
+} def
+
+/pstr	{ fd exch writestring } def
+
+/pfield { dup type /nametype eq {
+             (/) pstr } if
+          buffer cvs pstr } def
+/pfieldsp { pfield ( ) pstr } def
+/pfieldcr { pfield (\n) pstr } def
+
+/w_event {	% event  =>  -
+    begin
+	TimeStamp timebase sub pfieldsp
+	YLocation pfieldsp XLocation pfieldsp
+	Action pfieldsp Name pfieldcr
+    end
+} def
+
+dictend def	% Journal
+
+/journalrecord {
+    Journal begin
+       {RecordFile (w) file} stopped {
+          pop pop
+	  createevent dup begin
+             /Name /JournalEvent def
+             /Action /Error def
+             /Timestamp currenttime def
+	     /ErrorType /BadRecordFileName def
+	     /ErrorArg RecordFile def
+          end sendevent
+       } {
+          initfile
+          /State /Recording def
+          createevent dup begin
+             /Name /JournalEvent def
+             /Action /BeginRecord def
+             /Timestamp currenttime def
+          end sendevent
+          /journaller {
+	      newprocessgroup
+	      createevent dup begin
+	          /Name wdict def
+	          /Exclusivity	true	def
+	          /Priority	10	def
+	      end expressinterest
+	      { awaitevent dup begin
+		   dup w_event
+		   Name /EndJournal eq { end fd closefile exit } if
+		   Name /MoveTo eq { /Name /MouseDragged def } if
+		   Name /LeftMouse eq { /Name /LeftMouseButton def } if
+		   Name /MiddleMouse eq { /Name /MiddleMouseButton def } if
+		   Name /RightMouse eq { /Name /RightMouseButton def } if
+		   redistributeevent
+	        end
+	      } loop
+          } fork store 
+       } ifelse
+    end
+} def
+
+/journalend {
+    createevent dup begin
+	/Name /EndJournal def
+	/TimeStamp currenttime def
+    end sendevent
+    Journal begin
+       /State /Stopped def
+       createevent dup begin
+          /Name /JournalEvent def
+          /Action /EndRecord def
+          /Timestamp currenttime def
+       end sendevent
+    end
+} def
+
+/journaldoit { % proc => -
+    createevent begin
+	/Name /JournalEvent def
+	/Action /DoItEvent def
+	/ClientData exch def
+	currentdict
+    end sendevent
+} def
+
+/journalplay {	
+   Journal begin
+       {PlaybackFile (r) file} stopped {
+          pop pop
+	  createevent dup begin
+             /Name /JournalEvent def
+             /Action /Error def
+             /Timestamp currenttime def
+	     /ErrorType /BadPlayFileName def
+	     /ErrorArg PlaybackFile def
+          end sendevent
+       } {
+          /fd exch store
+          /State /Playing def
+          createevent dup begin
+             /Name /JournalEvent def
+             /Action /BeginPlay def
+             /Timestamp currenttime def
+          end sendevent
+          { fd buffer readline {
+	       ( ) search {
+	          cvn /NeWS_Journal_File eq {
+		     pop
+		     /PlaybackFileVersion exch store
+		     /timebase currenttime store
+                     /fproc /final_event_monitor load fork store pause
+	             /rproc /read_updater load fork store pause
+		     { r_event dup 0 eq {pop} {sleep} ifelse} loop 
+	          } {
+		     pop pop
+                     createevent dup begin
+                        /Name /JournalEvent def
+                        /Action /Error def
+                        /Timestamp currenttime def
+	                /ErrorType /BadJournal def
+	                /ErrorArg PlaybackFile def
+                     end sendevent
+	          } ifelse
+	       } {
+		  pop
+                  createevent dup begin
+                     /Name /JournalEvent def
+                     /Action /Error def
+                     /Timestamp currenttime def
+	             /ErrorType /BadJournal def
+	             /ErrorArg PlaybackFile def
+                  end sendevent
+	       } ifelse
+	    } {
+	       pop
+               createevent dup begin
+                  /Name /JournalEvent def
+                  /Action /Error def
+                  /Timestamp currenttime def
+	          /ErrorType /BadJournal def
+	          /ErrorArg PlaybackFile def
+               end sendevent
+	    } ifelse
+	    fd closefile
+            rproc dup null ne {waitprocess pop} if 
+	    PauseControl {exit} if
+            PlayForever {
+	       { FinalEventHit {
+		   /FinalEventHit false store exit
+                 } if 
+                 pause
+               } loop 
+            } {
+               exit 
+            } ifelse 
+            .02 sleep 
+            PlaybackFile (r) file /fd exch store
+          } loop
+          /State /Stopped def
+          createevent dup begin
+             /Name /JournalEvent def
+             PauseControl { 
+                /Action /InterruptPlay def 
+	        /PauseControl false store
+             } { 
+                /Action /EndPlay def 
+             } ifelse
+             /Timestamp currenttime def
+          end sendevent
+      } ifelse
+   end
+} def
+
+end	% systemdict
+
+%================================== journalUI ================================
+%
+% journalUI provides a graphical interface to the journalling system. 
+% It provides a control panel that features:
+%    -  Setting the journalling parameters (record and playback 
+%          files, playback speed,and PlayForever flag),
+%    -  Starting and stopping journal recording and playback,
+%    -  A visual indication of the state of the journalling system 
+%          (recording, playing back, or stopped). 
+%
+% There can currently only be a single instance of a Control Panel on 
+% a NeWS server. When journalUI is run it creates a dictionary 
+% called JournalUI in the systemdict. This dictionary contains all of 
+% the journalUI variables and code.  
+%
+% The JournalEvent events emitted by the journalling package are used
+% by JournalUI to set the state of the RECORD, PLAY, and STOP buttons
+% and handle journalling errors.
+%
+% JournalUI provides the following interface procedures in the JournalUI
+% dictionary:
+%
+% createcontrolpanel  - Initialization of the control panel
+% displaycontrolpanel - Make the control panel visible
+% startlistener       - Start the JournalEvent listener process
+% killcontrolpanel    - Kills the listener and the all control panel
+% 		         resources
+%
+
+systemdict begin
+
+   /JournalUI dictbegin
+
+      /ControlPanelWidth 460 def
+      /ControlPanelHeight 230 def
+      /ControlPanelX null def
+      /ControlPanelY null def
+
+      /listenerproc null def
+
+      /stop_glyph { % - => -
+          GlyphX GlyphY GlyphWidth GlyphHeight rectpath
+      } def
+
+      /record_glyph { % - => -
+          GlyphX GlyphY GlyphWidth GlyphHeight .15 mul rectpath
+          GlyphX GlyphWidth add GlyphY GlyphHeight add
+          moveto
+          GlyphWidth 2 div neg GlyphHeight neg
+          rlineto
+          GlyphWidth 2 div neg GlyphHeight
+          rlineto
+          closepath
+      } def
+      
+      /play_glyph { % - => -
+          /SquishFactor .10 def
+          /Squish SquishFactor GlyphWidth mul def
+          GlyphWidth Squish sub GlyphHeight GlyphX Squish add GlyphY 
+          moveto
+          2 div 2 copy		% w h/2 w h/2
+          rlineto
+          exch neg exch		% -w h/2
+          rlineto
+          closepath
+      } def
+      
+      /end_glyph { %  - => -
+          /SquishFactor .15 def
+          /Squish SquishFactor GlyphWidth mul def
+          /triangle { % x y w h
+             4 -2 roll		% w h x y
+             moveto
+             2 div 2 copy		% w h/2 w h/2
+             rlineto
+             exch neg exch		% -w h/2
+             rlineto
+             closepath
+          } def
+          GlyphX Squish add GlyphY GlyphWidth Squish sub GlyphHeight 
+          exch 2 div exch 4 copy 	% x y w/2 h x y w/2 h
+          triangle
+          4 -1 roll 2 index add 4 1 roll % x+w/2 y w/2 h
+          triangle
+      } def
+      
+      /begin_glyph { % - => -
+          /SquishFactor .15 def
+          /Squish SquishFactor GlyphWidth mul def
+          /rev_triangle { % x y w h
+              4 -2 roll		% w h x y
+              moveto
+              dup 2 div 0 exch	% w h 0 h/2
+       rmoveto
+              2 copy 2 div neg	% w h w -h/2
+       rlineto
+       exch pop 0 exch		% 0 h
+              rlineto
+              closepath
+          } def
+          GlyphX GlyphY GlyphWidth Squish sub GlyphHeight 
+          exch 2 div exch 4 copy      % x y w/2 h x y w/2 h
+          rev_triangle
+          4 -1 roll 2 index add 4 1 roll % x+w/2 y w/2 h
+          rev_triangle
+      } def
+      
+      /playnotify {
+	Journal /State get /Stopped eq {
+         { newprocessgroup 
+           framebuffer setcanvas
+           journalplay} fork pop 
+	} if
+      } def
+
+      /stopnotify {
+	Journal /State get /Recording eq {
+         { newprocessgroup 
+           framebuffer setcanvas
+           journalend} fork pop 
+	} if
+      } def
+
+      /recordnotify {
+	Journal /State get /Stopped eq {
+	    { newprocessgroup 
+	    framebuffer setcanvas
+	    journalrecord} fork pop 
+	} if
+      } def
+
+      /playforevernotify {
+	 Journal begin
+            ItemValue 0 eq 
+	       {/PlayForever false def}
+	       {/PlayForever true def} ifelse
+         end
+      } def
+
+      /speednotify {
+	 Journal begin
+            ItemValue 0 eq 
+	       {/PlaySpeed 1 def} if
+	    ItemValue 0 lt
+	       {/PlaySpeed ItemValue -1 add neg 20 div def} if 
+	    ItemValue 0 gt
+	       {/PlaySpeed 1 ItemValue 1 add 5 div div def} if 
+         end
+      } def
+
+      /donenotify {
+         /unmap controlwindow send
+      } def
+      
+      /playfilenotify {
+         Journal begin
+	    /PlaybackFile ItemValue def
+         end
+      } def
+
+      /recordfilenotify {
+          Journal begin
+	    /RecordFile ItemValue def
+          end
+      } def
+
+      /createcontrols {
+         /controls 20 dict dup begin
+            /playforever (Play Forever) [/panel_check_off /panel_check_on]
+                /Right /playforevernotify controlcanvas 0 0 
+                   /new CycleItem send
+                dup /LabelY -4 put 10 160 /move 3 index send def
+   
+            /speedcontrol (Playback Speed) [-50 50 0] 
+	        /Right /speednotify controlcanvas 0 0
+    	        /new SliderItem send 130 156 /move 3 index send def
+        
+	    /controldone (Done) /donenotify controlcanvas 0 0 
+	        /new ButtonItem send
+                dup /ItemBorderColor .5 .5 .5 rgbcolor put
+                360 150 /move 3 index send def
+        
+            /recordfile (Record File   ) Journal begin RecordFile end
+	        /Right /recordfilenotify controlcanvas 400 0
+    	        /new TextItem send 10 130 /move 3 index send def
+        
+            /playfile (Playback File) Journal begin PlaybackFile end
+	        /Right /playfilenotify controlcanvas 400 0
+    	        /new TextItem send 10 100 /move 3 index send def
+        
+    	    /recordbutton (RECORD) /record_glyph /Top /recordnotify 
+	        controlcanvas 75 75 
+	        /new StateButtonItem send 70 5 /move 3 index send def
+        
+            /stopbutton (STOP) /stop_glyph /Top /stopnotify 
+	        controlcanvas 75 75 
+	        /new StateButtonItem send 170 5 /move 3 index send def
+        
+            /playbutton (PLAY) /play_glyph /Top /playnotify 
+	        controlcanvas 75 75 
+	        /new StateButtonItem send 270 5 /move 3 index send def
+         end def  % controls
+
+	 /playbutton controls /playbutton get def
+	 /stopbutton controls /stopbutton get def
+	 /recordbutton controls /recordbutton get def
+         /playforever controls /playforever get def
+         /speedcontrol controls /speedcontrol get def
+         /controldone controls /controldone get def
+         /playfile controls /playfile get def
+         /recordfile controls /recordfile get def
+      }  def % createcontrols
+
+      /listenerdict {
+        dictbegin
+         /BeginPlay {
+            /on playbutton send
+            /off stopbutton send
+            /deactivate playbutton send
+            /deactivate recordbutton send
+            /deactivate stopbutton send
+	 } def
+	 /EndPlay {
+            /on stopbutton send
+            /off playbutton send
+            /reactivate playbutton send
+            /reactivate recordbutton send
+	 } def  
+	 /InterruptPlay {
+            /on stopbutton send
+            /off playbutton send
+            /reactivate playbutton send
+            /reactivate recordbutton send
+	 } def
+	 /BeginRecord {
+            /on recordbutton send
+            /off stopbutton send
+            /deactivate playbutton send
+            /deactivate recordbutton send
+            /reactivate stopbutton send
+	 } def   
+	 /EndRecord {
+            /on stopbutton send
+            /off recordbutton send
+            /reactivate playbutton send
+            /reactivate recordbutton send
+            /deactivate stopbutton send
+	 } def
+	 /DoItEvent {
+            dup /ClientData get exec
+	 } def
+	 /Error {
+            /on stopbutton send
+            /off recordbutton send
+            /off playbutton send
+            /reactivate playbutton send
+            /reactivate recordbutton send
+            /deactivate stopbutton send
+	    dup begin
+	      ErrorType {
+	        /BadRecordFileName {
+	           /errormsg (Journalling: Bad record file name: ) def
+                }
+	        /BadPlayFileName {
+	           /errormsg (Journalling: Bad playback file name: ) def
+                }
+	        /BadJournal {
+	           /errormsg (Journalling: Invalid header in journal file: ) def
+                }
+	      } case
+              currentcursorlocation
+              [ errormsg ErrorArg append ]
+              popmsg 
+            end
+	 } def
+        dictend 
+      } def
+
+      /listener { 
+	 createevent begin
+	    /Name /JournalEvent def
+	    /Action [listenerdict {pop} forall] def
+	 currentdict end
+	 expressinterest
+         { clear awaitevent
+           listenerdict 1 index /Action get known {
+           listenerdict 1 index /Action get get cvx exec
+          } if
+        } loop 
+      } def
+
+%------------------------- Interface Procedures ----------------------
+%
+      /createcontrolpanel {
+	 %
+	 % Subclass DefaultWindow and override the /destroy method. This
+	 % is so that Zap All doesn't kill us. Create a method called
+	 % /reallydestroy that we can use.
+	 %
+	 /JournalControlWindow DefaultWindow 
+	 dictbegin
+	 dictend
+	 classbegin
+	   /destroy {/unmap super send} def
+	   /reallydestroy {
+	      removejournalling
+	      currentprocess listenerproc eq {
+	         /destroy super send
+	         stoplistener
+	      }{
+	         stoplistener
+	         /destroy super send
+	      } ifelse
+	   } def
+	 classend def
+	     
+	 gsave
+	    framebuffer setcanvas
+            /controlwindow framebuffer /new JournalControlWindow send def	
+            { /PaintClient {controls paintitems} def
+              /FrameLabel (Journalling Control Panel) def
+              /IconImage /iconedit2 def
+            } controlwindow send
+            0 0 ControlPanelWidth ControlPanelHeight /reshape 
+               controlwindow send
+            /controlcanvas controlwindow /ClientCanvas get def
+            createcontrols
+            /controlmgr controls forkitems def
+            /on stopbutton send
+            /deactivate stopbutton send
+         grestore
+
+      } def  % createcontrolpanel  
+
+      /displaycontrolpanel {
+         ControlPanelX null eq {
+	    gsave
+               fboverlay setcanvas getclick 
+	       /ControlPanelY exch def
+	       /ControlPanelX exch def
+	       framebuffer setcanvas
+	       ControlPanelX ControlPanelY ControlPanelHeight sub /move 
+		  controlwindow send
+	       /map controlwindow send
+	    grestore
+          } {
+	    /map controlwindow send
+          } ifelse
+      } def
+	
+      /startlistener {
+         /listenerproc {listener} fork def
+      } def
+   
+      /stoplistener {
+	      listenerproc killprocess
+	      /listenerproc null store
+      } def
+   
+      /removejournalling {
+	      systemdict /JournalUI undef
+	      systemdict /Journal undef
+%	      systemdict /journalrecord undef
+	      systemdict /journalend undef
+	      systemdict /journalplay undef
+	      systemdict /journaldoit undef
+	      (Journalling =>) /searchkey rootmenu send pop
+	         /deleteitem rootmenu send 
+      } def
+   
+      /killcontrolpanel {
+	 /reallydestroy controlwindow send
+	 /controlwindow null store
+      } def
+   
+   dictend def % JournalUI
+end    % systemdict
+
+%
+% =============================== statebutton ================================
+%
+% Button with both a label and a state object. This is a subclass of 
+% LabeledItem. Behavior is as follows:
+%    - Button state can be on (true) or off (false). The button state can
+%      be queried externally by the getvalue method.
+%    - The state is toggled on a mouse down transition.
+%    - The user is notified of the state change on the corresponding
+%      up transition.
+%    - The state can be forced either on or off externally (on and off
+%      methods).
+%    - The button can be deactivated (mouse transitions ignored) and
+%      then reactivated externally (deactivate and reactivate methods).
+% 
+systemdict begin
+
+/StateButtonItem LabeledItem 
+dictbegin
+/GlyphWidthPercent  .50 def	% Percentage of button covered by glyph
+/GlyphHeightPercent .60 def	% 
+/Shadow		2 	def	% Shadow width
+/ShadowLoc     /RightBottom def % Allowable values: /LeftBottom /LeftTop 
+				% 		    /RightBottom /RightTop
+/ButtonBorder	2 	def	% Button border width
+/LegendGap 	4 	def	% Gap between legend and Button border
+/ButtonRadius  .3 	def 	% Button corner radius (same def as ItemRadius)
+/LegendRadius  .3 	def	% Legend corner radius (same def as ItemRadius)
+
+/ButtonX	null	def 	
+/ButtonY	null	def 	
+/ButtonWidth	null	def 	
+/ButtonHeight	null	def 	
+
+/LegendX	null	def 	
+/LegendY	null	def 	
+/LegendWidth	null	def 	
+/LegendHeight	null	def 	
+
+/ShadowX	null	def 	
+/ShadowY	null	def 	
+
+/GlyphX		null	def 	
+/GlyphY		null	def 	
+/GlyphWidth	null	def 	
+/GlyphHeight	null	def 	
+
+/Inactive?	false	def
+
+dictend
+classbegin
+%
+%----------------------------- External Methods -----------------------------
+%
+% Override the /new method
+%
+    /new { % label glyph loc notifyproc parentcanvas width height => instance
+        /new super send begin 
+	    /ItemGap	6     def
+	    /ItemValue  false def
+            currentdict
+        end
+    } def
+%
+% Override the /reshape method
+%
+    /reshape {
+        LabelSize /LabelHeight exch def /LabelWidth exch def
+	
+	% Determine glyph size. Glyph is either a fixed size (string or icon) 
+	% or adaptive (proc). If it is adaptive then it will be made to 
+	% fit within the ItemWidth/ItemHeight constraints.
+	% 
+	% Glyph procs construct a path that outlines the form they wish
+	% to display. They must not fill or stroke this path. The variables
+	% GlyphX, GlyphY, GlyphHeight,and GlyphWidth describe the boundry
+	% of the glyph, and should be used by a glyph proc in creating a
+	% path..
+	ItemObject {load} errored pop xcheck 
+	   {AdaptiveGlyphSize} {FixedGlyphSize} ifelse
+
+	% Calculate object size
+	/ObjectHeight GlyphHeight GlyphHeightPercent div LegendGap 2 mul add
+	   ButtonBorder 2 mul add Shadow add 2 sub store	
+	/ObjectWidth GlyphWidth GlyphWidthPercent div LegendGap 2 mul add
+	   ButtonBorder 2 mul add Shadow add 2 sub store
+	/ButtonWidth ObjectWidth Shadow sub def
+	/ButtonHeight ObjectHeight Shadow sub def
+	/LegendWidth ButtonWidth LegendGap 2 mul sub def	
+	/LegendHeight ButtonHeight LegendGap 2 mul sub def	
+        
+	AdjustItemSize
+	CalcObj&LabelXY
+
+	% Calculate location and size of Shadow, Button, Legend and Glyph
+	ShadowLoc [
+	   /LeftBottom  {/ShadowX ObjectX def /ShadowY ObjectY def
+	                 /ButtonX ObjectX Shadow add def 
+			 /ButtonY ObjectY Shadow add def} 
+	   /LeftTop	{/ShadowX ObjectX def /ShadowY ObjectY Shadow add def 
+	                 /ButtonX ObjectX Shadow add def /ButtonY ObjectY def} 
+	   /RightBottom {/ShadowX ObjectX Shadow add def /ShadowY ObjectY def 
+	                 /ButtonX ObjectX def /ButtonY ObjectY Shadow add def} 
+	   /RightTop	{/ShadowX ObjectX Shadow add def 
+			 /ShadowY ObjectY Shadow add def 
+	                 /ButtonX ObjectX def /ButtonY ObjectY def}
+	] case
+	/LegendX ButtonX LegendGap add def
+	/LegendY ButtonY LegendGap add def
+	/GlyphX ButtonWidth GlyphWidth sub 2 div ButtonX add def
+	/GlyphY ButtonHeight GlyphHeight sub 2 div ButtonY add def
+
+	ButtonRadius 0 gt ButtonRadius .5 le and {
+	    /ButtonRadius ButtonWidth ButtonHeight min ButtonRadius mul def
+	} if
+	LegendRadius 0 gt LegendRadius .5 le and {
+	    /LegendRadius LegendWidth LegendHeight min LegendRadius mul def
+	} if
+	
+	/reshape super send
+    } def
+   
+%
+% /on - Externally turn the button on
+% 
+    /on { % - => -
+        ItemValue not {
+	   /ItemValue true store
+           /paint self send} if 
+    } def
+
+%
+% /off - Externally turn the button off
+% 
+    /off { % - => -
+        ItemValue {
+	   /ItemValue false store
+           /paint self send} if 
+    } def
+
+%
+% /deactive - Externally deactivate the button so that user mouse
+%             clicks do not affect it.
+% 
+    /deactivate { % - => -
+	Inactive? not {/Inactive? true def} if
+    } def
+
+%
+% /reactivate - Externally reactivate the button so that user mouse
+%             clicks are once again listened to.
+% 
+    /reactivate { % - => -
+	Inactive? {/Inactive? false def } if
+    } def
+
+%
+% /getvalue - Access the value of the button state; on (true) or off (false)
+% 
+    /getvalue { %- => buttonstate
+	ItemValue
+    } def
+
+%------------------------------------- Utilities -----------------------------
+    /AdaptiveGlyphSize { % - => -
+	ObjectLoc [
+	   /Left
+	   /Right  {/GlyphHeight ItemHeight Shadow sub ButtonBorder 2 mul sub 
+		       LegendGap 2 mul sub GlyphHeightPercent mul def
+		    /GlyphWidth ItemWidth ItemGap sub LabelWidth sub 
+		       Shadow sub ButtonBorder 2 mul sub 
+		       LegendGap 2 mul sub GlyphWidthPercent mul def}
+	   
+	   /Top
+	   /Bottom {/GlyphHeight ItemHeight ItemGap sub LabelHeight sub
+		       Shadow sub ButtonBorder 2 mul sub 
+		       LegendGap 2 mul sub GlyphHeightPercent mul def
+	   	    /GlyphWidth ItemWidth Shadow sub ButtonBorder 2 mul sub 
+		       LegendGap 2 mul sub GlyphWidthPercent mul def}
+	  ] case 
+    } def
+
+    /FixedGlyphSize { % - => - 
+	ItemObject ItemFont ThingSize /GlyphHeight exch def 
+	/GlyphWidth exch def 
+    } def
+
+    /PaintItem {
+	/PaintItem super send
+
+	% Paint the shadow and button border
+	ButtonRadius ShadowX ShadowY ButtonWidth ButtonHeight rrectpath
+	ItemBorderColor setcolor fill
+	ButtonBorder ButtonRadius ButtonX ButtonY ButtonWidth ButtonHeight 
+	   rrectframe eofill
+	PaintButton
+    } def
+   
+    /PaintButton { % - => - 
+        % Paint inside of button
+	ButtonBorder ButtonRadius ButtonX ButtonY ButtonWidth ButtonHeight 
+	insetrrect rrectpath
+	ItemFillColor setcolor fill
+        LegendRadius LegendX LegendY LegendWidth LegendHeight rrectpath 
+	ItemValue {ItemTextColor} {ItemFillColor} ifelse  setcolor fill
+	ItemValue {ItemFillColor} {ItemTextColor} ifelse  setcolor 
+        ShowGlyph
+    } def
+
+    /ShowGlyph { %- => -
+	GlyphX GlyphY moveto
+	ItemObject dup type [
+	   /stringtype {0 ItemFont fontdescent rmoveto show}
+	   /nametype {
+		dup {load} errored pop xcheck {
+		   cvx exec fill
+		} {
+		   iconfont setfont iconstring show
+	        } ifelse
+	   }
+	] case
+    } def
+	
+    /ClientDown {
+        Inactive? not {
+	   /ItemValue ItemValue not store
+           PaintButton} if
+    } def
+
+    /ClientUp {
+        Inactive? not {
+           NotifyUser} if 
+    } def
+
+classend def
+
+end    % systemdict

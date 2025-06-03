@@ -1,0 +1,64 @@
+Emacs X2.20 Pre-alpha test release (13-May-88)
+
+REPORT BUGS AND PROBLEMS TO:		emacs@unipress.com
+					...!rutgers!unipress!emacs
+
+Enclosed is the pre-alpha test release of Emacs X2.20.  Emacs has undergone
+extensive reorganization since the previous release.  Most of the changes have
+to do with terminal support and multiple frame support.  The V2.20 release
+notes outline the major changes since the previous release (V2.15).  A printed
+copy of these notes accompanies this letter.  You can make additional copies
+by executing the shell command 'print release' in the top-level Emacs
+distribution directory.
+
+The purpose of this test release is twofold:
+
+	1) to make sure that the reorganization hasn't broken anything that
+	   used to work (personal MLisp files, text editor facilities, etc.)
+	2) to make available early an Emacs that truly takes advantage of
+	   NeWS.
+
+Many of the new features that will be present in the production release are
+not yet in place, and those that are in place are not well documented.  This
+pre-alpha release is not really intended to test many of those new facilties;
+it is intended to find bugs that we have introduced into existing facilities.
+The alpha test release will have the new facilities in place, and will be
+intended to test them.
+
+The multiple frame support works acceptably well under NeWS, but it is not
+quite finished yet, and it has a couple of infrequent but annoying bugs.  For
+more information, read the documentation in the following files:
+
+	doc/BUGS
+	maclib/D.term/NeWS.ml
+	maclib/frame.ml
+	maclib/font.ml
+
+The worst problem with using multiple frames under NeWS is that it uses LOTS
+of memory.  It works best on machines with 8 megabytes or more of memory.
+
+Under SunTools, the multiple frame support works, but it is crippled by
+inherent limitations of SunWindows.  Each "frame" is really a separate
+terminal, and you must supply the device name ($WINDOW_GFX) of the window that
+Emacs is to use whenever you want to create a new frame.
+
+This release has incomplete drivers for X10 and Silicon Graphics Mex.  If you
+want to get new versions of these drivers as they become available, send mail
+to emacs@unipress.com.
+
+The pre-alpha release has not been extensively tested under System V.  We
+believe that it will work, but you may encounter a couple of glitches.  Let us
+know if you do.
+
+Please report bugs that you find to emacs@unipress.com.  We are most
+interested in hearing about bugs in things that used to work in previous
+releases.  Please do report bugs in other things, such as the multi-frame
+support, but that code is so unfinished that it is likely that many of the
+bugs will be redesigned away.
+
+Please don't hesitate to send us comments, suggestions, or flames.
+Thanks for helping us out!
+
+Mike Gallaher
+Emacs Hacker Boss
+UniPress Software

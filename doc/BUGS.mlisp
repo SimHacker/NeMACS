@@ -1,0 +1,32 @@
+Bugs in MLisp code as of T2.10 alpha test
+----------------------------------------------------------------------
+miscellany
+	the MLisp code is littered with places where regular expressions are
+	used wrong.  The most common wrong assumption is that * doesn't
+	match newline, while it really does.  This broke tags in the first
+	release, and seems to be responsible for at least some of the
+	rmail/smail problems.
+
+berkmail.ml
+	berkmail really ought to send things through Mail instead of
+	sendmail, to expand local .mailrc aliases.  Better yet, it should
+	read them as abbrevs in that buffer, and expand them only in the
+	header (easy to do if it set a mark at the header/body boundary,
+	and had an abbrev hook to check if (< (dot) &bmail-header-end-mark).
+
+desword.ml
+    strange things happen when ^X-^D invoked on "^".  It seems to find the
+    help entry properly, but thereafter newline is considered a word
+    character!
+
+tags.ml
+    Gets stuck in infinite loop.  Best debugging here would be to insert
+    an (if (pending-input) (setq single-step 1)) somewhere in the loop,
+    to see what's going on.  recompute-all-tags got stuck this way,
+    apparently doing the same files over and over.
+
+clock.ml
+    Output that accumulates from loadst while Emacs is paused is stuck into
+    the modeline all at once when it is continued.  This fixes itself the next
+    time loadst prints, but it is annoying.
+

@@ -1,0 +1,415 @@
+% pole.ps	interactively place points
+%
+%		Copyright (c) 1989 UniPress Software, Inc.
+% 
+EmacsDict begin
+
+/DraggableItem where {pop} { (animate.ps) runforemacs } ifelse
+
+%----------------------------------------------------------------------
+% report object to view
+%----------------------------------------------------------------------
+
+/reportbuf  100 string def
+/reportnext nullstring def
+/reportfont /Times-Roman findfont 14 scalefont def
+
+% reportinit --	    opens new report
+/reportinit {
+    /reportnext reportbuf 0 0 getinterval store
+} def
+
+% reportsend --	    sends report to client
+/reportsend {
+%   reportnext /insert WView send
+    reportfont setfont
+    20 7 350 18 rectpath 1 setgray fill
+    0 setgray
+    20 10 moveto
+    reportnext show stroke
+} def
+
+% string reportstring	-- appends string to report
+/reportstring {
+    reportnext exch append  (  ) append /reportnext exch store
+} def
+
+% count reportnum   -- reports top n numbers on the stack
+/reportnum {
+    /reportcount exch def
+    reportcount {
+	reportcount -1 roll (       ) cvs reportstring
+	/reportcount reportcount 1 sub def
+    } repeat
+} def
+
+%----------------------------------------------------------------------
+% object drawing primitives for report mode and render mode
+%----------------------------------------------------------------------
+
+    /Moveto {	2 reportnum (moveto )	reportstring } def
+    /Curveto {	6 reportnum (curveto )	reportstring } def
+    /Point  {	2 reportnum (  ) reportstring } def
+
+%----------------------------------------------------------------------
+% point marker item -- draggable
+%----------------------------------------------------------------------
+
+
+% PointMarker objects maintain a draggable canvas on top of the given canvas.
+% It sends  /PointGrab, /PointDrag, and /PointDrop messages to the client 
+% object when the user grabs, moves, and drops the point marker canvas.
+% These messages are given the name of the point as an argument.
+
+/PointMarker DraggableItem dictbegin
+    /ItemLabel		nullstring def
+    /ClientObject	null def
+    /ItemFont		/Courier-Bold findfont 5 scalefont def
+dictend
+classbegin
+
+    % labelstring clientobject canvas => item
+    /new {
+	/new super send begin
+	    /ClientObject exch def
+	    /ItemLabel exch def
+
+	    ItemCanvas setcanvas
+	    0 0 10 12 rectpath
+	    ItemCanvas reshapecanvas
+	    /xhair /xhair_m ItemCanvas setstandardcursor
+	    ItemCanvas /Retained true put
+	    ItemCanvas /Transparent false put
+	    clippath pathbbox /ItemHeight exch def /ItemWidth exch def pop pop
+	    
+	    currentdict
+	end
+    } def
+    /PaintItem {
+	gsave
+	    erasepage
+	    0 setshade
+	    ItemFont setfont
+	    3 2 moveto ItemLabel show
+	    1 1 translate
+	    0 0 moveto 0 6 rlineto stroke
+	    0 0 moveto 6 0 rlineto stroke
+	grestore
+    } def
+
+    % drag procedures, invoked before, during, and after interactive dragging
+    % 
+    /dragstart {
+	/dragstart super send
+	ItemLabel cvn /PointGrab ClientObject send
+    } def
+
+    /dragpath {
+	/dragpath super send
+	ItemLabel cvn /PointDrag ClientObject send
+    } def
+
+    /dragdone {
+	/dragdone super send
+	ItemLabel cvn /PointDrop ClientObject send
+    } def
+
+    % dragpath is invoked upon each mouse increment while dragging the item.
+    % It is invoked with the new lower-left corner of the canvas on top of the
+    % stack.  It should move the canvas and perform whatever other operations,
+    % if any, are necessary to update the surrounding scene.  If it leaves a
+    % non-empty path, that path will be drawn in the overlay canvas.
+    % 
+    /dragpath {
+	gsave
+	Canvas setcanvas
+% 	[1 0 0 1 0 0] setmatrix
+	movecanvas
+	grestore
+	newpath
+    } def
+
+classend def
+
+%----------------------------------------------------------------------
+% painted object creators
+%----------------------------------------------------------------------
+
+% new
+% reshapefromuser
+% render
+% erase
+% report
+% 
+% path
+% start
+
+/PaintedObject Object dictbegin
+    /Canvas null def
+dictend
+classbegin
+    % parentcanvas -- PaintedObject
+    /new {
+	/new super send begin
+	    /Canvas exch def
+	    currentdict
+	end
+    } def
+    /path nullproc def
+
+    /reshapefromuser {
+	/LastPath null def
+    } def
+
+    /render {
+	gsave
+	    Canvas setcanvas
+	    0 setgray
+	    /path self send
+	    stroke
+	grestore
+    } def
+
+    /erase {
+	gsave
+	    Canvas setcanvas
+	    1 setgray
+	    path self send
+	    stroke
+	grestore
+    } def
+
+    /report {
+	gsave
+	    Canvas setcanvas
+	    reportinit
+	    /describe self send
+	    reportsend
+	grestore
+    } def
+classend def
+
+%----------------------------------------------------------------------
+% PaintedCurve -- interactively creates bezier curve
+%----------------------------------------------------------------------
+
+/PaintedCurve PaintedObject dictbegin
+    /p0 null def
+    /p1 null def
+    /p2 null def
+    /p3 null def
+    /points null def
+dictend
+classbegin
+    % parentcanvas -- PaintedCurve
+    /new {
+	/new super send begin
+	    /p0 (0) self Canvas /new PointMarker send def
+	    /p1 (1) self Canvas /new PointMarker send def
+	    /p2 (2) self Canvas /new PointMarker send def
+	    /p3 (3) self Canvas /new PointMarker send def
+	    /points [ p0 p1 p2 p3 ] def
+	    20 50   /move p0 send
+	    100 80  /move p1 send
+	    180 50  /move p2 send
+	    260 100 /move p3 send
+	    currentdict
+	end
+    } def
+
+    /describe {
+	/location p0 send Moveto
+	/location p1 send
+	/location p2 send
+	/location p3 send
+	Curveto
+    } def
+
+    /path {
+	/location p0 send moveto
+	/location p1 send
+	/location p2 send
+	/location p3 send
+	curveto
+    } def
+
+    /start {
+	/Show p0 send
+	/Show p1 send
+	/Show p2 send
+	/Show p3 send
+	points paintitems
+	points startitems
+	/render self send
+    } def
+
+    /paint {
+	/render self send
+	/report self send
+    } def
+
+    /PointGrab {
+	pop /erase self send
+    } def
+
+    /PointDrag {
+	pop /path self send
+    } def
+
+    /PointDrop {
+	pop
+	/render self send
+	/report self send
+    } def
+classend def
+
+
+
+%----------------------------------------------------------------------
+% PolePlot -- interactively creates pole-zero plot
+%----------------------------------------------------------------------
+
+/PolePlot PaintedObject dictbegin
+    /p0 null def
+    /p1 null def
+    /p2 null def
+    /p3 null def
+    /points null def
+    /LabelCanvas null def
+dictend
+classbegin
+    % parentcanvas -- PaintedCurve
+    /new {
+	/new super send begin
+
+	    Canvas setcanvas
+	    150 150 translate
+	    clippath
+	    currentcanvas reshapecanvas
+
+	    gsave
+		/LabelCanvas Canvas newcanvas def
+		LabelCanvas /Retained false put
+		LabelCanvas /Transparent true put
+		Canvas setcanvas clippath
+		LabelCanvas reshapecanvas
+	    grestore	    
+
+	    /p0 (0) self Canvas /new PointMarker send def
+	    /p1 (1) self Canvas /new PointMarker send def
+	    /p2 (2) self Canvas /new PointMarker send def
+	    /p3 (3) self Canvas /new PointMarker send def
+	    /points [ p0 p1 p2 p3 ] def
+	    -20 -80  /move p0 send
+	    -20  80  /move p1 send
+	    100   0  /move p2 send
+	     50   0  /move p3 send
+	    currentdict
+	end
+    } def
+
+    /describe {
+	/location p0 send Point
+	/location p1 send Point
+	/location p2 send Point
+	/location p3 send Point
+    } def
+
+    /path {
+	0 0 moveto /location p0 send lineto
+	0 0 moveto /location p1 send lineto
+	0 0 moveto /location p2 send lineto
+	0 0 moveto /location p3 send lineto
+    } def
+
+    /start {
+	/Show p0 send
+	/Show p1 send
+	/Show p2 send
+	/Show p3 send
+	points paintitems
+	points startitems
+	/render self send
+    } def
+
+
+    /paint {
+	/render self send
+	/report self send
+	% draw labels
+	gsave
+	    LabelCanvas /Mapped true put
+	    LabelCanvas setcanvas
+	    DrawLabel
+	grestore
+    } def
+
+    /PointGrab {
+	pop /erase self send
+    } def
+
+    /PointDrag {
+	pop /path self send
+    } def
+
+    /PointDrop {
+	pop
+	/render self send
+	/report self send
+    } def
+
+
+    % Draw the graph axes and labels on the current canvas
+    /DrawLabel {
+	0.5 setgray
+	gsave
+	    7 {
+		0 0 moveto 100 0 rlineto
+		45 rotate
+	    } repeat
+	    initmatrix
+	    3 {
+		0 0 1 0 360 arc
+		2 2 scale
+	    } repeat
+	    stroke
+	grestore
+    } def
+
+
+classend def
+
+
+
+%----------------------------------------------------------------------
+% 
+%----------------------------------------------------------------------
+
+/openobject null def
+/win	    null def
+
+/PaintWin {
+    openobject null ne { /paint openobject send } if
+} def
+
+% paintedobjectclass StartPaintedObject => --  
+% Starts new object of given class.
+% 
+/StartPaintedObject {
+    /ClientCanvas win send 
+    exch /new exch send 
+    /openobject exch def
+    /start openobject send
+} def
+
+/Main {
+    /win framebuffer /new DefaultWindow send def
+    700 300 400 400 /reshape win send
+    { /PaintClient { PaintWin } def } win send
+    /map win send
+    PolePlot StartPaintedObject
+} def
+
+% Main
+
+end % EmacsDict

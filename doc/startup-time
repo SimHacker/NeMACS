@@ -1,0 +1,102 @@
+Here are guidelines for speeding up Emacs startup, followed by a more
+detailed discussion.
+
+    1)	Ensure that fresh .mo files are available in the MLisp library
+	directory so that Emacs doesn't need to compile them each time it
+	starts up.  You need only ensure that you have the proper
+	permissions to create files in that directory, start an Emacs, and
+	load whatever files you want to create.  Emacs automatically
+	saves the compiled form of an MLisp library in the same directory as
+	the source file itself, if it indeed has permission to write it.
+	Thus, the very act of starting an Emacs creates .mo's for the files
+	necessary for startup, so you only have to explicitly load whatever
+	other files you think will be often used.  Leaving the library
+	directory writable for a few "real" sessions is usually enough to
+	precompile the most often used files.  You may want to protect it
+	thereafter as a security precaution.
+
+    2)	Minimize the number of MLisp files loaded at startup.  In
+	particular, minimize the number of files loaded by your .emacs_pro.
+
+    3)  On 4.[23], link temacs with the -z switch (see Makefile for
+	LDFLAGS).  This causes pieces of Emacs to be demand-loaded as they
+	are needed rather than loading Emacs in its entirety at the
+	beginning.
+
+    4)	set the sticky bit on the executable file (see chmod(1)), which
+	keeps the image in the swap area after it exits, even if no one
+	else is using it.
+
+    5)	Keep the size of the Emacs image to a minimum.  If you have source,
+	disable whatever features you won't be using, such as EIPC (see
+	asyncproc.h), and unused terminal drivers (see D.term/Trm.c).  In
+	particular, the Sun bitmap driver TrmSun.c more than doubles the
+	size of the image because of the enormous SunWindows library that
+	gets linked in with it.  You may even want to keep two Emacs images
+	around, one with TrmSun for use on the console, and one without for
+	use on other terminals.
+
+    6)	If your Emacs has the dump-emacs command (V2.15 and later), try
+	using a pre-initialized dumped image, which has all the common
+	files pre-loaded (see doc/dump-emacs for more information).  Try to
+	keep the size of the image down by limiting the number of libraries
+	it has loaded, etc.  to a bare minimum.  In many cases, a dumped
+	image doesn't start up much faster than a non-dumped one because it
+	is bigger.
+
+We will first discuss the case where Emacs is given no arguments.  There
+are a couple of main contributors to time it takes Emacs to start up, i.e.,
+the time after you type 'emacs[RETURN]' and the time Emacs begins to draw
+its display:
+
+    1) Starting the Emacs process, which consists mostly of loading the
+       Emacs image into memory for execution.  This depends on the size of
+       the image, and whether your system supports demand-paging, etc.
+
+    2) Loading MLisp libraries.  This is the most time-consuming, and for
+       most libraries is due to the overhead in opening the file rather
+       than on the size of the file itself.  Reducing the number of
+       libraries loaded is therefore more effective than making the
+       library files themselves smaller.  Watch out for libraries that load
+       other libraries.
+
+    3) Other initializations, e.g. keybindings, defining "wired" functions
+       and variables, etc.  On most machines, this time is trivial compared
+       to the others, and there isn't much we can do about it anyway, so
+       we won't consider it here.  (Dumped images have these intializations
+       built into them, so they don't have this time, although they usually
+       more than make up for it by being bigger and hence longer to load.)
+
+The first of these is directly related to the size of the Emacs image, and
+on how well your system deals with large programs.  You can directly
+observe this time by invoking Emacs as 'emacs -f'.  This keeps Emacs from
+loading any startup files, so the startup time is essentially the time it
+takes the system to read the image from the executable file into memory.
+
+Systems that can page into memory only those parts of Emacs that are
+actually in use do much better than systems that swap the entire image in
+and out.  4.[123]bsd systems can page, early System V systems can only
+swap.  Some systems have a mechanism for loading the necessary pages
+directly from the executable file rather than copying them into a swap
+area.  If yours does, you should use it.  Paging overhead hurts most when
+executing extensive MLisp code that resides in widely separated pages.  If
+you have the means, you can often drastically speed up critical MLisp loops
+by coding them in C.
+
+The most time-consuming step is loading MLisp libraries.  This time
+consists more in opening the file rather than reading its contents, so the
+fewer libraries you load at startup, the less time it takes.  Pre-compiling
+the MLisp object files (.mo's) reduces this time considerably (Emacs does
+this automatically when you load the library, if you have permission to
+write the .mo).  You can see how much time Emacs is spending load libraries
+by comparing the time 'emacs' takes to start up versus the time 'emacs -f'
+takes.
+
+If you invoke Emacs with arguments, the time it takes to process them also
+contributes to the startup time.  This time can be quite substantial, and
+consists almost completely of the time it takes to load MLisp files to
+support auto-executed functions triggered by visiting files.  For instance,
+visiting "vorm.c" will cause elec-c.ml to be loaded, which in turn loads
+some other files.  This is why 'emacs vorm.c' may take several seconds
+longer to start than just 'emacs'.
+

@@ -1,0 +1,7 @@
+
+If you answer TRUE to this question, you will continue to install Emacs.  You
+will be asked a series of questions and your answers will be used to customize
+your Emacs.  If you want help on a question, type a question mark (?)  and you
+will see a paragraph describing that question.  If you want to quit type
+control-C (^c) or type FALSE to this question.
+

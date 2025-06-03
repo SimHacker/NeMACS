@@ -1,0 +1,12 @@
+# Each line contains some REs that match the names of undesirable files.
+\.[oa]$ \.BAK$ \.CKP$ \.LOG$ \.mo$ ^\.$ ^cmacs/ ^viplus/
+\/update$ \/OUT$ \/core \/D\.[^/]*$ ^local/ ^PrintScript$
+Settings$ /TMP[^/]*$ ^.$ \/temacs$ ^bin ^local ^src\. \.dat$
+\.dir$ \.pag$ \/emacsedit$ \/.macs$ \/viplus$ \/dbadd$ \/dblist$
+\/dbbuild$ \/dbcreate$ \/indent$ \/cpp$ \/cdecl$ \/filesort$
+\/loadst$ \/eattach$ \/eipccat$ \/mdep$ \/eupdate$ \/hupdate$
+\/atob$ \/btoa$ \/compress$ \/cdlex.c$ \/cdgram.c$ \/USERMEM$
+\/dbprint$ \/collectmail$ \/mergemail$ \/emacsw$ \/nonstd$
+\.emacs_[0-9]*$ \.nfs.*$ ^lib/ ^bin/ /[la]\.out ~$ \/c\+\+decl$
+\/uml$ \/docscript$ \/c2pscom\..*$
+\/InstallGuide.ps$ \/UserGuide.ps$ \/RelNotes.ps$

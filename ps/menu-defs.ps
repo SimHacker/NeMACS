@@ -1,0 +1,501 @@
+
+% 
+% This file was generated on Thu Sep  7 03:39:48 1989 by the menu compiler.
+% Any changes you make will be lost when the menu compiler
+% is next used to compile a menu tree.
+% 
+
+  EmacsDict /menu:emacs [
+    (Help...)	/menu:emacs-help cvx
+    (Window...)	/menu:emacs-window cvx
+    (Mode...)	/getThisWindowModeMenu cvx
+    (Buffer...)	/menu:emacs-buffer cvx
+    (File...)	/menu:emacs-file cvx
+    (Style...)	/menu:emacs-style cvx
+    (Command...)	/menu:emacs-command cvx
+    (Options...)	/menu:emacs-option cvx
+  ] /new EmacsDefaultPopupMenu send put
+  menu:emacs /ID /menu:emacs put
+  EmacsDict begin
+    %% Define stubs for undefined submenus.
+    [ menu:emacs /MenuActions get { dup type /nametype ne {pop} if } forall ]
+    { EmacsDict 1 index known { pop } { { TryAgain } def } ifelse } forall
+
+    /GlobalMainMenu menu:emacs def
+    userdict /MainMenu GlobalMainMenu put
+  end % EmacsDict
+
+
+
+  EmacsDict /menu:emacs-help [
+    (Current...)	/menu:emacs-help-current cvx
+    (Key)	{ 301 menukey }	% describe-key
+    (History)	{ 302 menukey }	% list-keystroke-history
+    (Function)	{ 303 menukey }	% describe-function
+    (Variable)	{ 304 menukey }	% describe-variable
+    (Info)	{ 305 menukey }	% info
+    (Tutorial)	{ 306 menukey }	% tutorial
+    (News)	{ 307 menukey }	% #help-n-command
+    (Apropos)	{ 308 menukey }	% apropos
+    (Where Is)	{ 309 menukey }	% where-is-bound
+  ] /new EmacsDefaultPopupMenu send put
+  menu:emacs-help /ID /menu:emacs-help put
+
+
+
+
+
+  EmacsDict /menu:emacs-help-current [
+    (Recursive Edit)	{ 311 menukey }	% describe-recursive-edit
+    (Bindings)	{ 312 menukey }	% list-key-bindings
+    (Major Mode)	{ 313 menukey }	% describe-major-mode
+    (Buffer)	{ 314 menukey }	% describe-current-buffer
+  ] /new EmacsDefaultPopupMenu send put
+  menu:emacs-help-current /ID /menu:emacs-help-current put
+
+
+
+
+
+  EmacsDict /menu:emacs-window [
+    (Save Layout)	{ 316 menukey }	% save-window-layout-key
+    (Toggle Modeline)	{ 317 menukey }	% toggle-mode-line
+    (Zoom)	{ 318 menukey }	% zoom-current-window
+    (Split)	{ 319 menukey }	% split-window-nicely
+    (Transpose)	{ 320 menukey }	% transpose-windows
+    (Restore Layout)	{ 321 menukey }	% restore-window-layout-key
+    (Delete)	{ 322 menukey }	% delete-window-nicely
+    (Freeze)	{ 323 menukey }	% freeze-window
+    (Guard)	{ 324 menukey }	% guard-window
+    (Delete Others)	{ 325 menukey }	% delete-other-windows
+  ] /new EmacsDefaultPopupMenu send put
+  menu:emacs-window /ID /menu:emacs-window put
+
+
+
+
+
+  EmacsDict /menu:emacs-buffer [
+    (Major Mode...)	/menu:emacs-major-mode cvx
+    (Describe)	{ 328 menukey }	% describe-current-buffer
+    (Switch)	{ 329 menukey }	% switch-to-buffer-menu
+    (Rename)	{ 330 menukey }	% rename-current-buffer
+    (List)	{ 331 menukey }	% edit-buffer-list
+    (Delete)	{ 332 menukey }	% confirm-delete-buffer
+    (View All)	{ 333 menukey }	% windows-on-all-buffers
+    (Print)	{ 334 menukey }	% print-current-buffer
+  ] /new EmacsDefaultPopupMenu send put
+  menu:emacs-buffer /ID /menu:emacs-buffer put
+
+
+
+
+
+  EmacsDict /menu:emacs-major-mode [
+    (C)	{ 336 menukey }	% c-mode
+    (MLisp)	{ 337 menukey }	% elec-mlisp-mode
+    (Troff)	{ 338 menukey }	% troff-mode
+    (Forth)	{ 339 menukey }	% forth-mode
+    (PostScript)	{ 340 menukey }	% postscript-mode
+    (Ada)	{ 341 menukey }	% adamacs-mode
+    (Text)	{ 342 menukey }	% text-mode
+    (Lisp)	{ 343 menukey }	% lisp-mode
+  ] /new EmacsDefaultPopupMenu send put
+  menu:emacs-major-mode /ID /menu:emacs-major-mode put
+
+
+
+
+
+  EmacsDict /menu:emacs-file [
+    (Find)	{ 345 menukey }	% find-file
+    (Describe)	{ 346 menukey }	% describe-current-file
+    (Insert)	{ 347 menukey }	% insert-file
+    (Rename)	{ 348 menukey }	% rename-current-file
+    (Save)	{ 349 menukey }	% delete-current-file
+    (Delete)	{ 350 menukey }	% write-current-file
+    (Revert)	{ 351 menukey }	% revert-file
+    (Print)	{ 352 menukey }	% print-current-buffer
+  ] /new EmacsDefaultPopupMenu send put
+  menu:emacs-file /ID /menu:emacs-file put
+
+
+
+
+
+  EmacsDict /menu:emacs-style [
+    (Font...)	/menu:emacs-font cvx
+    (Color...)	/menu:emacs-color cvx
+  ] /new EmacsDefaultPopupMenu send put
+  menu:emacs-style /ID /menu:emacs-style put
+  menu:emacs-style /PieInitialAngle 45 put
+
+  EmacsDict begin
+    /makeFontThings { % [points] family => things ...
+      10 dict begin
+	/font exch findfont def
+	{ 0 exch idtransform exch pop abs /point exch def
+	  [ point round (% point) sprintf
+	    font point scalefont ]
+	} forall
+      end
+    } def
+
+    /firstword {
+      ( ) search {
+	exch pop exch pop
+      } if
+    } def
+
+    /menusetfont { % Family Point => -
+      exch (\033xset-frame-font %.%\n) sprintf
+      menustring
+    } def
+  EmacsDict /menu:emacs-font [
+    [(Times-Roman) /Times-Roman findfont 18 scalefont]	/menu:emacs-times-roman-font cvx
+    [(Screen) /Screen findfont 18 scalefont]		/menu:emacs-screen-font cvx
+    [(More) /Times-Italic findfont 18 scalefont]	/menu:emacs-more-font cvx
+    [(Helvetica) /Helvetica findfont 18 scalefont]	/menu:emacs-helvetica-font cvx
+    [(Courier) /Courier findfont 18 scalefont]		/menu:emacs-courier-font cvx
+    [(Other) /Times-Italic findfont 18 scalefont]	/menu:emacs-other-font cvx
+  ] /new PieMenu send put
+  menu:emacs-font /ID /menu:emacs-font put
+
+  end % EmacsDict
+
+
+  EmacsDict begin
+
+    /menu:emacs-times-roman-font [
+      [ [9 10 12 14 16 18 19 20 23 24 26 28 31 32 36 41 46 51 56 62 72 92]
+        /Times-Roman makeFontThings ]		% Times-Roman
+      [ [10 12 14 18 24 26 29 32 33 38 43 47 53 57 67 86]
+        /Times-Italic makeFontThings ]
+      [ [10 12 14 18 24 32] /Times-BoldItalic makeFontThings ]
+      [ [10 12 14 18 24 25 27 30 32 34 39 44 49 54 59 69 89]
+        /Times-Bold makeFontThings ]
+    ] [
+      [(Times-Roman) /Times-Roman findfont 18 scalefont]
+      [(Italic) /Times-Italic findfont 18 scalefont]
+      [(BoldItalic) /Times-BoldItalic findfont 18 scalefont]
+      [(Bold) /Times-Bold findfont 18 scalefont]
+    ] [
+      { {/Times-Roman /Times-Italic /Times-BoldItalic /Times-Bold } 
+        MenuValue get
+        getmenuarg 0 get firstword
+	menusetfont }
+    ] /new PulloutPieMenu send def
+    menu:emacs-times-roman-font /ID /menu:emacs-times-roman-font put
+    menu:emacs-times-roman-font /PieInitialAngle 135 put
+    menu:emacs-times-roman-font /LabelMinRadius 110 put
+    menu:emacs-times-roman-font /PrinterMatch? true put
+    menu:emacs-times-roman-font /ArgBorder 8 put
+    menu:emacs-times-roman-font /RetainCanvas? false put
+  end % EmacsDict
+
+
+  EmacsDict begin
+
+    /menu:emacs-screen-font [
+      [ [7 11 13 15] /Screen makeFontThings ]	% Screen
+      [ [13 15] /Screen-Bold makeFontThings ]	% Screen-Bold
+    ] [
+      [(Screen) /Screen findfont 15 scalefont]
+      [(Bold) /Screen-Bold findfont 15 scalefont]
+    ] [
+      { {/Screen /Screen-Bold} MenuValue get
+        getmenuarg 0 get firstword
+	menusetfont }						% the rest...
+    ] /new PulloutPieMenu send def
+    menu:emacs-screen-font /ID /menu:emacs-screen-font put
+    menu:emacs-screen-font /LabelMinRadius 30 put
+    menu:emacs-screen-font /RetainCanvas? false put
+  end % EmacsDict
+
+
+  EmacsDict begin
+
+    /menu:emacs-more-font [
+      [ [9 10 12 18 30 35] /Boston makeFontThings ]		% Boston
+      [ [11] /Cyrillic makeFontThings ]				% Cyrillic
+    ] [
+      [(Boston) /Boston findfont 18 scalefont]
+      [(Cyrillic) /Times-Roman findfont 18 scalefont]
+    ] [
+      { {/Boston /Cyrillic} MenuValue get
+	getmenuarg 0 get firstword
+	menusetfont }
+    ] /new PulloutPieMenu send def
+    menu:emacs-more-font /ID /menu:emacs-more-font put
+    menu:emacs-more-font /LabelMinRadius 30 put
+    menu:emacs-more-font /RetainCanvas? false put
+  end % EmacsDict
+
+
+  EmacsDict begin
+
+    /menu:emacs-helvetica-font [
+      [ [7 9 10 12 14 18 24 32] /Helvetica makeFontThings ]		% Helvetica
+      [ [10 12 14 18 24 32] /Helvetica-Oblique makeFontThings ]		% Helvetica-Oblique
+      [ [10 12 14 18 24 32] /Helvetica-BoldOblique makeFontThings ]	% Helvetica-BoldOblique
+      [ [10 12 14 18 24 32] /Helvetica-Bold makeFontThings ]		% Helvetica-Bold
+    ] [
+      [(Helvetica) /Helvetica findfont 18 scalefont]
+      [(Oblique) /Helvetica-Oblique findfont 18 scalefont]
+      [(BoldOblique) /Helvetica-BoldOblique findfont 18 scalefont]
+      [(Bold) /Helvetica-Bold findfont 18 scalefont]
+    ] [
+      { {/Helvetica /Helvetica-Oblique /Helvetica-BoldOblique /Helvetica-Bold}
+        MenuValue get
+        getmenuarg 0 get firstword
+	menusetfont }
+    ] /new PulloutPieMenu send def
+    menu:emacs-helvetica-font /ID /menu:emacs-helvetica-font put
+    menu:emacs-helvetica-font /PieInitialAngle 135 put
+    menu:emacs-helvetica-font /LabelMinRadius 60 put
+    menu:emacs-helvetica-font /PrinterMatch? true put
+    menu:emacs-helvetica-font /ArgBorder 6 put
+    menu:emacs-helvetica-font /RetainCanvas? false put
+  end % EmacsDict
+
+
+  EmacsDict begin
+    /menu:emacs-courier-font [
+      [ [1 6 7 8 9 10 12 14 16 18 24 32] /Courier makeFontThings ]      % Courier
+      [ [10 12 14 16 18 24 32] /Courier-Oblique makeFontThings ]	% Courier-Oblique
+      [ [10 12 14 16 18 24 32] /Courier-BoldOblique makeFontThings ]	% Courier-BoldOblique
+      [ [10 12 14 16 18 24 32] /Courier-Bold makeFontThings ]		% Courier-Bold
+    ] [
+      [(Courier) /Courier findfont 16 scalefont]
+      [(Oblique) /Courier-Oblique findfont 16 scalefont]
+      [(BoldOblique) /Courier-BoldOblique findfont 16 scalefont]
+      [(Bold) /Courier-Bold findfont 16 scalefont]
+    ] [
+      { {/Courier /Courier-Oblique /Courier-BoldOblique /Courier-Bold}
+	MenuValue get
+	getmenuarg 0 get firstword
+	menusetfont }						% the rest...
+    ] /new PulloutPieMenu send def
+    menu:emacs-courier-font /ID /menu:emacs-courier-font put
+    menu:emacs-courier-font /PieInitialAngle 135 put
+    menu:emacs-courier-font /LabelMinRadius 40 put
+    menu:emacs-courier-font /RetainCanvas? false put
+  end % EmacsDict
+
+
+  EmacsDict begin
+    /menu:emacs-other-font [
+      [ /eye_bld1 /eye_bld2 /eye_bld3 /eye4 /eye3 /eye2 /eye1]	% Icon
+      [ [10 12 14 18 24 32] /Symbol makeFontThings ]		% Symbol
+    ] [
+      [(Icon) /Times-Roman findfont 18 scalefont]
+      [(Symbol) /Times-Roman findfont 18 scalefont]
+    ] [
+      { (Icon) (1) menusetfont }				% Icon
+      { /Symbol
+	getmenuarg 0 get firstword
+	menusetfont }						% the rest...
+    ] /new PulloutPieMenu send def
+    menu:emacs-other-font /ID /menu:emacs-other-font put
+    menu:emacs-other-font /LabelMinRadius 40 put
+  end % EmacsDict
+
+
+  EmacsDict begin
+
+    /color-menu-callback { % name color => -
+      { store hiliteOff
+        ColorScheme
+	{ sendcolorscheme sendfcpnt } parentFrame send
+      } ThisWindow send
+    } def
+
+    /menu:emacs-color-wheel
+      { ColorName MenuValue color-menu-callback } /new ColorPie send def
+
+    /do-emacs-color-wheel {
+      { /HlFgColor /HlBgColor /BgColor /FgColor } MenuValue get
+      framebuffer /Color get {
+	menu:emacs-color-wheel
+	dup /ColorName
+	4 -1 roll
+	put
+	dup /Brightness
+	/value getmenuarg exec
+	put
+      } {
+	[ exch /value getmenuarg exec dup dup rgbcolor 
+	  /color-menu-callback cvx ] cvx
+      } ifelse
+    } def
+
+    /grayThing { % gray => -
+      exch {
+	/size { pop NumbRadius dup add dup }
+	/paint {
+	  gsave
+	    newpath
+	    0 0 NumbRadius Border sub 0 360 arc
+	    setgray
+	    fill
+	    0 0 NumbRadius 0 360 arc
+	    0 0 NumbRadius Border sub 0 360 arc
+	    MenuBorderColor setcolor
+	    eofill
+	  grestore }
+	/value { }
+      } case
+    } def
+
+    /menu:emacs-color [
+      [ 3 { { 0 grayThing } } repeat
+        0  1 32 div  1 { 
+	  [ exch /grayThing cvx ] cvx 
+	} for 
+      ]
+    ] [
+      (Loud Ink) /do-emacs-color-wheel cvx
+      (Loud Paper) /do-emacs-color-wheel cvx
+      (Paper) /do-emacs-color-wheel cvx
+      (Ink) /do-emacs-color-wheel cvx
+    ] /new PulloutPieMenu send def
+    menu:emacs-color /PieInitialAngle 45 put
+    menu:emacs-color /EraseArgs? false put
+    menu:emacs-color /NumbRadius 25 put
+    menu:emacs-color /LabelMinRadius 45 put
+    menu:emacs-color /UseOverlay? false put
+
+  end % EmacsDict
+
+
+
+
+  EmacsDict /menu:emacs-command [
+    (Move...)	/menu:emacs-move cvx
+    (Refresh)	{ 358 menukey }	% redraw-display
+    (Exit...)	/menu:emacs-exit cvx
+    (Edit...)	/menu:emacs-edit cvx
+    (Macro...)	/menu:emacs-macro cvx
+    (System...)	/menu:emacs-system cvx
+  ] /new EmacsDefaultPopupMenu send put
+  menu:emacs-command /ID /menu:emacs-command put
+  menu:emacs-command /PieInitialAngle 0 put
+
+  EmacsDict begin
+
+    /firstword {
+      ( ) search {
+	exch pop exch pop
+      } if
+    } def
+
+    /sendprefixarg { % arg => -
+      [ /BUCKY 27 4 -1 roll 10 string cvs ] menustring
+    } def
+
+    /prefixarg {
+      getmenuarg firstword sendprefixarg
+    } def
+
+    /makenumberlabel { % n label => string
+      exch
+      dup 1 eq () (s) ifelse	% label n s
+      3 1 roll			% s label n
+      (% %%) sprintf		% string
+    } def
+
+    /menu:emacs-move [
+      [1 1 16 { (line) makenumberlabel } for]	% Up
+      [1 1 4 { (page) makenumberlabel } for]	% Previous
+      [1 1 16 { (char) makenumberlabel } for]	% Right
+      [1 1 4 { (page) makenumberlabel } for]	% Next
+      [1 1 16 { (line) makenumberlabel } for]	% Down
+      [/toggle1 /toggle2 /toggle3]		% End
+      [1 1 16 { (char) makenumberlabel } for]	% Left
+      [/toggle3 /toggle2 /toggle1]		% Beginning
+    ] [
+      (Up)		{ prefixarg 110 menukey }
+      (Previous)	{ prefixarg 111 menukey }
+      (Right)		{ prefixarg 112 menukey }
+      (Next)		{ prefixarg 113 menukey }
+      (Down)		{ prefixarg 114 menukey }
+      (End)		{ 115 menukey }
+      (Left)		{ prefixarg 116 menukey }
+      (Beginning)	{ 117 menukey }
+    ] /new PulloutPieMenu send def
+
+    menu:emacs-move /LabelMinRadius 30 put
+    menu:emacs-move /MapShortDelay .5 60 div put
+
+  end % EmacsDict
+
+
+
+
+  EmacsDict /menu:emacs-exit [
+    (No!)	nullproc
+    (No!)	nullproc
+    (No!)	nullproc
+
+    (I'm sure!)	{ 368 menukey }	% exit-emacs
+    (No!)	nullproc
+    (No!)	nullproc
+    (No!)	nullproc
+    (No!)	nullproc
+  ] /new EmacsDefaultPopupMenu send put
+  menu:emacs-exit /ID /menu:emacs-exit put
+
+
+
+
+
+  EmacsDict /menu:emacs-edit [
+    (Yank)	{ 374 menukey }	% yank-from-killbuffer
+    (Stuff)	{ 375 menukey }	% stuff-primary-selection
+    (Kill)	{ 376 menukey }	% delete-to-killbuffer
+    (Copy)	{ 377 menukey }	% copy-region-to-killbuffer
+  ] /new EmacsDefaultPopupMenu send put
+  menu:emacs-edit /ID /menu:emacs-edit put
+
+
+
+
+
+  EmacsDict /menu:emacs-macro [
+    (Name & Bind)	{ 379 menukey }	% name-keyboard-macro
+    (Playback)	{ 380 menukey }	% execute-keyboard-macro
+    (Stop)	{ 381 menukey }	% stop-remembering
+    (Start)	{ 382 menukey }	% start-remembering
+    (Edit)	{ 383 menukey }	% edit-keyboard-macro
+  ] /new EmacsDefaultPopupMenu send put
+  menu:emacs-macro /ID /menu:emacs-macro put
+
+
+
+
+
+  EmacsDict /menu:emacs-system [
+    (Shell)	{ 385 menukey }	% shell
+    (PS Shell)	{ 386 menukey }	% psh
+    (Info)	{ 387 menukey }	% info
+  ] /new EmacsDefaultPopupMenu send put
+  menu:emacs-system /ID /menu:emacs-system put
+
+
+
+
+
+  EmacsDict /menu:emacs-option [
+    (Any)	{ 389 menukey }	% edit-options
+    (Help Options)	{ 390 menukey }	% edit-help-options
+    (Mouse)	{ 391 menukey }	% edit-mouse-options
+    (Minor Mode)	{ 392 menukey }	% edit-minor-modes
+    (Preferences)	{ 393 menukey }	% edit-session-options
+    (Environment)	{ 394 menukey }	% edit-environment-variable
+    (Ruler)	{ 395 menukey }	% edit-ruler
+    (Description)	{ 396 menukey }	% edit-word-description
+  ] /new EmacsDefaultPopupMenu send put
+  menu:emacs-option /ID /menu:emacs-option put
+
+
+

@@ -1,0 +1,109 @@
+#!/bin/sh
+#
+# usage CF.edlin filename [uc] 	 symbol
+#	CF.edlin filename s[id]* symbol value
+#
+# Generates ed(1) commands to alter real parameter definitions in
+
+# specified ways.
+#	
+# The first argument is the name of the file to be edited, from which the
+# type of file is inferred as follows:
+#	*.[ch]		-> 	C source file
+#	*Makefile	->	Makefile
+#
+# The second argument is an action specifier:
+#	u	uncomment a line
+#	c	comment a line
+#	s	set the value that a line assigns
+#
+# For C source files, the 's' action requires a modifier to tell whether
+# the parameter being set is a #define'd constant or an initialized variable.
+#
+# The symbol argument is the name of the real parameter that the line defines.
+# The value argument of the 's' action is the new value to which the
+# parameter will be set.
+#
+# This program will only consider sections of the source files between
+# comment lines containing the strings
+#	+++ CONFIG +++
+#	--- CONFIG ---
+#
+# For one-of-many parameters, the "tag" value on the line selects
+# the line to be asserted.  First, all the lines matching the
+# parameter are negated, then only the one with the matching
+# tag is turned on.
+# Lines that are to be commented out must end in a comment end
+# sequence.
+
+prog=$0
+file=$1		;shift
+action=$1	;shift
+symbol=$1	;shift
+value=$1
+
+ws="[ 	]"			# white space
+nws="[^ 	]"		# non white space
+mws="$ws$ws*"			# non-empty sequence of whitespace
+word="$nws$nws*"		# re that matches existing parameter value
+				# default for all but C file initialized var
+
+case $file in
+    *.[ch])				# C source file
+	cs="\/\*"			# comment start
+	ncs="[^\/]"			# re that cannot match a comment start
+	ce="\*\/"			# comment end
+	nce="[^\*]"			# re that cannot match a comment end
+	case $action in
+	    *d)				# a defined macro
+		apre="#define$mws"	# assignment prefix
+		asuf="$mws"		# assignment suffix
+		;;
+	    *i)				# an initialized variable
+		apre=".*$mws[\*]*"
+		asuf="$ws*=$ws*"
+		word="[^ 	;][^ 	;]*"
+		;;
+	esac
+	;;
+    *Makefile)				# Makefile
+	cs="#"
+	ncs="[^#]"
+	ce="$"
+	nce="."
+	apre=""
+	asuf="$ws=$ws"
+	;;
+esac
+
+sctag="$cs$ws*+++$ws*CONFIG$ws*+++.*$ce"
+ectag="$cs$ws*---$ws*CONFIG$ws*---.*$ce"
+tag=.
+#tag="/$cs$ws\+$nce*$ce/"	# lines that match this are potential targets
+
+case $action in
+    s*)						# For setting assigned values
+	targ="^\($ws*$apre$symbol$asuf\)$word\(.*\)"
+	repl="\1$value\2"
+        ;;
+    u)						# For uncommenting line
+	targ="^$ws*$cs\(.*$ws$symbol$ws.*\)"
+	repl="\1"
+	;;
+    c)						# For commenting line
+	targ="^$ws*\($ncs.*$ws$symbol$ws.*\)"
+	repl="$cs \1"
+	;;
+esac
+
+cmd="/$sctag/,/$ectag/g/$tag/s/$targ/$repl/"
+echo "$cmd"
+
+if [ $prog = "CF.edone" ]
+ then
+ed $file << --OORT--
+$cmd
+1,\$p
+q
+--OORT--
+fi

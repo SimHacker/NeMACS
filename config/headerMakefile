@@ -1,0 +1,12 @@
+# Values taken from ../src/Makefile
+#
+CFLAGSALL	= -Nn10000 -Nd10000
+CFLAGSINC	= -I. -I$(SYSSPECDIR) $(MCFLAGSINC)
+CFLAGSOPT	= -O
+LDFLAGS		= -n
+CONFIG          = config.h defs.h messages.h
+TLIBSCURSES	= -lcurses
+WLIBSX11	= -lXt -lX11		    	    # X11
+#
+# End of section containing values from ../src/Makefile
+

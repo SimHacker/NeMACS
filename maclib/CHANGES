@@ -1,0 +1,3250 @@
+Change log for MLisp files in X2.20
+----------------------------------------------------------------------
+25-Aug-89   mg
+    elec-c.ml
+	Fixed bug in #c-code-indentation that would cause it to hang when
+	invoked on the first line in the buffer.
+
+24-Aug-89   mg
+    help.ml
+	Fixed bug in list-key-bindings and list-local-key-bindings
+	so that it chooses the correct buffer as the client buffer
+	whose bindings are being edited.
+
+18-Aug-89   mg
+    tabstops.ml
+	auto-load "#invoke-indent-hook" from indent.ml.
+    frame.ml
+	save-session now saves the session in the file named by
+	memory-file-name when it is given no arguments.
+18-Aug-89   rehmi
+    menu.ml menucom.ml Globalpro.ml
+	Fixed bugs in the menu compiler.	
+
+17-Aug-89   joe
+    berkmail.ml
+	Fixed bug that caused read-mail to produce error when the user
+	has no mail.
+
+    transp.ml Globalpro.ml compat.ml
+	Moved the options from transp.ml to Globalpro.ml.
+
+16-Aug-89   mg
+    font.ml
+	Fixed bug in display-icons so the icon changes permanently now.
+
+    common.ml
+	Changed the list of options offered by edit-session-options.
+
+	message-for now uses the new function update-mini-window.
+
+	#session-entry-hook now always displays the version number
+	upon startup.
+
+	Fixed bug in visit-in-this-frame.
+
+    lines.ml
+	list-lines editors now say "exit" instead of "update and exit".
+
+    typeout.ml
+
+	Fixed bug in #editor-activate wherein if the user did not bind
+	exit-emacs directly to a key, then transient editors would not have ^C
+	bound to default-editor-exit.
+
+16-Aug-89   mg
+    font.ml
+	Fixed bug in display-icons so the icon changes permanently now.
+
+15-Aug-89   mg
+    mouse.ml
+	Renamed
+	    drag-modeline		->	drag-mode-line
+	    drag-frozen-modeline	->	drag-frozen-mode-line
+
+    Globalpro.ml common.ml
+	Copied defuns out of Globalpro.ml into common.ml.
+	Moved loading of compat.ml to end of file so that the functions of
+	which it defines synonyms will be defined when compat.ml is loaded.
+    editvar.ml
+	In option-list editors, ESC-~ now reverts the variable to the
+	default.
+
+    D.helpers/Makefile
+	Now passes LDFLAGS on to subdirs (indent, compress, etc.)
+    D.helpers/D.indent/Makefile
+	Now uses LDFLAGS that are passed from D.helpers/Makefile.
+    
+    desword.ml
+	word description buffers are now deleted when the typeout
+	window viewing them is deleted, or when the editor subsystem is
+	exited.  They are also now set up as Emacs name description buffers,
+	so that mouse-selecting the name of an Emacs function or variable
+	pops up a description of it.
+
+14-Aug-89   mg
+    D.cmacs/cmacs.ml
+	Fixed bug with ^X-^D in cmacs-mode that caused it to omit the first
+	paragraph of the description, by adding a definition of
+	#cmacs-entry-display-hook.
+
+28-Jul-89   joe
+    D.term
+	Removed most occurances of function-key, bind-to-key, and
+	define-global-abbrev.  Replaced with (#define-special-key lists.
+	Some occurances were unlikely candidates for change, and are duly
+	noted in D.term/README.
+
+28-Jul-89   mg
+    help.ml common.ml
+	Created edit-syntax-tables, edit-keymaps, edit-special-keys,
+	edit-loaded-libraries.
+
+27-Jul-89   mg
+    kbdmac.ml
+	Added insert-macro-definition:
+
+	insert-macro-definition <macro-name> inserts into the current buffer
+	an mlisp expression that will define the given macro in a future Emacs
+	session.
+
+26-Jul-89   mg
+    help.ml
+	fixed #key-binding-editor so it handles bindings to "nothing"
+	properly.
+    info.ml
+	Enclosed searches inside of save-search.
+    typeout.ml
+	Now object editor subsystems are given describe-editor-subsystem
+	as their default point-help-hook.
+    point.ml
+	Fixed list-point-actions.
+
+25-Jul-89   mg
+    frame.ml
+	Things that don't work on single-frame terminals now raise an error
+	when invoked on single-frame terminals:
+	    fit-frame-to-region, toggle-typein-frame, make-typein-frame,
+	    cut-region-to-frame, stick-frame-on-top-of-this-one,
+	    tidy-frames, tidy-icons
+
+    common.ml
+	Added buffer-name-arg and file-name-arg:
+
+	buffer-name-arg <argnum> <prompt> <default>
+
+	returns as a string the buffer-name given as an argument to its
+	caller.  When non-interactive, this behaves exactly as the arg
+	function does.  When invoked interactively, however, it prompts for
+	the buffer name, allowing the user to type '?' to see the list of
+	choices, SPACE to complete the name, etc.
+
+	Use get-tty-buffer to prompt the user for a buffer name even when the
+	caller is invoked non-interactively.
+
+	file-name-arg <argnum> <prompt> <default>
+
+	returns as a string the file-name given as an argument to its caller.
+	When non-interactive, this behaves exactly as the arg function does.
+	When invoked interactively, however, it prompts for the file name,
+	allowing the user to type '?' to see the list of choices, SPACE to
+	complete the name, etc.
+
+	Use get-tty-file to prompt the user for a file name even when the
+	caller is invoked non-interactively.
+
+    window.ml dired.ml writeregion.ml color.ml common.ml
+
+	Now functions use buffer-name-arg or file-name-arg so they allow the
+	use of completion, etc:
+
+	split-to-buffer, copy-region-to-file, save-color-scheme,
+	visit-in-this-window, visit-in-other-window, visit-in-this-frame,
+	visit-in-other-frame, dired, expand-inline-file-name
+
+    find-file.ml common.ml
+	Removed functions that are now unnecessary because of the new typein
+	features:
+	    its-switch-to-buffer, pop-to-existing-buffer
+
+25-Jul-89   joe
+    D.emulate ws.ml edt.ml
+	Added ws.ml and edt.ml.  Both are based upon previous versions, and
+	now use the editor subsystem facility.
+
+24-Jul-89   rehmi
+    Globalpro.ml common.ml
+	moved #parse-emacs-args from common.ml to Globalpro.ml.
+    
+    NeWS.ml
+	added ps-send-mlisp-value to send any mlisp value to the NeWS
+	server. there may be a problem with arrays of arrays.
+
+	added #set-default-frame-vars to set frame creation defaults.
+	this procedure expects any of
+
+	    %frame-x			    %icon-x
+	    %frame-y			    %icon-y
+	    %frame-label		    %icon-label
+	    %frame-font			    %icon-image
+	    %frame-width		    %iconic?
+	    %frame-height		    
+	    %frame-class		    %frame-mapped
+
+	as variables declared in some enclosing execution environment.
+
+    debug.ml
+	added option full-stack-trace-with-args. this option determines
+	whether a full-stack-trace will attempt to evaluate the args
+	in a stack trace for annotation. defaults to off.
+
+    menu.ml
+	the main emacs menu node is now cached in a file in the
+	emacs-library-directory. if the file is not found then the
+	appropriate node is fetched from the databases on the search list
+	specified in menu-search-list.
+
+	added (#with-menu-node <menu-name> [ <body>... ]) to avoid importing
+	all of info just to get the menu resources when they're needed.
+	this function uses the #emacs-main-menu-file when the #emacs-main-menu
+	node is referenced instead of fetching from the database.
+
+    menucom.ml
+	has been made cognizant of the node cache file mentioned above.
+
+    frame.ml
+	frobbed the behavior of create-pop-up-frame and #frame-resumed.
+	tell ya later when it works.
+
+24-Jul-89   joe
+    common.ml
+	Added more special keys.  Function keys 0-20, as well as a few others
+	that vt200 turned up now have global variables.
+
+21-Jul-89   mg
+    buffer.ml Globalpro.ml
+	Added the recent buffer list:
+
+	The recent buffer list contains the buffers that have been visited
+	recently, with the most recent at the top.  Each time a buffer is made
+	current with switch-to-recent-buffer, its name is moved to the top of
+	the list.  Also, on key timeouts, the current buffer is moved to the
+	top of the list.
+	The least-used buffers tend to be at the end of the list.
+	The functions next-recent-buffer and previous-recent-buffer can be
+	used to cycle through each of the recently used buffers.
+
+	switch-to-recent-buffer switches to the given buffer, offering the
+	list of recent buffers as possible choices.
+
+	next-recent-buffer switches to the next buffer in the recent buffer
+	list.
+
+	previous-recent-buffer switches to the previous buffer in the recent
+	buffer list.
+ 
+
+	Renamed internal functions:
+	    word-pop-to-buffer		->  #buffer-list-pop-to-buffer
+	    word-recursive-edit-buffer	->  #buffer-list-recursive-edit-buffer
+
+    buffer.ml help.ml
+	Moved list-buffer-names from help.ml to buffer.ml.
+
+    process.ml
+	Installed new @shell-cd-abbrev-hook from glenn.
+    dir.ml
+	Replaced with new version from glenn.
+	Applied fixes from glenn.
+    pwd.ml
+	Replaced with new version from glenn.
+
+21-Jul-89   glenn
+    dir.ml
+	Moved dir-get-directory and dir-update list to pwd.ml (renaming
+	them to #dirs-*); this allows dir.ml and pwd.ml to coexist
+	gracefully.  The package now depends on pwd.ml. so it loads it.
+	Fixed an initialization problem that kept @dir-local-keymap
+	from being active in the "Directory list" buffer.
+
+    pwd.ml
+	Revised it extensively, getting rid of old cruft, moving some
+	functions here from dir.ml (see above), and making it
+	compatible with dir.ml.
+
+21-Jul-89    glenn
+    process.ml
+	Fixed numerous bugs.  ^x-^k didn't work because of a botch in
+	#process-to-end-of-command-output.  #process-newline-kill was
+	defined identically to #process-newline, and after fixing that,
+	there were bugs in #process-grab-current-line that still
+	screwed it up.  Guarded all searches with save-search, so that
+	the search context is no longer trashed.  Fixed the process
+	output filter to avoid doing a gratuitous
+	line-to-bottom-of-window call; leaving it in is tantamount to
+	assuming that the user never scrolls the process window up,
+	since the call destroys the user's placement otherwise.
+
+	I have a philosophical disagreement with the way
+	#process-grab-current-line is defined; it explicitly moves to
+	the closest _command_ line at or before dot, so that it's
+	impossible to pick up command output and resubmit it as input
+	to the process.  I regard this property as a horrible
+	misfeature; don't do me any favors I haven't asked for!  I
+	haven't fixed this yet, but am sufficiently aggrievated that I
+	probably will soon.
+
+20-Jul-89   mg
+    common.ml
+	Fixed visit-in-this-frame, visit-in-other-window-in-this-frame
+	so they really work, by using consider-other-frames.
+
+    debug.ml
+	debug is now a minor mode that toggles compile-mlisp-debugging-hooks.
+
+19-Jul-89   mg
+    channel.ml
+	edit-channels et al. now give help when you type ? in them.
+
+    point.ml
+	Object editors will now beep at you if you try to insert text into
+	their lists when that does not make sense.
+
+	#do-point-keybindings now rebinds self-inserting keys to
+	illegal-operation.
+	
+    common.ml
+	Fixed #list-special-keys, used by list-special-keys,
+	list-mouse-keys, etc.
+    help.ml
+	Fixed #update-key-bindings so it allows blank lines in key binding
+	list.
+    font.ml
+	Cleaned up list-open-fonts a bit.
+
+18-Jul-89   rehmi
+    Globalpro.ml debug.ml
+	added full-stack-trace:
+
+	full-stack-trace shows the MLisp call stack similarly to the way
+	dump-stack-trace does, but it shows more information, including the
+	prefix argument, and the MLisp arguments.
+    
+    bubble.ml
+	removed the execute-extended-command workaround in pop-bubble-key,
+	which now uses funcall instead.
+
+    common.ml
+	modified #error-hook to call full-stack-trace.
+
+	added #parse-emacs-args to be called at an appropriate time after
+	initialization and before interaction. this function will replace
+	the default filename arg processing.
+
+18-Jul-89   mg
+    elec-c.ml
+	#elec-c-open-paren now insert prefix-arg parens.
+
+    paren.ml
+	flash-close-paren now inserts prefix-arg parens. 
+
+    help.ml
+	Added simple syntax table list editor, loaded library editor.
+
+    typeout.ml
+	Re-added typeout-prompt, which had mysteriously disappeared.
+	Somebody probably overwrote typeout.ml with an old copy.
+    
+    elec-c.ml
+	Fixed list-c-functions-in-buffer so it no longer displays
+	an empty buffer!  Now it uses typeout-prompt.
+	
+    NeWS.ml
+	Renamed environment variables to avoid conflicts with
+	TranScript:
+	    PSLIBDIR	-> EMACS_PSLIBDIR
+	    PSTMPDIR	-> EMACS_TMPDIR
+
+17-Jul-89   mg
+    shift.ml
+	Added scroll-text-up and scroll-text-down:
+
+	scroll-text-down scrolls the text, leaving the cursor on the same
+	screen line, so the text appears to slide past the cursor.
+
+	scroll-text-up scrolls the text, leaving the cursor on the same screen
+	line, so the text appears to slide past the cursor.
+
+
+    common.ml
+	Added append-region-to-killbuffer:
+
+	append-region-to-killbuffer appends the text that lies between dot and
+	mark onto the end of the text in the kill buffer.  The text in the
+	kill buffer may have been placed there by copy-region-to-killbuffer,
+	replace-region-from-killbuffer, delete-to-killbuffer,
+	exchange-region-with-killbuffer, or by a previous
+	append-region-to-killbuffer.  The entire contents of the killbuffer
+	may be yanked into the current buffer by yank-from-killbuffer.
+
+12-Jul-89   mg
+    typeout.ml
+	#insert-or-typeout and #start-editor-window now guard against
+	their arguments switching to a different buffer.
+	Now the binding of toggle-application-subsystem is left alone
+	in object editor windows, so that it can be used easily.
+    common.ml
+	Fixed #enter-subsystem so it always takes the subsystem's
+	entry action (arg 2) even if it is already active.  This is so that
+	it can set things up to account for things that might have changed,
+	@editor-object-name.
+	Fixed toggle-application-subsystem so it toggles the subsystem
+	instead of just turning it on.
+    desword.ml
+	describe-word now turns on #word-description-editor.
+
+11-Jul-89   mg
+
+    common.ml abbrev.ml buffer.ml channel.ml desword.ml editvar.ml execute.ml
+    frame.ml help.ml info.ml kbdmac.ml menu.ml typeout.ml unixps.ml
+	#enter-subsystem now accepts MLisp args, and need not be called
+	with pass-prefix-argument; it now uses inherit-callers-environment.
+	All object editor subsystem functions are now true subsystems (i.e.,
+	they call #enter-subsystem) so they may be toggled with
+	toggle-application-subsystem.
+
+    common.ml
+	Added case-string-capitalize and case-string-invert:
+
+	case-string-capitalize <string> returns a capitalized copy of the
+	given string.
+
+	case-string-invert <string> returns a case-inverted copy of the given
+	string.
+
+    frame.ml
+	Renamed
+	    frame-label-mode -> #frame-label-editor
+
+	#frame-label-editor is now a subsystem instead of a minor mode.
+	
+    compat.ml
+	Added synonym default-global-keymap for @normal-mode-keymap.
+
+    Globalpro.ml ruler.ml window.ml compat.ml
+	Renamed 
+	    move-modeline-up	->  move-mode-line-up
+
+11-Jul-89   rehmi
+    body.ml bubbles.ml clock.ml comments.ml common.ml describe.ml
+    desword.ml eipc.ml elec-lisp.ml engine.ml eterm.ml indent.ml
+    killring.ml lines.ml maildisplay.ml menu.ml point.ml process.ml
+    samplepro.ml smail.ml sort.ml typeout.ml
+    D.cmacs/cmacs.ml D.emulate/edt.ml D.emulate/wordstarCDP.ml
+    D.prs/sunpanel.ml D.prs/view.ml D.public/rehmi.ml D.term/uw.ml
+
+	Changed all non-interactive occurrences of execute-extended-command
+	to funcall. also cleaned up enter-major-mode.
+
+10-Jul-89   mg
+    frame.ml
+	Added set-buffer-icon-label:
+
+	set-buffer-icon-label sets the label displayed in the icon of the
+	buffer's associated frame.  Major modes and subsystems call this.  If
+	major modes were to do set-icon-label directly, it might not be
+	correct because a major mode may be invoked before a buffer has had a
+	frame assigned to it.  If the buffer's associated frame is the current
+	frame, its icon is set immediately.  Otherwise, the label
+	specification string is left in @icon-label where set-buffer-frame
+	will use it to set a frame's icon when the frame is associated with
+	the buffer.
+
+	Fixed label-frame to use set-buffer-frame-label,
+	set-buffer-icon-label, and set-buffer-icon-image.
+
+    term.ml
+	#process-self-insert now refuses to write to a process that is
+	not running.
+
+10-Jul-89   joe
+    info-index.ml
+	Added info-go-simil.
+	
+	info-go-simil <target string> to tests each node in the current node.
+	It then displays how close of a match it found as a percentage (using
+	simil) and offers to info-go-node to the closest match it found.  It
+	is not meant for use in MLisp programs.
+
+7-Jul-89    mg
+    Globalpro.ml menu.ml menucom.ml
+	Removed definition of popmsg, replaced uses of it with
+	pop-up-message.
+
+    typeout.ml help.ml describe.ml common.ml
+	Added @editor-is-text-ediotr:
+
+	If @editor-is-text-editor is nonzero, the subsystem is a text editor
+	in which major modes are meaningful.  If zero, the buffer is editing
+	some other type of object.  This is nonzero by default, and is set to
+	zero in buffers that are presented by #start-editor-window.
+ 
+	describe-editor-subsystem now invokes describe-major-mode in
+	text editor buffers.  In object editor buffers, it displays a
+	description of the object editor subsystem, as it did before.
+	describe-major-mode is no longer bound to a key; the HELP-m
+	and HELP-r commands both invoke describe-editor-subsystem.
+
+	Cleaned up the display presented by describe-major-mode.
+
+	Object editors and browsers that are invoked on objects that have no
+	editor subsystem of their own now say that the object is not
+	editable, and that you can't change the object by editing its
+	description.
+
+6-Jul-89    mg
+
+    typeout.ml
+	Cleaned up the information displayed by describe-editor-subsystem.
+
+    dired.ml
+	Reworked dired a bit to make it be a better object editor subsystem.
+	Added documentation.
+
+    point.ml
+
+	Point actions are now directly bound to keys in the buffer's local
+	keymap, instead binding the keys to the point trigger functions.  This
+	allows describe-key to tell what the key actually does in that buffer,
+	instead of describing the point trigger.  The point actions are still
+	installed as "indirect" function pointers (@point-xxx-hook), so that
+	invoking the point-xxx function will still invoke the buffer-specific
+	action.
+
+
+	#do-point-keybindings now binds the keys to the functions named
+	by @point-xxx-hook.  #do-point-keybindings must be called in the
+	subsystem setup function, after those variables have been set up.
+	It must NOT be called in the load-time keymap setup part, because
+	the @point-xxx variables will not be valid then.
+
+	set-point-xxx-hook now binds the given function to the keys that are
+	globally bound to point-xxx.  
+    frame.ml buffer.ml channel.ml desword.ml menu.ml unixps.ml
+	Changed uses of #do-point-keybindings so they are called by the
+	subsystem setup function, rather than in the load-time keymap
+	bindings.
+
+6-Jul-89    broderic
+    Globalpro.ml
+	Added list-search-lists to desword.ml's auto-load list.
+	Made list-databases a synonym of list-search-lists.
+    compat.ml
+	Added synonym edit-search-list (with no 's') to the renamed
+	function edit-search-lists.
+    info.ml desword.ml 
+	Renamed all occurances of edit-search-list to edit-search-lists.
+	Renamed all occurances of list-databases to &list-databases.
+    help.ml
+	Added new MLisp function list-database-keys.    
+
+3-Jul-89    mg
+    Globalpro.ml
+    	Changed uses of autoload to auto-load.
+
+1-Jul-89    broderic
+    describe.ml
+	changed describe-major-mode because ^_ m was calling describe-local-
+	bindings.  It now calls list-local-key-bindings.  describe-major-mode
+	was inserting text into its help buffer without first doing an 
+	erase-buffer which caused its help buffer to have multiple copies
+	of the help text.
+    Globalpro.ml 
+	Added list-abbrevs to abbrev.ml's auto-load list.  Also, abbrev.ml
+	now gets loaded with auto-load insead of autoload.
+	Modified help.ml's auto-load list to reflect the new names of
+	several functions and some new functions.
+    help.ml
+	Changed all references of describe-bindings to list-key-bindings.
+
+	Added these functions:
+	    list-autoloaded-functions	    list-automode-actions
+	    #automode-editor	    	    #automode-update
+	    list-loaded-libraries	    list-keymaps
+	    list-syntax-tables	    
+
+	The editor subsystem for list-autoloaded-functions is NYI.
+
+30-Jun-89   mg	broderic
+    abbrev.ml	
+	Reworked list-abbrevs.
+
+	list-abbrevs [<abbrev-list>] inserts into the current buffer a list of
+	abbrevs in one or more abbrev tables.  If given an abbrev-list as an
+	arg, lists only that one.  If given no arg, or a null arg, lists only
+	the current local abbrev list.  If given an argument of "*", lists
+	them all.
+
+	edit-abbrev-list offers the given abbrev list to the user for editing.
+	If given an abbrev-list name as argument, edits only that list.  If
+	given no argument, edits only the local abbrev list of the current
+	buffer.  If given an argument of "*", edits all abbrev lists.  If dot
+	is left in the definition of an abbrev list other than the buffer's
+	own, the user is asked if they want to switch to that search list.
+
+    typeout.ml
+	Fixed bug in delete-transient-window wherein the frame would
+	not get reset correctly after the transient window was deleted.
+
+29-Jun-89   broderic
+    channel.ml
+	wired list-channels now called &list-channels
+    buffer.ml
+	list-all-buffers, list-all-files, list-modified-buffers
+	list-modified-files modified to use editor-subsystems
+    help.ml
+	added these functions: list-all-bindings, list-buffer-names,
+	list-channels, list-processes, list-local-bindings.
+    Globalpro.ml 
+	these funtions have been added to help.ml's auto-load list:
+	list-channels, list-processes, list-all-bindings, list-all-buffers,
+	list-all-files, list-modified-buffers, list-modified-files,
+	list-local-bindings, list-buffer-names.
+
+29-Jun-89   joe
+    elec-c.ml postscript.ml
+        fixed #indent-hooks so that they overlook cpp lines and comments 
+	when figuring where to indent the current line.
+
+26-Jun-89   mg
+    Globalpro.ml font.ml
+	Renamed list-fonts to list-open-fonts.
+
+    ruler.ml
+	edit-ruler now generates an error message when invoked
+	while a ruler is already being edited.
+
+    lines.ml
+	The modelines of typeout windows displayed by list-lines
+	are no longer truncated.
+
+    typeout.ml
+	Added typeout-prompt in order to fix a bug in list-lines:
+
+	typeout-prompt specifies the string that appears in the modelines of
+	typeout windows after the string given by typeout-more-prompt or
+	typeout-end-prompt.
+
+    isearch.ml
+	Renamed string-search to #string-search, as it is internal
+	to isearch.
+
+22-Jun-89   mg
+    buffer.ml
+	#buffer-list-delete-buffer now has the buffer list editor buffer
+	take over the current frame when it is asked to delete the buffer
+	associated with the current frame.
+	
+    kbdmac.ml
+	Fixed some bugs in #key-list-editor, by making the exit action
+	be #editor-exit, because exiting it shouldn't ask if you want
+	to update it!
+    typeout.ml
+	delete-transient-window, which is what makes transient editor and
+	typeout windows disappear, now deletes the current window instead of
+	blindly restoring the window layout.  This does not disturb any
+	new windows that the user may have created earlier.
+
+21-Jun-89   mg
+    Globalpro.ml eipctalk.ml eipcedit.ml info.ml typeout.ml rmail.ml
+	Added #toggle-edit-key:
+	
+	#toggle-edit-key is the key that will switch between editing and
+	browsing while in object editors and browsers.  This is normally
+	defined to be the key that is globally bound to
+	toggle-application-subsystem, but #toggle-edit-key always works even
+	if the user does not globally bind toggle-application-subsystem to
+	anything.
+
+20-Jun-89   mg
+    common.ml typeout.ml
+	Added  @editor-delete-buffer-on-exit:
+
+	If @editor-delete-buffer-on-exit is nonzero, then transient editor
+	buffers will be deleted when the edit is exited.
+	exit-transient-edit will delete the buffer.
+ 
+
+19-Jun-89   mg
+    frame.ml execute.ml info.ml lint.ml typeout.ml Globalpro.ml
+    dired.ml elec-c.ml elec-lisp.ml process.ml text-mode.ml
+    D.term/NeWS.ml common.ml
+
+	Renamed xxx-primary-{frame,icon} to xxx-buffer-{frame,icon}
+
+	Variables
+	    @buffer-primary-frame	@buffer-frame
+
+	Functions
+	    set-primary-frame-label	set-buffer-frame-label
+	    update-primary-frame	update-buffer-frame
+	    delete-primary-frame	delete-buffer-frame
+	    set-primary-icon-label	set-buffer-icon-label
+	    set-primary-icon-image	set-buffer-icon-image
+	    setup-frame			set-buffer-frame
+
+    Globalpro.ml font.ml frame.ml
+	Renamed font functions to clarify which use font names
+	and which use integer font indices:
+
+	    set-frame-font		set-font-name
+	    set-default-frame-font	set-default-frame-font-name
+	    get-frame-font		get-frame-font-name
+
+    abbrev.ml buffer.ml channel.ml compile.ml frame.ml info.ml info-index.ml
+    editvar.ml kbdmac.ml process.ml desword.ml
+	Renamed object editor setup functions to begin with #, because they
+	are not invoked directly by users.
+	
+	abbrev-list-editor	#abbrev-list-editor
+	buffer-list-editor	#buffer-list-editor
+	channel-list-editor	#channel-list-editor
+	error-log-editor	#error-log-editor
+	frame-layout-editor	#frame-layout-editor
+	frame-list-editor	#frame-list-editor
+	frame-settings-editor	#frame-settings-editor
+	info-editor		#info-editor
+	info-node-list-editor	#info-node-list-editor
+	key-binding-editor	#key-binding-editor
+	keyboard-macro-editor	#keyboard-macro-editor
+	keystroke-editor	#keystroke-editor
+	option-list-editor	#option-list-editor
+	process-list-editor	#process-list-editor
+	search-list-editor	#search-list-editor
+	word-description-editor	#word-description-editor
+
+
+15-Jun-89   rehmi
+    D.term/NeWS.ml
+	Moved the old menu compiler code from NeWS.ml into oldmenucom.ml.
+	Installed the new menu compiler in menucom.ml.
+	
+15-Jun-89   mg
+
+    D.term/NeWS.ml
+	Added execute-ps-region.
+
+	execute-ps-region sends the contents of the region as input to the psh
+	listener.
+
+	BUG:  This won't work if psh-pass-file is nonzero.
+
+14-Jun-89   mg
+    process.ml
+	Fixed bug in interactive process output so that frames are updated
+	properly when they are not the current frame.
+
+    view.ml Globalpro.ml
+	Added print-number-of-copies:
+
+	print-number-of-copies specifies the number of copies of a document
+	that the print-current-buffer, print-region, and print-window
+	commands will print.
+
+	Changed the values of print-text-command and
+	print-postscript-command so that they no longer begin with |, which
+	was confusing and is in keeping with their definition, vis:
+	
+	print-text-command specifies a Unix system command that will print its
+	standard input.  For PostScript printers, this should be a command
+	which sends the standard output to the printer for direct execution.
+	This command is "lpr" by default.  It will be given the option
+	"-#n", where n is value of print-number-of-copies.
+
+13-Jun-89   mg
+    help.ml
+	#help-n-command uses an object editor window instead of a
+	recursive edit.
+    common.ml Globalpro.ml
+	Added set-frame-label-on-timeout:
+
+	If set-frame-label-on-timeout is nonzero, the frame label will be set
+	to reflect the name of the current buffer upon key timeouts.  (The
+	frame label is not set if the current buffer is the minibuffer.)  See
+	#key-timeout-hook.
+
+12-Jun-89   mg
+    menu.ml
+	Rewrote default-menu as an object editor subsystem.
+	
+    desword.ml
+	Rewrote edit-database as an object editor subsystem.
+	Commented out #desword-complain, which was unused.
+
+    Globalpro.ml point.ml buffer.ml dired.ml desword.ml elec-lisp.ml
+    D.cmacs/cmacs.ml menu.ml ruler.ml
+	Eliminated the following obsolete functions:
+
+	point-abort	superseded by default-editor-abort
+	point-save
+	point-execute
+	point-draw
+	point-end
+	point-describe
+	point-edit
+
+    D.term/NeWS.ml
+	Fixed bug in pop-up-message; now it accepts arg interactively.
+
+    desword.ml
+	edit-word-description (actually, #edit-word-description
+	no longer deletes the buffer after returning from the
+	#start-editor-window.
+
+12-Jun-89   broderic
+    frame.ml
+	added close-current-frame
+    Globalpro.ml
+	Replaced close-frame with close-current-frame in binding list.
+	Added +++ CONFIG +++ section for autoconfiguration.
+
+12-Jun-89   joe
+    compat.ml
+	added replace-obsolete-names:
+	
+	replace-obsolete-naems will go through the current buffer and replace
+	obsolete function and variable names with their new synonyms.  Users
+	of older versions of Emacs may wish to run this on their .emacs_pro,
+	or on other MLisp macros they have written to ensure compatability.
+
+9-Jun-89    mg
+    desword.ml describe.ml
+	describe-word now accepts "body" arguments:
+
+	describe-word <word> [<body>]
+
+	presents a description of the given word to the user in a browser or
+	editor window.  If given arguments, they are executed in the buffer
+	after the description has been constructed but before it has been
+	presented.  This gives the caller a chance to augment or modify the
+	description.
+
+	describe-function and describe-variable now use this feature to add
+	keybinding and current value information to the descriptions.
+
+    D.term/NeWS.ml
+	Renamed buffer-to-temp-file to #buffer-to-temp-ps-file.
+
+    Globalpro.ml
+	Default setting of backup-by-copying-when-linked is now 1,
+	so that writing a file will preserve links to it when possible.
+7-Jun-89    joe
+    text-mode.ml
+	changed the indent hook once more so that it skips blank lines when
+	it is examining its context
+    common.ml elec-c.ml postscript.ml
+	moved this-line-is-blank from elec-c.ml and postscript.ml into 
+	common.ml
+
+6-Jun-89    mg   broderic
+    buffer.ml
+	fixed bugs in edit-current-filename
+6-Jun-89    joe
+    indent.ml comments.ml elec-c.ml elec-lisp.ml text-mode.ml
+	changed all indent-hooks in these files so that they are invoked on
+	the current line, NOT the previous line.
+
+    postscript.ml
+	added #postscript-code-indentation and this-line-is-blank.  This is
+	a crock because it is exactly the same as #c-code-indentation and the 
+	function this-line-is-blank found in elec-c.ml.
+
+6-Jun-89    mg
+    buffer.ml
+	list-all-buffers now generates mlisp code to regenerate ALL buffers,
+	including scratch buffers, when &buffer-info-mlisp is nonzero.
+	This is so that save-session (save-file-info) will save the scratch
+	buffers.
+
+    frame.ml
+	Renamed rresize-frame, rresize-frame-client, rmove-frame to
+	#rresize-frame, #rresize-frame-client, #rmove-frame, because they
+	are only used internally.
+	
+	fit-frame-to-region now makes at least one line of the current
+	window visible in the frame, even if the buffer is empty.
+
+    common.ml NeWS.ml
+	Renamed popmsg to pop-up-message, popup-region to pop-up-region:
+
+	pop-up-message <string> [<string> ...] displays the given string where
+	the user will probably notice it no matter what they are doing.  A
+	terminal-specific file, such as NeWS.ml, may define its own version of
+	pop-up-message if it has a better way.
+ 
+    D.cmacs/cmacs.ml
+	#insert-function-header now seeks the function header tag by
+	concat'ing a paren to the given token; this works more often, but
+	still isn't perfect.
+	
+5-Jun-89    mg broderic
+    D.cmacs/cmacs.ml
+	Changed all #elec-c-xxx to #cmacs-xxx in cmacs-construct-menu
+	to fix the problem of bubbles not being inserted from a menu
+	selection.
+
+5-Jun-89    mg
+    typeout.ml
+	Fixed typeout-text so it doesn't delete its scratch buffer.
+	Previously, it had deleted the scratch buffer after making it
+	visible in the typeout window.  This worked with the old typeout
+	window mechanism, when typeout windows were "recursive", and did not
+	return until the user was done viewing them, but not with the new
+	typeout window mechanism.
+
+1-Jun-89    broderic
+    common.ml 
+	make-buffer-unmodified can now take a buffer name as an argument
+
+1-Jun-89    mg
+    frame.ml common.ml Globalpro.ml
+	Added focus-track-frame:
+
+	If focus-track-frame is nonzero, the window system's input focus will
+	be forced, via frame-grab-input-focus, into the Emacs frame that
+	acquires the Emacs input focus (i.e.  the first time Emacs reads a
+	command after that frame becomes current).
+			
+	New documentation for mouse-track-frame:
+
+	If nonzero, the mouse cursor will be forced, via mouse-to-frame-x-y,
+	into the Emacs frame that acquires the Emacs input focus (i.e.  the
+	first time Emacs reads a command after that frame becomes current).
+			
+	
+    indent.ml tabstops.ml
+
+	Renamed &indent-hook to @indent-hook.
+	Fixed indent-line so that the indent hook is always called
+	with dot at the end of the line before the one that is about to be
+	indented.
+
+	The definition of what a major mode's indent hook is supposed to do
+	has changed to simplify the task of writing (and understanding) an
+	indent hook.  Whereas previously the hook was invoked with dot on the
+	line BEFORE the line that was to be indented, now it is invoked with
+	dot on the line itself.  Old major modes may set the variable
+	&old-indent-hook-behavior to 1 in their entry function so that they
+	may use their existing indent hooks without modification.
+
+	New documentation for set-indent-hook:
+
+	set-indent-hook is invoked by major mode entry functions.  It installs
+	the given function as the current buffer's indent hook.  The indent
+	hook is a function, defined by a major-mode, which computes the column
+	to which the current line should be indented.  This column is the one
+	in which the first non-blank, non-prefix character should appear.  By
+	convention, a major mode's indent hook is named
+	<major-mode>-indent-hook, where <major-mode> is the name of the major
+	mode.
+
+	A major mode defines an indent hook by calling, in its entry function,
+	set-indent-hook with the name of the major mode's
+	indentation-computing function as an argument.
+
+	If the buffer's major mode does not define an indent-hook, that is, if
+	it does not call set-indent-hook, then #default-indent-hook will be
+	used.  The indent-hook is invoked by #newline-and-indent, indent-line,
+	and tab-according-to-mode.
+
+	When the indent hook is called, dot will be somewhere on the line
+	whose indentation is to be computed.  The indent hook should compute
+	the column to which the current line should be indented, by examining
+	the text that lies before it, and should return that column as its
+	integer return value.  The hook should not move dot permanently; any
+	motions it does make should be enclosed by a save-excursion.
+
+	The indent hook can affect the appearance of the line that is created
+	by #newline-and-indent by calling set-prefix-string, and by setting
+	&prefix-column, &use-prefix-string, left-margin.
+
+	In previous versions of Emacs, the indent hook was invoked with dot at
+	the end of the line BEFORE the line whose indentation is to be
+	computed.  A major mode whose indent hook behaves that way can emulate
+	the old behavior by setting the buffer-specific variable
+	&old-indent-hook-behavior to 1.  Such major modes should be re-written
+	so their indent-hooks will work when invoked on the line to be
+	indented, rather than on the line before it, as in previous releases.
+	New major modes should use the new indent-hook behavior, and should
+	not set &old-indent-hook-behavior.
+
+
+30-May-89   mg
+    D.prs/view.ml
+	Added print-region:
+
+	print-region prints the contents of the current region.  See
+	print-current-buffer for options that affect it.
+
+	print-window prints the visible part of the buffer that is being
+	viewed in the current window.  See print-current-buffer for options
+	that affect it.
+
+	print-current-buffer now accepts a job name as an argument when
+	invoked non-interactively.
+
+26-May-89   mg
+    berkmail.ml dired.ml tags.ml color.ml desword.ml
+	Modifed various functions to use temp-use-file instead of visit-file.
+    common.ml
+	Added temp-use-file:
+
+	temp-use-file temporarily switches to a buffer that is visiting the
+	given file without making that buffer visible in a window.  If given
+	body arguments, it progns them with that buffer as the current buffer,
+	and then switches back to the buffer that was current when
+	temp-use-file was invoked.  If not given body arguments, it leaves the
+	buffer as the current buffer until the next screen update, exactly as
+	temp-use-buffer would.  temp-use-file works exactly like
+	temp-use-buffer, except that it accepts a file name rather than a
+	buffer name.
+
+	Fixed bug in dot-percent, so it doesn't generate a "divide-by-zero"
+	error in an empty buffer.
+
+    buffer.ml common.ml
+	switch-to-file, formerly in buffer.ml, is now a synonym for
+	visit-in-this-window in common.ml.
+    
+26-May-89	broderic
+    Most of these changes are name changes from obsolete function names
+    to new names.  The name of the directory D.usersguide has also been
+    changed as well as all of the references to it in the Makefiles.
+    
+    Globalpro.ml
+	changed (setq-default umask-for-checkpoints	0664)
+	to	(setq-default checkpoint-permissions	0664)
+    The directory name: man/D.lusersguide has been changed to man/D.usersguide
+    D.usersguide/Makefile   D.usersguide/info.dat   TapeMakefile    print
+    man/Makefile    man/README
+	all occurences of D.lusersguide have been changed to D.usersguide    
+    
+    D.emulate/edtvt200.ml
+	changed buffer-edit to edit-buffer-list
+    D.emulate/its.ml
+	no longer loads buffer-edit.ml
+	changed buffer-not-modified to make-buffer-unmodified
+	changed make-tag-table to tag-files
+	changed new-undo to undo
+    D.emulate/edt.ml	wordstarKP.ml	wppro.ml
+	changed new-undo to undo
+    D.emulate/Bindings.ml   new-comment.ml
+	changed kill-region to copy-region-to-killbuffer
+    D.emulate/wordstarCDP.ml	wppro.ml
+	changed unlink-file to delete-file
+
+    D.prs/paint.ml-
+	changed confirm-delete-buffer to delete-current-buffer
+    
+    D.public/don.ml
+	changed buffer-edit to edit-buffer-list
+	changed electric-c-mode to elec-c-mode
+	changed new-undo to undo	
+    D.public/brl.ml	
+	changed electric-c-mode to elec-c-mode
+	changed new-undo to undo	
+    D.public/bandy.ml
+	changed new-undo to undo	
+	changed time to clock
+    D.public/rutgers.ml
+	changed new-undo to undo			
+
+    D.term/NeWS.ml.orig
+	changed confirm-delete-buffer to delete-current-buffer
+	changed keystroke-history to list-keystroke-history
+    D.term/tand.ml
+	changed dot-to-centre to dot-to-center
+    D.term/s4.ml
+	changed new-undo to undo
+
+25-May-89	broderic
+    help.ml
+	put a SPACE after the comma in the @editor-description
+	of key-binding-editor to alleviate the ^_r problem
+    editvar.ml
+	edit-environment-variable => after a ^_r, the editor window
+	no longer shows the value of the environment variable, so
+	I changed references to *scratch* to *var-scratch*. 
+    frame.ml
+	frame-list-editor => changed all references to frame-list-mode
+	to frame-list-editor.
+    typeout.ml
+	changed all occurences of get-screen-lines to get-frame-client-height.
+    berkmail.ml, buffer.ml, dired.ml, rmail.ml, score.ml
+	all occurences of unlink-file changed to delete-file.
+    srccom.ml
+	all occurences of &srccom-white-space changed to compare-white-space
+    Globalpro.ml compat.ml
+	moved synonyms from compat back to Globalpro.ml:
+	    (synonym-function "get-frame-client-width" "get-screen-columns")
+	    (synonym-function "get-frame-client-height" "get-screen-lines")
+    tags.ml
+	changed occurences (in comments only) of make-tag-table to tag-files
+    frame.ml
+	added a @editor-description to frame-layout-editor
+	added a @editor-description to frame-settings-editor
+
+25-May-89	mg
+    elec-c.ml
+	Eliminated elec-c-indent-width, changed uses of it to
+	fixed-tab-width for consistency with everything else in Emacs.
+	Retained elec-c-indent-width as synonym for fixed-tab-width
+	in compat.ml.
+
+    srccom.ml compare.ml
+	Deleted srccom.ml, which had somehow survived after being
+	renamed to compare.ml.
+
+    typeout.ml
+	Fixed bug in #insert-or-typeout: when a browser was turned into an
+	editor window, the object editor subsystem variables were left at
+	their defaults.  Fixed by having #insert-or-typeout do progn-args
+	inside its call to #start-editor-window.
+	
+    nroff-mode.ml troff-mode.ml
+	Renamed all nroff-xxx functions to troff-xxx.
+	nroff-mode is a synonym for troff-mode.
+	The database, formerly named nroff, is now named troff.
+
+    desword.ml
+	Now edit-search-list deletes the search list before rebuilding
+	it, so that databases may now be deleted simply by deleting
+	them from the list in the editor window, and search lists
+	may be deleted by deleting all the databases from them. 
+
+23-May-89	mg
+    common.ml
+	#key-update-hook now does frame-grab-input-focus the first time a
+	frame asks for input after becoming the current frame.
+
+    frame.ml Globalpro.ml
+	mouse-to-frame no longer does frame-grab-input-focus.
+	Eliminated Next-frame, Previous-frame, and Close-frame.
+
+23-May-89	broderic
+    buffer.ml
+	list-all-files now says "list of all files" when you type ctrl-C
+	at it.  It was previously insisting on saying "buffer list."
+    font.ml
+	added	    @editor-object-name "font list".
+    info-author.ml
+	added	    @editor-object-name "tree nodes" to list-tree-nodes.c
+
+22-May-89	broderic
+    All these have had their @editor-object-name related stuff changed
+    and updated:
+
+    buffer.ml	
+	edit-current-file-name
+	edit-current-buffer-name
+	list-buffers
+	buffer-edit
+	list-all-files
+    abbrev.ml
+	edit-abbrev-list
+    boxcomment.ml
+	edit-boxed-comment
+    frame.ml
+	edit-frame-list	-- editor subsystem modified.
+
+19-May-89   mg	broderic
+    lines.ml
+	Forced list-lines to always use a typeout window.  Created
+	a facility for list-lines to be called non-interactively
+	but commented out the code until we figure out a way for
+	it to take args off the mlisp stack when called non-interactively
+	(instead of asking for them) and insert output into a specified 
+	buffer.
+
+16-May-89   mg
+    Globalpro.ml
+	Now buffer-file-name autoloads buffer.ml.
+
+16-May-89   rehmi
+    common.ml view.ml
+	#enter-minor-mode, #enter-major-mode, #enter-subsytem, #enter-view
+	all use in-callers-environment. there is a kludge to get around
+	the strange behavior of execute-extended-command -- when used to
+	execute hooks, it doesn't set up the execution stack sensibly.
+	eventually there should be an execute-hook primitive.
+
+    bubbles.ml
+	frobbed #setup-bubbles to set bubbles up with the proper, default
+	&bubble-regexp.
+
+15-May-89   mg
+    postscript.ml
+	Now < and > are not considered to be paren characters in
+	postscript-mode, and % does not insert an extra space.
+
+13-Apr-89   rehmi
+    editvar.ml
+	#edopt-variable-apropos-hook now quotes mlisp strings so that they
+	will be read back in as they were, escape(d) chars and all.
+
+    common.ml
+	#enter-minor-mode uses the (new) in-callers-environment primitive to
+	ascertain whether it should enable or disable the given minor mode,
+	as well as whether it should print a message or return a value.
+	this revamped #enter-minor-mode replaces the &enter-minor-mode
+	primitive.
+
+	#enter-major-mode has also been made to use in-callers-environment,
+	for the same reasons as above.
+
+    common.ml window.ml view.ml instrument.ml bubbles.ml eterm.ml
+    frame.ml term.ml rectangle.ml morse.ml sunpanel.ml 
+	replaced references to &enter-minor-mode with #enter-minor-mode.
+
+    elec-c.ml elec-lisp.ml text-mode.ml button-word.ml process.ml
+    makefile.ml screenplay.ml postscript.ml pascal.ml nroff-mode.ml cmacs.ml
+	removed pass-prefix-argument wrappers around calls to
+	#enter-major-mode.
+
+10-Apr-89   mg
+    info.ml info-author.ml
+	Fixed bug that wherein info, after deleting a node that you asked it
+	to delete, asked if you wanted to delete a node that you never
+	asked it to delete.
+	delete-child-nodes now works again.
+	Split code that removes node from #info-put-node into new internal
+	function #info-delete-target-node.  delete-node and #info-put-node
+	now use it.
+
+5-Apr-89    mg
+    ruler.ml
+	now just (load)s tabstops.ml, comments.ml, and paragraphs.ml
+	directly instead of testing for bound variables first -- if the file
+	has been loaded it will not be loaded again (unless it changed).
+
+3-Apr-89    mg
+    NeWS.ml
+	Applied fixes from don to menu compiler.
+
+29-Mar-89   rehmi
+    editvar.ml
+	modified #edopt-variable-apropos-hook to use quote-mlisp-string
+	on the values they insert into the edit buffer.
+
+    bubbles.ml
+	modified &bubble-regexp to avoid incorrect bubble-poppage.
+
+    
+9-Mar-89    mg
+    common.ml
+	Added case-string-upper to complement case-string-lower.
+
+	case-string-upper <string> returns a upper-cased copy of the
+	given string.
+	
+2-Mar-89    mg
+    common.ml
+	Now #to-embedded-resource-page maintains a marker pointing at
+	the beginning of the resource page, so it need only search for
+	the page the first time.  Thereafter, it need only go to the
+	marker.
+	
+
+14-Feb-89   mg broderic
+    comments.ml
+	Added kill-comment, modified kill-comment-line.
+
+	kill-comment-line kills the comment that starts on or contains the
+	current line, if there is one, along with any whitespace between the
+	comment and the end of the code on the line.  If no comment begins on
+	the current line, does nothing and returns zero.  Returns nonzero if a
+	comment was deleted.
+ 
+	kill-comment kills the comment around or after dot, if there is one.
+	If no such comment is found, does nothing and returns zero.  Returns
+	nonzero if a comment was deleted.
+ 
+
+11-Feb-89   mg
+    makefile.ml
+	makefile-mode is now available in standard Emacs, not just as part
+	of cmacs.
+	Moved makefile.ml from D.cmacs.
+	
+	makefile-mode sets up the current buffer for editing Makefiles.  Emacs
+	does this automatically for any file ending in "akefile".
+	makefile-mode distinguishes between comment context and code context.
+	Text in comments is treated as in text-mode, except that the comment
+	prefix is maintained at the beginning of the line.  In the body of the
+	makefile, the TAB key inserts literal tab characters, regardless of
+	the settings of tabstops, because the make program is very picky about
+	having tabs instead of spaces.
+
+    termcap.ml
+	Cleaned up, moved from D.uns into supported directory.
+	termcap-mode and printcap-mode are now automatically invoked for
+	files ending in "termcap" and "printcap", respectively.
+
+	termcap-mode sets up the current buffer for editing termcap entries.
+	Emacs automatically does this for any file whose name ends with
+	"termcap".  describe-word-in-buffer (^X-^D) will then display
+	descriptions of termcap capabilities.  The word descriptions of
+	termcap capability names are taken from the databases in the "termcap"
+	search list, which initially contains the database "termcap" supplied
+	with Emacs in the file databases/termcap.sh.
+		    
+	In termcap-mode, the body functions (forward-body, delete-body,
+	move-body, etc.)  will operate on termcap entries.
+
+	printcap-mode sets up the current buffer for editing Unix printcap
+	printer configuration files.  Emacs automatically does this for any
+	file whose name ends with "printcap".  These are very similar to
+	termcap files, except that the capability field names are different.
+	The word descriptions of printcap capability names are taken from the
+	databases in the printcap search list, which initially contains the
+	database printcap supplied with Emacs in the file
+	databases/printcap.sh.
+
+	In printcap-mode, the body functions (forward-body, delete-body,
+	move-body, etc.)  will operate on printcap entries.
+
+	find-termcap-entry <type-name>
+	    positions dot at the beginning of the entry for
+	    the given terminal type.
+
+
+    info.ml info-author.ml info-doc.ml info-index.ml
+	Split info.ml into several modules so that Emacs need not load so
+	much MLisp code just to browse info nodes.
+	
+9-Feb-89    mg
+    typeout.ml
+	Installed new typeout.ml that uses completely non-recursive typeout
+	windows and object editor windows.
+
+    find-file.ml
+	Simplified find-file.
+    common.ml
+	Added delete-current-line, which deletes the line in which dot
+	lies, including its trailing newline, without saving it in the
+	killbuffer.  See also kill-current-line.
+
+	Now visit-file and find-file accept wildcard names containing '*',
+	'?', '[]', and lists of file names separated by SPACE.
+	It pops up a dired window on the listing of those files.
+
+    dired.ml
+	Simplified dired, made it into an object editor subsystem.
+	dired now names its buffers according to the name of the directory
+	being edited; it no longer uses the %dired-0% names.
+
+30-Jan-89   mg
+    common.ml
+	Now the @command-read-hook and the @key-timeout-hook
+	are not disturbed by the default examine-context actions.
+	If you set these, they stay set.  Previously, they had been set to 
+	"nothing" periodically.
+	
+    typeout.ml
+	Renamed describe-recursive-edit to describe-editor-subsystem.
+	Also renamed the following that most people won't notice:
+	
+	    edit-level				-> #edit-level
+	    brief-recursive-edit-description	-> #brief-editor-description
+	    full-recursive-edit-description	-> #full-editor-description
+
+29-Jan-89   mg
+    typeout.ml
+	Deleted functions display-in-subsystem-window
+	delete-subsystem-window, and peruse-buffer.
+
+28-Jan-89   mg
+    frame.ml
+
+	push-window-layout, pop-window-layout, push-frame-settings,
+	pop-frame-settings now accept an MLisp argument that gives the name of
+	the buffer to push onto and pop from.
+
+25-Jan-89   mg
+    view.ml
+	Added ps-page-mode and draw-body.
+
+    body.ml
+	Added forward-body and backward-body.
+
+24-Jan-89   mg
+    typeout.ml
+	Reinstated old edit-in-transient-window; things that had used
+	the new edit-in-transient-window before now use
+	#start-editor-window.
+	
+23-Jan-89   mg
+    typeout.ml
+	describe-recursive-edit now fills in Emacs description templates
+	in the edit descriptions.
+	LATER: Allow a description to have %N to include the text of
+	an info node.  Such included nodes should have their own
+	templates filled.
+
+    common.ml
+
+	quote-mlisp-string no longer returns its string enclosed by double
+	quotes.  This is to be consistent with quote and
+	quote-postscript-string.  This is a new function in V2.20, so no one
+	will notice this changes... The new documentation should read:
+
+	quote-mlisp-string returns a version of the given string that is
+	suitable for enclosure inside double quotes to form an MLisp string
+	constant.  All backslashes and double quotes within the original
+	string are quoted by backslashes.  The returned string does *not* have
+	double quotes at either end.
+
+
+21-Jan-89   mg
+    common.ml
+	buffer-to-string now returns the current buffer as a string when
+	invoked with no argument.
+
+19-Jan-89   mg
+    SUMMARY
+	Reworked things that use edit-in-transient-window,
+	and editor subsystems like dired, to use the new editor subsystem
+	conventions.
+	
+	Renamed
+	    %recursive-edit-description    ->	@editor-description
+	    %exit-action-description	   ->	@editor-exit-description
+	    %save-action-description	   ->	@editor-save-description
+
+	Eliminated
+	    %recursive-edit-modeline
+	    recursive-edit-buffer
+	    #setup-recursive-edit-modeline
+
+    common.ml
+	Rewrote do-recursive-edit.
+    typeout.ml
+	Rewrote #typeout-recursive-edit and edit-in-transient-window.
+	edit-in-transient-window now uses the new do-recursive-edit.
+	The behavior of edit-in-transient-window has changed so much
+	that I may rename it to something else and replace the old
+	edit-in-transient-window so V2.15 programs won't break.
+
+    describe.ml
+	describe-major-mode now displays the description of the major mode
+	from the info database.
+    desword.ml
+	Fixed bug: full-word-description no longer switches to a different
+	buffer!
+
+    view.ml
+	Fixed bug:
+	print-current-buffer now deletes the temporary file it creates.
+	Rewrote the internal function #queue-printer-request.
+	
+17-Jan-89   mg
+    elec-c.ml
+	Rewrote list-c-functions-in-buffer.
+
+11-Jan-89   mg
+    common.ml typeout.ml help.ml buffer.ml desword.ml
+	Renamed the new function #list-something to #insert-or-typeout.  This
+	function had only existed with the old name for a couple of days, but
+	I mention it here in case someone noticed it.
+
+10-Jan-89   mg
+    buffer.ml Globalpro.ml menu.ml
+	Renamed confirm-delete-buffer to delete-current-buffer.  If
+	the buffer is modified, asks for confirmation if interactive.
+	Retained old name confirm-delete-buffer as synonym.
+
+	delete-current-buffer deletes the current buffer.  If the buffer is
+	modified, asks for confirmation when invoked interactively.
+ 
+4-Jan-89    mg
+    SUMMARY
+
+	Refined editor subsystem facilities, defined general object-editor
+	mechanism for classes of Emacs object, integrated editor subsystems
+	with typeout mechanism.
+
+	Each class of object (key binding list, filename list, buffer list,
+	keyboard macro body) has an editor subsystem that you can use to edit
+	the object interactively.  Most of these classes represent their
+	instances as textual descriptions and use a specialized text editor to
+	edit them.
+
+	There are two ways you can view an object, depending on what you
+	want to do to it.  If you just want to quickly see what it looks like,
+	you can browse it by invoking its list-xxx function, which displays
+	the description in a typeout window.
+	If you then decide that you want to change the object, type ^C to
+	enter editing mode on it.  The typeout window will turn into an editor
+	window so you can edit the description using the usual text editing
+	commands.  To update the object from the description, type ^X-^S (or
+	whatever you normally type to save a file).  To return to browsing
+	mode, type ^C; the editor window will turn back into a typeout
+	window so you can continue browsing.  If you have modified the
+	buffer when you exit the editor subsystem, it will offer to update
+	the object from the new description.  If you didn't intend to make
+	that change, just say "no".
+
+	Alternatively, if you know you want to change the object, you can
+	enter editing mode directly by invoking the class's edit-xxx function.
+	This immediately creates an editor window, which behaves exactly the
+	same way as described above.  In fact, you can turn the editor
+	window into a typeout browser by typing ^C, and turn it back into an
+	editor window by typing ^C again.  ^C toggles between editing and
+	browsing mode,
+
+	list-xxx and edit-xxx are really two equivalent ways of browsing and
+	editing an object; they differ only as to whether they start out
+	editing or browsing, and ^C always switches to the other mode.
+	
+	An "editor subsystem" presents a description of an object so that
+	the user may edit it interactively, and updates the object to
+	reflect the changes made to its description.
+
+	Each editor subsystem defines the following functions:
+
+	    list-xxx	Browses an object; ^C switches to editor.
+	    edit-xxx	Edits an object; ^C switches to browser.
+
+	    xxx-editor	Sets up current buffer for editing.  This is not
+			called by users.
+	
+	Each editor subsystem stores its state in a set of buffer-specific
+	variables.  These variables are as follows:
+
+	    @editor-description		    (was %recursive-edit-description)
+	    @editor-exit-description	    (was %exit-action-description)
+	    @editor-save-description	    (was %save-action-description)
+	    @editor-client-buffer	    (was @client-buffer)
+	    @editor-client-frame
+	    @editor-saved-keymap
+	    @editor-saved-mode-line
+
+	LATER:
+	    fix clients of use-typeout-window to use #insert-or-typeout
+	    define xxx-editor for each client of #insert-or-typeout
+	    make sure they set up @editor-xxx variables properly
+
+    typeout.ml
+	Now ^C toggles between browsing and editing in typeout windows.
+	Editing a typeout window now usually presents some sort of editor,
+	such as a key binding editor, depending on what the typeout window is
+	viewing.  The modeline displays what the buffer is editing.
+
+    Globalpro.ml
+	Now ^C is bound to read-only-mode and ^X-^C to exit-emacs.
+
+3-Jan-89    mg
+    typeout.ml
+	Now use-typeout-window doesn't change wrap-long-lines if it is 
+	negative.
+    help.ml editmac.ml
+	Moved define-region-as-macro and keystroke-history from help.ml
+	to editmac.ml.  Added keystroke-editor.  Moved name-keyboard-macro
+	and local-name-keyboard-macro from common.ml to editmac.ml.
+
+	keystroke-history displays the last n keys typed in a typeout window
+	if invoked interactively, or inserts them in the current buffer if
+	invoked non-interactively.  You can edit the list by typing ^R at the
+	typeout window.  In this mode, you can select a batch of characters
+	and define them as a keyboard macro, which you can bind to a key.
+	Thereafter, typing that key will be equivalent to typing the
+	characters you selected originally.  To define the macro, invoke
+	define-region-as-macro, normally bound to ^X-^L.
+
+    help.ml
+	Added edit-keymap, which complements edit-key-bindings:
+	
+	edit-keymap presents a list of the key bindings that are in effect in
+	the given keymap, so that the user may examine and possibly change
+	them.  To change a binding, edit either the keystroke sequence in the
+	left column or the function name in the right column.  To update the
+	bindings, exit the editor subsystem by typing ^C.
+
+1-Jan-89    mg
+    buffer.ml common.ml desword.ml editvar.ml eipc.ml elec-c.ml elec-lisp.ml
+    font.ml frame.ml info.ml lines.ml marks.ml mouse.ml point.ml screenplay.ml
+    tags.ml unixps.ml
+	Added #insert-or-typeout and fixed list-xxx functions to use it:
+
+	#insert-or-typeout <interactive> <list-buffer> <list-generator>
+
+	#insert-or-typeout is invoked by MLisp functions that insert their
+	list into the current buffer when invoked non-interactively, and
+	display the list in a typeout window when invoked interactively.  For
+	examples, see list-all-buffers.
+	
+
+    frame.ml
+	Now uses set-frame-buffer and get-frame-buffer.
+
+	setup-frame sets the frame attributes to suit the current buffer.  It
+	sets the frame and icon labels to reflect the name of the buffer, and
+	the icon to specified previously by set-primary-icon-image (major
+	modes do this).  The current buffer becomes associated with the
+	current frame, so the frame will be deleted when the buffer is
+	deleted.
+
+    info.ml
+	Pointing at a footnote or menu item now works.
+	Now the saved dot position is computed relative to the start of the
+	node body, so dot stays in the same spot when switching between
+	editing and browsing.
+
+16-Dec-88   mg
+    D.term/NeWS.ml D.prs/view.ml
+	set-default-frame-class now accepts "body" args:
+
+	set-default-frame-class Arranges that frames created hereafter will be
+	of the given PS class.  The name given must name a subclass of
+	EmacsFrame that has been defined in the display server.  The default
+	frame class is MainEmacsWindow.  If given arguments beyond the first,
+	set-default-frame-class sets the class, progns its args, and reverts
+	to the previous class.
+ 
+
+13-Dec-88   mg
+    D.cmacs/cmacs.ml
+	No longer expands keywords typed into quoted strings.
+
+    postscript.ml
+	Modified postscript-mode so it only does the local keybindings
+	the first time postscript-mode is invoked, NOT every time it
+	switches into postscript code context mode.
+	
+30-Nov-88   mg
+    Globalpro.ml
+	Now autoloads auto-arg and no-auto-arg from auto-arg.ml.
+
+** -- (11/3) LT did up to here.  Anything she couldn't get, she marked with an 'MG.'
+
+27-Oct-88   mg
+    common.ml
+	Added case-string-lower and s= :
+
+	case-string-lower <string> returns a lower-cased copy of the given
+	string.
+
+	s= <string-1> <string-2> returns true if the two given strings match
+	each, other regardless of case.  This is not affected by the setting
+	of case-fold-search.
+
+    bubbles.ml
+	Fixed pop-bubble-key so it no longer trashes the user's search
+	context.	MG
+	
+20-Oct-88   mg
+    help.ml
+	Added edit-key-bindings, edit-local-key-bindings, and 
+	key-binding-editor.  These allow the user to change keybindings by
+	editing a list of the existing bindings, rather than having to use
+	bind-to-key by hand.  Later, these bindings will be saved across
+	Emacs sessions, but for now the changes are only in effect for the
+	current session.
+	NOTE:  The key binding editor ignores keys specified as a range, such
+	as "SPACE..,", as is produced by list-all-bindings for the keys that
+	are bound to self-insert.  If you want to bind to those keys, you are
+	better off using local-rebind.
+	
+	edit-key-bindings presents a list of the global and local key bindings
+	that are in effect for the current buffer, so that you may examine and
+	possibly change them.  The list is the same as produced by
+	list-all-bindings (or describe-bindings).  To change a binding, edit
+	either the keystroke sequence in the left column or the function name
+	in the column.  To update the bindings, exit the key-binding editor by
+	typing ^C.
+
+	edit-local-key-bindings presents a list of the local key bindings that
+	are in effect for the current buffer, so that the user may examine and
+	possibly change them.  To change a binding, edit either the keystroke
+	sequence in the left column or the function name in the column.  To
+	update the bindings, exit the editor by typing ^C.
+	
+
+	describe-bindings and describe-local-bindings now place their list
+	buffer into key-binding-editor mode so you can edit the keybindings
+	just by typing ^R at the typeout window.  To update the bindings,
+	type ^X-^S in that buffer.  Later, the bindings will be updated
+	automatically when you exit the recursive edit on the typeout window.
+	
+    common.ml
+	Now the function named by the buffer-specific variable
+	@key-update-hook will be invoked every whenever the display is about
+	to be updated.  This is an interim solution; it will ultimately be
+	replaced by buffer-specific event handlers. MG
+	
+	Added delete-blank-lines:
+
+	delete-blank-lines deletes all lines around dot that are empty or
+	contain only whitespace.  If dot is not next to whitespace, this does
+	nothing.  This has the effect of joining the two nearest groups of
+	nonblank lines into one contiguous block.
+
+	quote-mlisp-string now quotes newlines in its input string by
+	translating them into "\\n" instead of into "\\n\\\n"
+
+	Added string-to-keys:
+
+	string-to-keys <key-name> returns the raw keystroke sequence that is sent
+	by the key whose keytop name is given by key-name.
+	This relationship is defined by the terminal setup library (e.g., vt100.ml)
+	via #define-special-keys.
+	NOTE: This implementation is a stopgap; it is too slow for real life, and
+	should be wired for speed.
+	
+	Added @client-buffer, which may be set by subsystems to the name of
+	a buffer for which they are doing something.  For example,
+	describe-bindings sets this to the name of the buffer whose
+	bindings are being displayed. MG
+
+    dired.ml
+	Now the cursor is forced to lie at the beginning of the file name on
+	the current line in dired-mode.
+
+    shift.ml
+	Added scroll-left and scroll-right:
+    
+	scroll-left scrolls the view in the current window to the left
+	by the number of columns given as its prefix argument.
+
+	scroll-right scrolls the view in the current window to the right 
+	by the number of columns given as its prefix argument.
+	
+
+18-Oct-88 mg D.term/NeWS.ml
+
+	Enclosed calls to ps-engine-type and framebuffer-height inside
+	error-occurred so that NeWS.ml may be loaded even when not running
+	under NeWS.  Reworked the menu compiler so it uses new
+	node-manipulation functions in info (with-node, with-each-tree-node,
+	etc.).
+
+	THE MENU COMPILER IS CURRENTLY BROKEN; IT WILL BE FIXED QUICKLY.  It
+	turned out to be a bad idea to use the node-name field of the info
+	menu items to name the actions associated with the menu items they
+	define, because with-each-tree-node tries to visit nodes named by
+	those actions, like popmsg.
+
+    berkmail.ml
+	Fixed recently-introduced bug that quietly discarded mail
+	because it gave incorrect flags to /bin/mail.
+
+    D.cmacs/cmacs.ml
+	Fixed recently-introduced bug that kept argc from expanding.
+	
+    common.ml
+	Fixed bug that caused kill-current-line to misbehave on the last
+	line in a buffer.  Thanks to sun!glenn.
+	
+    body.ml Globalpro.ml
+	Moved the body facility from info.ml to its own new file body.ml.
+	Renamed
+	    #with-all-bodies	    with-each-body
+	    #with-matching-bodies   with-matching-bodies
+	    #with-all-bodies	    with-all-bodies
+
+    info.ml
+	Renamed functions:
+	    #info-check-menu	    beginning-of-node-menu
+	    mark-menu		    mark-node-menu
+	    add-to-menu		    add-to-node-menu
+	    delete-this-menu-item   delete-this-node-menu-item
+	    delete-menu-item	    delete-node-menu-item
+	    #info-check-child-menu  beginning-of-node-child-menu
+	    add-to-child-menu	    add-to-node-child-menu
+	    mark-child-menu	    mark-node-child-menu
+	
+16-Oct-88   mg
+    Globalpro.ml info.ml
+	Installed "body" facility for generalized text partitioning.
+	Major modes may now set body-regexp and @mark-body-hook to cause the
+	generic body functions to manipulate a major-mode-specific quantity,
+	such as a function definition, etc.  If a major mode does nothing,
+	the default partitioning views the buffer as a collection of Unix
+	mail messages.  The body functions are as follows; see info.ml for
+	details.
+
+	    mark-body
+	    move-body
+	    copy-body
+	    append-body
+	    delete-matching-bodies
+	    move-matching-bodies
+	    copy-matching-bodies
+	    #with-this-body
+	    #with-matching-bodies
+	    #with-all-bodies
+
+    tags.ml Globalpro.ml elec-lisp.ml elec-c.ml postscript.ml D.ada/adamacs.ml
+	Added tag-regexp.  Major modes may set tag-regexp to a regular
+	expression that matches lines that are to be tagged in files where
+	that major mode is active.
+
+15-Oct-88   mg
+    Globalpro.ml
+	Added synonym troff-mode for nroff-mode. MG
+
+14-Oct-88   mg
+    common.ml
+	Added line-contains-re:
+
+	line-contains-re <regexp> returns nonzero if the current line contains
+	a string that matches the given regular expression.
+
+10-Oct-88   mg
+    desword.ml describe.ml
+
+	Now describe-word and #word-description use info to fetch and present
+	the description of the word.  Previously, such descriptions had been
+	shown in a typeout window.  Note that the keys most often typed at a
+	typeout window, SPACE and q, do the same things to the info browser,
+	except that SPACE will not take down the info browser.
+	
+	describe-word pops up an info browser looking at the node that
+	describes the given word.  You can type 'q' to return to what you were
+	doing when you asked for the description, or you can type info
+	commands to browse around and find out more.
+	
+	Replaced definitions of describe-word and #word-description; modified
+	#emacs-generate-key.  The entry-display-hook and
+	entry-presentation-hook that might have been defined by a
+	description-search-list are now ignored.  Their functions are to be
+	taken over by info nodes.
+	Does not yet handle non-existent description nodes gracefully.
+	It should offer to create the node, let you edit it, and return to
+	what you were doing when you exit edit mode.
+
+    berkmail.ml
+	Use /bin/mail as the mailer program instead of sendmail. MG
+
+7-Oct-88    mg
+    help.ml
+	Fixed the "help" function so it no longer does save-window-excursion.
+	This whole mess should be rewritten so it doesn't use the awful
+	"read-from-subsystem" cruft; it should use the normal key command
+	dispatcher, which will now support it properly. MG
+
+26-Sep-88   mg
+    describe.ml
+	Added get-function-comment:
+
+	get-function-comment returns, as a string, the comment that precedes
+	the definition of the given Emacs function in the source code that
+	defines it.
+ 
+25-Sep-88   mg
+    common.ml
+	#edit-entry-hook no longer binds ^C and ^[.  It relies on the 
+	point-end and point-abort bindings to provide those functions.
+
+24-Sep-88   mg
+    tags.ml
+	Renamed make-tag-table to tag-files.  The old name should
+	is retained as, and should be documented as, an obsolete
+	synonym for compatibility.
+
+    Globalpro.ml
+	confirm-exit now defaults to 7.
+    execute.ml
+
+	Now execute-shell-command sets @subsys-start-command, so save-session
+	will save that command with the buffer.  In the restored session, if
+	you type ^X-!  in the buffer you will be offered as default the
+	command saved from the previous session.  However, restart-subsystem
+	will not cause the shell command to be executed again, because the
+	saved start program merely sets variables; it does not do
+	execute-shell-command .  This might argue for a separate
+	@subsys-restart-command... MG
+
+21-Sep-88   mg
+    common.ml
+	Added dot-percent (btw, goto-percent is not in info...)
+
+	dot-percent returns the percentage, from 0 to 100, that dot's
+	position lies in the buffer.
+Builds tagfile for all functions in named files.
+
+The command tag-files <file-names> builds a tagfile for all the functions
+in the named files; wildcards are allowed.  It determines the language of the 
+contents of the file from the file extension.  This command may take a while 
+on large directories; be prepared to wait.  A common use is to type
+       tag-files *.c
+This command may be loaded from the tags package.
+
+*Note tags:(Library):.
+
+19-Sep-88   mg
+    window.ml
+	Added next-screen-line, previous-screen-line, and window-edit-mode.
+
+	next-screen-line moves to the next line in the current window, but
+	moves to the next window when at the bottom of the window instead of
+	scrolling as next-line does.  This skips the modeline (if the window
+	has one), unless the window is only one line high.
+
+	previous-screen-line moves to the previous line in the current window,
+	but moves to the previous window when at the top of the window instead
+	of scrolling as previous-line does.  This skips the modeline (if the
+	window has one), unless the window is only one line high.
+
+	window-edit-mode binds ^N and ^P so they move between windows, and
+	^O and ^K so they enlarge and shrink the window.
+	This is similar to frame-control-bar in that it draws analogy
+	in resizing windows to commands that move over, insert, and delete
+	text.
+ 
+    Globalpro.ml
+
+	Collected all the autoloads and bind-to-keys into two places.
+	Multiple autoloads from the same file now use the new function
+	auto-load, which does multiple autoloads from the same file all at
+	once.  This saves about 300 MLisp function calls during startup.
+
+	auto-load is intentionally undocumented for the moment; it is a
+	startup speed hack rather than a facility for users.
+
+18-Sep-88   mg
+    cmacs.ml
+	Point-selecting an include directive visits that file.
+
+    point.ml
+	Added new point functions.
+
+	Note that the point facility still remains a kludge to work around the
+	lack of buffer-specific functions, which will soon be remedied.  The
+	new functions are bound to keys
+	
+	The keys in the right column work only in "point" submodes (dired,
+	buffer-edit, etc.).
+	
+	    point-describe	^X-^D
+	    point-edit		ESC-^E	    e
+	    point-draw		
+	    point-execute	^X-^L
+    
+	point-edit is really a "follow-this-reference" function.
+
+	Globalpro.ml
+	    Default bindings for point functions:
+	    
+		point-execute			^X-^L
+		point-edit			ESC-^E
+		point-describe			^X-^D
+		point-Menu			ESC-m
+
+17-Sep-88   mg
+    common.ml
+	Added popmsg:
+
+	popmsg <string> [<string> ...] displays a message where the user will
+	probably notice it no matter what they are doing.  A terminal-specific
+	file, such as NeWS.ml, may define its own version of popmsg if it has
+	a better way.
+
+    tabstops.ml
+	insert-string may now have formatting functions in its body (because
+	it now ignores arguments that return novalue).  Thus, you can now do
+	things like
+
+	    (insert-string
+		"This" (tab) "is before the tab" (newline)
+		"and " (slide-to-column 20) "this starts at column 20"
+		"Time:"	(align-right 20 (current-time))
+		"Name:" (align-right 20 (current-time))
+	    )
+
+	Added align-right, align-left, and align-center:
+
+	align-left <width> <string> inserts the <string>, followed by
+	whitespace so that the result takes up <width> columns.
+ 
+	    (insert-string "Seconds: " (align-left 10 $seconds))
+ 
+	align-center <width> <string> inserts the <string>, preceded and
+	followed by whitespace so that the result takes up <width> columns.
+ 
+	    (insert-string "Seconds: " (align-center 10 $seconds))
+
+	align-right <width> <string> inserts the <string>, preceded by
+	whitespace so that the result takes up <width> columns.
+
+	    (insert-string "Seconds:  " (align-right 10 $seconds))
+
+    common.ml
+	Added #checkpoint-hook, installed by set-checkpoint-hook.
+	This saves the session upon fatal signals.
+
+    describe.ml
+	Added edit-function-definition:
+
+	edit-function-definition presents the source code that defines the
+	given Emacs function.  If you change the function definition, you may
+	store the updated version so that others at your site will see it.
+	Later, you will be able to store it so that only you will see the new
+	definition.
+
+15-Sep-88   mg
+    process.ml
+	Renamed list-process-history to show-process-history.
+	Added process-echoes-input:
+
+	process-echoes-input is set nonzero if the program running in the
+	listener window will echo the input sent to it.  In that case, input
+	that you type will be erased after it has been sent, so that the echo
+	sent back by the program will appear in its place.  Use this only as a
+	last resort if there is no way you can convince the program not to
+	echo its input.  Usually 'stty -echo' will work on shells, 'false
+	echo' in PostScript interpreters.
+	
+    lint.ml
+	Added lint-mode:
+
+	lint-mode prepares the current buffer for editing a listing produced
+	by the Unix lint(1) program.  Point-selecting a reference a line in a
+	file visits that line, the same way next-command-error does.
+	point-select is bound to MouseMiddle and to RETURN in lint-mode.  This
+	works with both bsd (Berkeley, SunOS) lint and System V lint.  The
+	listing is assumed to have been produced by System V lint if it
+	contains "=====" at the beginning of a line.  Otherwise, the listing
+	is assumed to have been produced by Berkeley (SunOS) lint.
+	
+12-Sep-88   mg
+    execute.ml
+	kill-command-execution now takes a prefix argument to specify the
+	numeric signal id (3 = interrupt, 9 = kill).  Without argument, sends
+	interrupt as always.  These numbers work everywhere, but they make
+	sense only on Unix.
+
+10-Sep-88   mg
+    frame.ml
+	Added push-window-layout, pop-window-layout, push-frame-settings,
+	pop-frame-settings.
+
+9-Sep-88    mg
+    bubbles.ml
+
+	Fixed bug wherein digits would not pop bubbles.  Now keys globally
+	bound to digit are locally rebound to ins-on-keystroke, as are the
+	other printable chars that are globally bound to self-insert.
+	ins-on-keystroke now executes the global binding of the key after
+	popping the bubble, rather than just doing self-insert as before.
+
+    D.cmacs/cdecl.ml
+	Changed explain-c-declaration to invoke c++decl instead of cdecl
+	when in c++mode.
+
+7-Sep-88    mg
+    common.ml
+	Added buffer-to-temp-file, comm-buffers, get-tty-key.
+	
+	buffer-to-temp-file copies the given buffer to a temp file with an
+	arbitrarily chosen name and returns the name of that file.  If the
+	virtual buffer bounds have been narrowed, only the region between the
+	virtual bounds is copied to the file.  If the file had already
+	existed, it is overwritten.  This is useful for constructing shell
+	commands that do things to buffer contents.
+
+	comm-buffers <buffer1> <buffer2> <which> shows lines that are common to
+	two buffers, which are assumed to have been sorted.  This runs the
+	unix comm(1) command on the given buffers.  See the Unix man page for
+	comm(1) for more information.
+
+	The output is collected in the buffer "comm"; use ESC-x yank-buffer
+	comm to insert it into the current buffer.  If <which> is null, the
+	listing consists of three columns.
+
+	The <which> argument specifies which columns to omit:
+
+	   -23	shows lines only in buffer 1
+	   -12	shows lines only in buffer 2
+	   -13	shows line common to both buffers
+
+	get-tty-key waits for the user to type a single key and
+	returns the keystroke sequence sent by that key.  This works for
+	keys that send one character and keys that send many characters,
+	such as function and arrow keys.  get-tty-key uses pending-input to
+	decide when the key sequence is ended.  This is different from
+	get-tty-keys, which walks the global and local keymaps to discover
+	the end of the sequence.  get-tty-key is concerned with what the
+	keys actually send, rather than with what the keymaps think the keys
+	send.
+
+6-Sep-88    mg
+    buffer.ml
+	Added info-list-buffers, which visits an info node that presents the
+	buffer list for editing.   This is now bound to ^X-^B by default.
+
+    common.ml
+	Added resource-to-buffer and buffer-to-resource to complement
+	string-to-resource and resource-to-string.
+	
+	Added string-to-buffer and prepend-string-to-buffer to complement
+	the existing append-string-to-buffer.
+
+	string-to-buffer <buffer> <string> replaces the contents of the
+	given buffer with the given string.  Afterward the buffer will
+	contain only that string; its prevous contents are lost.
+
+	append-string-to-buffer appends the string onto the end of the buffer
+	without otherwise disturbing it.
+
+	prepend-string-to-buffer prepends the string onto the beginning of the
+	buffer without otherwise disturbing it.
+
+	buffer-to-string returns the contents of the given buffer as a string.
+
+    window.ml
+	Added set-window-height:
+
+	set-window-height changes the height of the current text window to the
+	given number of lines.
+
+4-Sep-88    mg
+    info.ml
+	Fixed bugs that caused the window to view the wrong part of the
+	node when returning to it via info-go-back.
+
+    token.ml
+	find-token, find-function-call, grep-function-call, grep-token now use
+	the word around or before dot as the default token to find.  
+	This word will be shown in square brackets in the prompt.  Type
+	return to search for that token.
+
+1-Sep-88    mg
+    common.ml
+	#with-raw-resources now quotes the name of the resource in the
+	regular expression so that resource names may contain special RE
+	characters.
+
+    compile.ml
+	Added an alternative compile-message-format, but left it commented.
+
+31-Aug-88   mg
+    info.ml
+	Info databases may be stored in script form in a buffer, in addition
+	to being accessed as ndbm databases as in the past.  If the variable
+	info-use-script is nonzero, nodes will be sought and placed directly
+	in the script.  If info-use-script is zero, info behaves as it
+	always has.
+	The script buffer is named by the variable info-script-buffer, which
+	is info.sh by default.
+
+	Nodes are now "normalized" when they are written out.  This removes
+	redundant nodeset names from links that point at nodes in the same
+	set as the current node.
+
+	Some, or all, of the nodes in a parent node's menu may be designated
+	its "child nodes".  To designate nodes as children, place them in
+	the menu between lines of several dashes.  If you have no lines of
+	dashes in the menu, then all the nodes in the menu are considered to
+	be the node's children.
+
+	order-child-nodes
+	move-child-nodes
+	list-info-nodes
+	with-all-child-nodes	does something to all nodes
+
+    clock.ml
+	Now tries to execute the function whose name is the time every
+	time it changes.  You can define, say,
+	
+	    (defun (7:02am (message-for 0 "Good morning!")))
+
+	This will be much refined before being publicized.
+
+
+29-Aug-88   mg
+    common.ml
+	Now check-for-abort accepts a string argument that it prints when it
+	detects input that is not a ^G, and when it aborts due to ^G.
+
+    execute.ml
+	shell command processes now update their frame properly when they
+	exit, even if that frame is no longer the current frame.
+
+    collapse.ml
+	Added copy-collapsed-buffer, which copies only the visible lines in
+	the current buffer to the given destination buffer.
+
+25-Aug-88   mg
+    pascal.ml pasindent.ml
+	Removed eoblp, replacing calls to it with calls to is-last-line.
+
+23-Aug-88   mg
+    pascal.ml
+	Modified to use bubbles.ml.
+
+    bubbles.ml
+	Created.  This provides a generalized bubble and optional-text
+	facility for use by major modes.
+
+    common.ml
+	define-key now always makes the function binding if one is given,
+	even if the key had been bound before.
+
+	Added narrow-bounds-line:
+
+	narrow-bounds-line narrows the virtual buffer bounds to the current
+	line.  If given arguments, it executes them progn-style
+	with the buffer narrowed, and widens the buffer afterward.
+
+
+
+-- *NOTE* Last update to doc/V2.20.nr made below this line.   -Dorian->
+
+16-Aug-88   mg
+    NeWS.ml
+	Fixed bug in psh that had caused the first psh started automatically
+	by execute-psh-xxx to start successfully but to ignore the input.
+    
+    execute.ml
+	Fixed bug that had caused shell command frames to remain unmapped
+	until the process generated output.  The problem lies in frames that
+	are cretaed inside of save-window-excursion; such frames must have
+	an explicit update-current-frame.
+
+13-Aug-88   mg
+    eipctalk.ml Globalpro.ml
+	Created first version of the EIPC talk facility.  See eipctalk.ml
+	for documentation.
+
+11-Aug-88   mg
+    cmacs.ml
+	If the buffer *context* is made visible, it will be filled with the
+	header of the C function in which dot lies upon each context-sense.
+     
+5-Aug-88    mg
+    D.prs/view.ml D.term/NeWS.ml
+        Created view.ml, which presents views of buffers in a frame or
+        on the printer.
+        Moved draw-current-buffer and associated stuff from
+        NeWS.ml to view.ml.
+
+    Globalpro.ml
+	Now autoloads draw-current-buffer, print-current-buffer.
+    	Added ps-library-directory:
+	
+	ps-library-directory names the directory in which the Emacs
+	presentation support PS files have been installed.  This is initially
+	set to $ELIBDIR/ps, where $ELIBDIR is the value of
+	emacs-library-directory.  You can set ps-library-directory in
+	.emacs_pro.
+
+	Renamed:
+	    emacs-helper-bin-dir    =>	emacs-library-directory
+
+	The former is being kept around for a while as an obsolete synonym,
+	and should be documented only as being an obsolete synonym for
+	emacs-library-directory.
+
+    common.ml
+	Added current-buffer-to-temp-file:
+
+	current-buffer-to-temp-file copies the current buffer to a temp file
+	with an arbitrarily chosen name and returns the name of that file.  If
+	the virtual buffer bounds have been narrowed, only the region between
+	the virtual bounds is copied to the file.  If the file had already
+	existed, it is overwritten.  This is useful for constructing shell
+	commands that do things to buffer contents, or for otherwise passing
+	buffers around to things outside of Emacs.
+
+
+4-Aug-88    mg
+    info.ml
+	You can now have more than one info browser frame at a time.
+
+3-Aug-88   rehmi
+    lines.ml
+	changed #find-matching-lines to not hang when it would find a
+	match on the last line of a buffer without a terminating newline.
+
+30-Jul-88   mg
+    tags.ml
+	Added ada-specific locus-matcher to #init-locus-finder.  This should
+	really take it from something set by the major mode.
+	Changed RE used by #first-matching-locus so it matches tags in the
+	table that don't have parens in them (!).
+
+    Globalpro.ml
+	Commented out the setting of auto-write-abbrev-file to prevent Emacs
+	from writing out the file ~/abbrevs.  V2.15 didn't write ~/abbrevs.
+
+	Added autoloads and auto-major-modes for adamacs-mode.
+    comments.ml
+	Added
+    common.ml
+	Added:
+
+	is-last-line	returns nonzero if dot lies in the last line of the
+			buffer (not necessarily at the end of the line).
+
+	is-first-line	returns nonzero if dot lies in the first line of the
+			buffer (not necessarily at the beginning of the line).
+
+	with-region-full-lines	moves dot and mark so that they enclose entire
+				lines, narrows the region to enclose the
+				lines, progns the arguments, and restores the
+				restriction and the previous dot and mark.
+ 
+
+30-Jul-88   don
+    D.term/NeWS.ml
+	Fixed system-menu to work again, and added new NeWS menu support.
+
+27-Jul-88   mg
+    dired.ml
+	dired-visit-recursively now defaults to zero.
+
+24-Jul-88   mg
+    mouse.ml point.ml
+
+	Eliminated the special per-device versions of the point triggers
+	(point-select et al), because the input command context makes them
+	unnecessary.  Now things that had previously been bound to
+	kbd-point-xxx or mouse-point-xxx are bound to point-xxx.
+	This is the next step toward eliminating the point facility
+	altogether.
+
+    mouse.ml
+	Fixed bug in dot-to-mouse, which had caused dot to revert to its
+	previous context after dragging, and which had caused
+	mouse-split-window to scroll the bottom window.
+	
+    editvar.ml
+	Reworked edit-options, fixing some bugs in its handling of
+	buffer-specific variables.
+
+    common.ml
+	Added visit-in-this-window, visit-in-other-window.
+
+	edit-library now tries looking for "<lib>.ml" if "<lib>" as given
+	isn't found.
+
+20-Jul-88   mg
+    paren.ml
+	flash-close-paren now does not do the flashing when in comments.
+	This change was prompted by the desire to use the string "=>" in
+	PostScript comments (<> are matched parens in postscript-mode).
+	It is generally useful though.
+
+17-Jul-88   mg
+    common.ml
+	Commented out the command context code as it is now wired into the
+	Emacs kernel.
+    
+13-Jul-88   mg
+    Globalpro.ml
+	The emacs search list now autmatically includes the user's database
+	~/info if it exists.  The emacs search list is used as the description
+	search list in elec-mlisp-mode (or any other buffer in which you do
+	make-emacs-description-buffer).  Previously, it had only included the
+	user's ~/emacs database; that is still included, but ~/info is
+	preferred.
+
+13-Jul-88   rehmi
+    grep.ml
+    Glboalpro.ml
+	Added egrep and fgrep to complement grep. grep now takes an
+	optional third arg which names the program to invoke.
+
+12-Jul-88   mg
+    man.ml
+	Now clicking on a word in a man entry presented by manual-entry
+	will invoke manual-entry on that word.
+
+    frame.ml NeWS.ml
+	Added variable show-new-frames.  When show-new-frames is nonzero, new
+	frames created by create-frame (and therefore by create-pop-up-frame,
+	clone-frame, etc.) will be visible (mapped) immediately as soon as
+	they are created.  If show-new-frames is zero, new frames will be
+	invisible until they are explicitly shown.  Now NeWS.ml does
+	(set-default-frame-mapped "false") to arrange that new frames will
+	be invisible until mapped by show-frame, which happens automatically
+	if show-new-frames is nonzero.
+
+	These seems to cure some of the "unfinished" frames that were
+	created, which had apparently missed the initial repaint (FCPNT)
+	message sent when the frame was mapped if Emacs was busy then.
+	There still appear to be some glitches though.
+
+11-Jul-88   mg
+    dired.ml
+	Added 'c' command to compress the current file.
+
+    common.ml
+
+	Added restart-subsystem, which re-executes the start-program of the
+	current buffer's subsystem, which was previously set when the
+	subsystem was started.  This typically rebuilds a listing in the
+	buffer, or ensures that the process has been started.
+
+
+    buffer.ml frame.ml
+	Now list-frames, list-all-buffers, list-all-files, and
+	list-modified-files set @subsys-start-program.
+
+    desword.ml
+	Now all word descriptions are shown in typeout windows, even if they
+	are only one line long.  Previously, single-line descriptions had
+	been shown in the minibuffer.  This was inconsistent and confusing.
+
+    mouse.ml
+	Installed keymap hook on @mouse-keymap that does save-command-context.
+	This causes that previous context to be restored just before the next
+	command key is read (see #command-read-hook in common.ml).
+	Changed dot-to-mouse to use save-command-context if invoked with no
+	args, so that context will be the one restored by
+	restore-command-context.
+	This is the first step in doing away with the horrid point facility.
+
+    frame.ml
+	Added open-all-frames, tidy-frames, and tidy-icons.
+
+    menu.ml
+	Added cheap-panel-mode, which is experimental.
+
+2-Jul-88    mg
+    screenplay.ml
+	A major-mode for editing screenplays.
+
+19-Jun-88   mg
+    typeout.ml editvar.ml Globalpro.ml
+	Added transient-edit-recursive:
+
+	If transient-edit-recursive is nonzero, then functions that
+	present transient buffers for editing, such as edit-options,
+	will enter a recursive edit; exiting the recursive edit performs
+	the subsystem's update action.  If transient-edit-recursive is zero,
+	then transient edits will not be done within a recursive edit.  In
+	that case, you can leave the edit buffer and even delete its
+	window, and come back to it later or forget it entirely.
+	The point-exit action is bound to a key (usually ^C).  This will
+	restore the window layout to the way it was when the edit was entered.
+	This option actually affects edit-in-transient-window.
+
+15-Jun-88   mg
+    goto.ml common.ml
+	Moved goto-percent from goto.ml (it was the only function in it) to
+	common.ml.  Eliminated goto.ml.
+
+    elec-lisp.ml
+	Now ESC-j (indent-lisp-function?) leaves string constants alone if
+	they start in column one.
+    menu.ml
+	Fixed the menu help function so it prints the key bindings properly.
+	
+9-Jun-88    mg
+    common.ml
+	Added create-database:
+
+	create-database creates an empty database with the given name.
+	put-database-entry and fetch-database-entry may then be used to store
+	and retrieve entries from the database; entries may be deleted by
+	remove-database-entry.  create-database creates three system files
+	whose names have the database name as their common prefix.  If the
+	name of the database is "info", the three files that comprise it will
+	be info.dat, info.dir, and info.pag.  create-database calls upon the
+	dbcreate(1) utility that is supplied with Emacs.  dbcreate is expected
+	to have been installed in some directory in the user's PATH.
+	To create a database named "info" in your home directory:
+	    (create-database "~/info")
+
+
+8-Jun-88    mg
+    common.ml
+	Added visit-in-other-window-in-this-frame and visit-in-other-frame:
+
+	visit-in-other-window-in-this-frame takes over a window in the current
+	frame, or creates a new window in it, and displays the given file in
+	it.
+
+	visit-in-other-frame pops up a new frame and visits the given file in
+	a window in it.
+
+    typeout.ml
+	Added watchdog counter to break overlay-top-window out of a loop that
+	it enters when there are many windows to be deleted to make room for
+	the overlaid window.  The most common symptom of this is that Emacs
+	hangs when it tries to put up a typeout window.  This bandaid isn't
+	the true fix, but it relieves much annoyance.
+
+    info.ml
+	Now ^C toggles edit mode, though ^E still enters it.
+	Editing the node no longer enters a recursive edit.
+
+    frame.ml
+	Renamed clip-region-to-frame to cut-region-to-frame.
+
+6-Jun-88    mg
+    info.ml
+	Now ^A does the same thing as ESC-^E; it will soon replace it,
+	as it is MUCH easier to type.
+
+    editvar.ml
+	Fixed bug in edit-options that trashed a buffer by inserting '(setq ',
+	among other things, when you left the edit-options buffer empty.
+
+1-Jun-88    mg
+    menu.ml
+	Fixed some bugs in default-menu.
+
+27-May-88   mg
+    common.ml
+	Added visit-in-this-frame, next-word, and previous-word.
+
+	visit-in-this-frame visits the given file in some window in the
+
+	current frame.  It never creates a new frame.  The choice of the
+	window is governed by the setting of pop-up-windows.
+
+	previous-word moves dot to beginning of the previous word in the
+	buffer.
+
+	next-word moves dot to beginning of next word in the buffer.
+
+
+    eipc.ml eipcedit.ml eipcrsh.ml eipcexec.ml
+	#eipc-with-buffered-input now accepts multiple arguments, which it
+	progns when there is incoming channel data available.
+
+23-May-88
+    describe.ml
+	Added describe-library.
+
+	describe-library displays a description of the given library in a
+	typeout window.  To edit the description, recursive-edit the typeout
+	window, make the changes, and save them.  (This will work only if you
+	have write permission on the library.  A future release will allow you
+	to save private library descriptions as you can for all other
+	descriptions.)  This simply visits the library file, narrows the view
+	to include only the documentation header, and presents it in a typeout
+	window.
+
+22-May-88
+    Globalpro.ml
+	Fixed incorrect autoload of add-prefix-to-region; it is defined in
+	indent.ml, not comments.ml.
+
+21-May-88
+    window.ml
+	Fixed bug in delete-window-nicely that caused it to delete the
+	wrong window when invoked in the top window.
+
+    Globalpro.ml
+	Set auto-write-abbrev-file to ~/abbrevs.
+	Autoload edit-abbrev-table.
+
+    abbrev.ml
+	Added edit-abbrev-table.
+
+    c2ps.ml
+	Created, supports c-to-PostScript compiler.
+
+    indent.ml
+	Fixed barfage on prefix-string-re being null.
+
+18-May-88   mg
+    common.ml
+	Added pop-to-existing-buffer.
+    postscript.ml
+	postscript-mode now binds execute-psh-buffer to ^X-^L and
+	execute-psh-def to ESC-^E.
+	Added entries to menu-postscript-mode.
+
+    D.term/NeWS.ml
+	Added execute-psh-def, psh-icon.
+	@ps-drawing-filter is now set to novalue so that the drawing proc
+	will be installed as the frame's PaintClient procedure.
+
+	Fixed bug in popmsg, which pops up an "alert" box on the screen.
+
+    buffer.ml
+	Fixed use-file so it doesn't barf on nonexistent files.
+
+    process.ml
+	Fixed bug in start-interactive-process by removing the "if
+	interactive" that guarded the evaluation of the third (startup)
+	argument.
+
+    frame.ml
+	Pass frame-list-mode an argument.
+	Renamed the previously undocumented enlarge-frame and shrink-frame
+	to enlarge-frame-height and shrink-frame-height.  Added
+	enlarge-frame-width and shrink-frame-width.
+
+	frame-control-bar is now a minor mode that can be toggled.
+
+16-May-88   mg
+    common.ml
+	#key-update-hook no longer does open-frame.  This keeps the frames
+	from opening up again after closing them or moving their icons.
+	
+	goto-current-indent no longer raises an error if prefix-string-re is
+	null.
+	
+    color.ml
+
+	#color-description no longer includes the final redraw-display; that
+	is now done by save-color-scheme function.
+
+----------------------------------------------------------------------
+13-May-88   X2.20 Pre-alpha test release
+----------------------------------------------------------------------
+
+11-May-88   mg
+    common.ml
+	Added #buffer-deletion-hook, which calls the function in
+	@buffer-deletion-hook.  This is not of general interest.
+
+    frame.ml 
+	Introduced the concept of a buffer's primary frame, which will be
+	deleted when the buffer is deleted.  The frame in which a buffer was
+	most recently displayed becomes its primary frame.  A
+	buffer-specific variable, @buffer-primary-frame, gives the index of
+	the primary frame associated with the buffer, or -1 if the buffer
+	has no such frame.  setup-frame associates the current frame with
+	the current buffer.
+
+    NeWS.ml term.ml text-mode.ml execute.ml elec-lisp.ml process.ml elec-c.ml
+
+	Added variables that specify the icons to be used for various
+	subsystems and major modes.
+
+	    interactive-process-icon
+	    non-interactive-process-icon
+	    shell-icon
+	    elec-c-mode-icon
+	    elec-mlisp-mode-icon
+	    text-mode-icon
+	    remote-shell-icon
+
+	
+    font.ml
+	set-default-frame-font changes the font associated with font index 0
+	to the given font.  Newly created frames will initially have that font
+	as their frame font.
+
+7-May-88    mg
+
+    common.ml
+	Added quote-mlisp-string.
+
+	quote-mlisp-string returns an MLisp string constant that will return
+	the given string when it is evaluated.  The returned string has double
+	quotes at either end, and all backslashes and double quotes within it
+	are quoted by backslashes.
+
+5-May-88    mg
+    window.ml menu.ml
+	Rearranged menus a bit.
+	Added windows-on-all-buffers, which creates a set of modeline-only
+	windows at the top of the screen, one viewing each buffer.
+	
+    typeout.ml Globalpro.ml
+	Updated some documentation.
+	Added edit-typeout-window-options.
+
+    term.ml process.ml
+	An interactive process's output-filter may now set the variable
+	%process-no-update nonzero to inhibit the automatic display update
+	after that batch of output.  This is only of interest to those
+	writing subclasses of interactive processes.
+
+	The #ansi-output-filter used by term.ml sets %process-no-update to
+	avoid unnecessary screen updates between keystrokes.
+	
+3-May-88    mg
+    common.ml
+	fixed file-leaf-name, which had failed for "./viplus".
+
+2-May-88    mg
+    term.ml
+	Added function tip, to complement rsh.
+    buffer.ml
+	Added function edit-buffer-list, edit-file-list, buffer-list-mode
+	for editing the list of buffers as text.
+
+	edit-buffer-list pops up a window on the list of existing buffers so
+	that the user may type commands to delete, open, close, hide, show,
+	bring to top, or bring to bottom any of the buffers.
+
+ 	edit-file-list pops up a window on the list of file buffers so
+ 	that the user may type commands to delete, open, close, hide, show,
+ 	bring to top, or bring to bottom any of the buffers.
+ 
+	buffer-list-mode places the current buffer in a mode suitable for
+	editing the list of buffers as produced by list-buffers.
+	
+	list-all-buffers displays the list of buffers in a typeout window.
+	You can edit the list, as with edit-buffer-list, by entering a
+	recursive edit on the typeout window (^R).
+	
+    frame.ml
+
+	Added list-frames, edit-frame-list and frame-list-mode for editing the
+	list of frames as text.
+
+	edit-frame-list pops up a window on the list of existing frames so
+	that the user may type commands to delete, open, close, hide, show,
+	bring to top, or bring to bottom any of the frames.
+
+	frame-list-mode places the current buffer in a mode suitable for
+	editing the list of frames as produced by list-frames.
+	
+	list-frames displays the list of frames in a typeout window.  You can
+	edit the list, as with edit-frame-list, by entering a recursive edit
+	on the typeout window (^R).
+	
+30-Apr-88   mg
+    frame.ml
+	Added functions save-session and restore-session, and variable
+	memory-file-name.
+
+	save-session records various things about the session, including the
+	non-scratch buffers and their associated files, the layout of the
+	frames and the windows within them.  The information is stored as an
+	MLisp program in the given file.  If no argument is given, saves the
+	record in the file named by the variable memory-file-name
+	(~/.emacs_session by default).
+
+	restore-session configures the session according to the record saved
+	earlier by save-session.  This record includes the non-scratch buffers
+	and their associated files, the layout of the frames and the windows
+	within them.  restore-session loads the MLisp file whose name is
+	given.  If no argument is given, loads the file named by the variable
+	memory-file-name (~/.emacs_session by default).
+
+	The variable memory-file-name gives the name of the default file
+	in which save-session will save the state of the session if it is
+	not given an argument.  Similarly, if given no argument, 
+	restore-session loads the file named by memory-file-name.
+
+27-Apr-88   mg
+    frame.ml
+	Added use-frame.
+	save-frame-layout now saves the window layout.
+
+    menu.ml
+	Added item "Edit Session Options" to the menu-edit-options
+	menu.
+
+    common.ml
+	Added edit-session-options.
+
+	Added menu-subsystem and edit-subsystem-options.  These do for the
+	current subsystem what menu-major-mode and edit-major-mode-options
+	do for the current major mode.  If the active subsystem defines a
+	function whose name is "menu-<subsys>", where <subsys> is the name
+	of the subsystem's entry function, menu-subsystem will invoke
+	it.  Otherwise, it invokes "menu-session".  If the active subsystem
+	defines a function "edit-<subsys>-options", edit-subsystem-options
+	will invoke it.  Otherwise, it invokes "edit-session-options".
+
+27-Apr-88   TpB
+    editvar.ml
+	Fixed bug in editvar.ml. Now buffer specific variables are
+	flagged by the "B " *and* global variables are flagged
+	by "G " (this is new). Just put in a test of (if (looking-at
+	"G ")) then delete it. This is nearly the same as the
+	test for the buffer-specific variables.
+
+25-Apr-88   mg
+    indent.ml
+	Fixed bug that caused #newline-and-indent to destroy the saved
+	search string that is used by search-forward, etc. when they are
+	given null arguments.
+
+21-Apr-88   TpB
+    editvar.ml
+	Caught a change that mg missed on 14-Apr-88 re: the list-xxx
+	functions. Fixed a bug where "edit-variable" would barf. If
+	a string variable had a newline in it, editvar would expand
+	that in the buffer, making the setq fail. The fix was to
+	narrow the region and replace \n's with \\n's.
+
+20-Apr-88   mg
+    profile.ml
+	Eliminated profile.ml, long redundant.
+
+15-Apr-88   mg
+    help.ml learn.ml
+	Now the 'program news' file displayed by HELP-n is named
+	<progname>.news, where <progname> is the name of the program
+	returned by session-program-name.
+	Renamed news.txt to emacs.news.
+
+	Moved the former contents of learn.ml to help.ml, eliminating the
+	library learn.ml.  Renamed the "learn" function to "tutorial",
+	retaining "learn" as a synonym.
+
+15-Apr-88   mg
+    isearch.ml
+	Removed the (sit-for 0) in #is-step, use message-for in #is-message.
+    mouse.ml common.ml
+	Created #define-mouse-keys, which is exactly like #define-special-keys
+	except that it records the special keys in the buffer *mouse-keys*
+	instead of *special-keys*.  (This is in mouse.ml so it is defined only
+	if the session has a mouse available.)  Modified #define-special-key
+	and define-key to use the value of %special-key-buffer so
+	#define-mouse-keys can use its own buffer.
+	Replaced the old mouse key definitions in mouse.ml with calls to
+	define-key inside #define-mouse-keys.
+
+    indent.ml
+	Fixed #auto-fill-hook so that it breaks the line after the last word
+	before the right-margin column.  It had previously broken the line
+	before last word typed, which could leave text past the right margin
+	on the old line.	
+
+
+14-Apr-88   mg
+    common.ml
+	Removed extend-to-column, which is now a wired function.
+
+    paragraphs.ml
+	Changed the default for &paragraph-delimiters-seed to consider
+	lines containing only whitespace as paragraph delimiters.  This fixes
+	a bug wherein Emacs would fill together what looked like separate
+	paragraphs that had actually been separated by a line with whitespace.
+
+    buffer-edit.ml buffer.ml channel.ml channel.ml desword.ml help.ml
+    help.ml menu.ml score.ml
+	Touched up functions that used the list-xxx et al functions to account
+	for the new behavior of those functions, wherein they insert their
+	lists into the current buffer when invoked non-interactively instead
+	of inserting it into some special buffer of their own choice.
+
+	    buffer-edit			(buffer-edit.ml)
+	    for-each-selected-buffer	(buffer.ml)
+	    edit-channels	    (channel.ml)
+	    edit-search-list	    (desword.ml)
+	    describe-bindings	    (help.ml)
+	    describe-local-bindings (help.ml)
+	    menu-buffer-names	    (menu.ml)
+	    parse-memory-stats	    (score.ml)
+
+
+12-Apr-88   mg
+    elec-lisp.ml
+	Added start-mlisp-listener and mlisp.
+	BUG: mlisp listeners mishandle input history but work otherwise.
+
+10-Apr-88   mg
+    window.ml
+
+	Added functions for setting and clearing window flags, using
+	set-window-flags:
+
+	    or-window-flags	bitwise or window flags with arg
+	    and-window-flags	bitwise and window flags with arg
+	    xor-window-flags	bitwise xor window flags with arg
+
+	Defined constants to refer to window flag values.
+
+	    #wf-frozen
+	    #wf-guarded
+	    #wf-inverse
+	    #wf-nomodeline
+	    #wf-topmodeline
+	    #wf-noinvmodeline
+
+	EXAMPLE:
+
+	    (or-window-flags (bit| #wf-nomodeline #wf-inverse))
+	    (and-window-flags (bit| #wf-nomodeline #wf-inverse))
+
+
+	CHANGE:  toggle-mode-line is now implemented in terms of
+	xor-window-flags.
+
+
+
+8-Apr-88    mg
+    rectangle.ml
+	Fixed some minor glitches.  Renamed option variables so that their
+	names all contain "rect-" for easy apropros'ing, and replaced
+	"whitespace" with "white-space" to be consistent with existing
+	function and variable name spelling.
+	
+	    overwrite-whitespace	->	rect-overwrite-white-space
+	    rect-join-with-whitespace	->	rect-join-with-white-space
+	    rect-leave-whitespace	->	rect-leave-white-space
+
+    srccom.ml compare.ml
+	Renamed srccom.ml to compare.ml.
+	Function srccom -> compare-windows
+	Variable &srccom-white-space -> compare-white-space
+	srccom and &srccom-white-space are retained as obsolete synonyms
+	for compatibility with previous releases.
+
+7-Apr-88    mg
+    window.ml mouse.ml
+	Moved move-modeline-up from mouse.ml to window.ml.
+    tabstops.ml ruler.ml
+	Rewrote tab, tab-to-tab-stop, move-to-tab-stop; added
+	slide-to-tab-stop, extend-to-tab-stop.  The latter three functions are
+	analogous to move-to-column, etc.
+
+	tab and tab-to-tab-stop are now synonyms for slide-to-tab-stop.
+
+	The tab functions all observe the setting of fixed-tab-width -- if it
+	is positive, they use it to determine the tabstops instead of
+	the tab-stops variable.  If it is negative (the default), it is 
+	used to compute the value of tab-stops.
+	edit-ruler now accounts for fixed-tab-width as well -- if it is
+	positive, edit-ruler uses it to compute the tab stops that it shows.
+	If the user changes the tab settings, edit-ruler sets fixed-tab-width
+	to zero so that the tab functions will use the new settings in the
+	value of tab-stops instead of the fixed-tab-width.
+	This should clear up some of the confusion associated with
+	fixed-tab-width in previous releases.
+
+	Also, note that edit-tab-stops was replaced by edit-ruler in V2.15.
+	
+
+6-Apr-88    mg
+    term.ml
+	First cut at terminal emulator, slow but useful as a prototype.
+
+5-Apr-88    mg
+    common.ml
+	Added with-global-map.
+
+    D.uns/timer.ml
+	Created.  This still needs to be worked over.
+
+    menu.ml
+	Fixed the keyboard menu mechanism to use #keymap-dispatch-on-input 
+	instead of a recursive edit.
+
+4-Apr-88    mg
+    D.term/NeWS.ml
+	Added set-font-fixed-pitch.  Fixed make-parent-frame,
+	revert-parent-frame, and set-default-frame-class to make their
+	settings in userdict.
+	Fixed system-menu to avoid using recursive edit, eliminated #menu.
+
+1-Apr-88    mg
+    common.ml
+	Added save-command-context and restore-command-context.  These
+	will be used to replace the point facility.
+
+    Globalpro.ml berkmail.ml capword.ml clock.ml common.ml compile.ml crypt.ml
+    dir.ml dired.ml eipc.ml elec-c elec-lisp execute.ml frame.ml grep.ml
+    help.ml indent.ml isearch.ml lint.ml markring.ml menu.ml paren.ml
+    process.ml score.ml sentences.ml spell.ml srccom.ml tabstops.ml transp.ml
+    typeout.ml
+	Now use setq-option-default instead of guarding setq-default with
+	is-bound.
+
+30-Mar-88   mg
+    common.ml
+	Added mark-embedded-mlisp, mark-resource, and some other experimental
+	things... more later.
+    indent.ml
+	Added add-prefix-to-region, made strip-prefix-from-region catch errors.
+
+    comments.ml
+	Added comment-region and uncomment-region.
+
+29-Mar-88   mg
+    compile.ml
+	Changed default error-message-format to accomodate C compiler
+	errors, warnings, and CPP errors.
+
+29-Mar-88   tp
+    boxcomment.ml
+	Reworked this a bit to modernize it; it still needs to be fit into the
+	generic comment facility.
+	debox-region now works properly.  Added mark-boxed-region.
+	box-region now uses spaces only instead of tabs and spaces.
+	edit-box-comment now edits the nearest enclosing comment, not
+	whatever the region is as it had done previously.
+	added create-boxed-comment.
+	added kill-boxed-region.
+
+27-Mar-88   mg
+    isearch.ml
+	Installed revised version by tp.  Fixed bug in setting of
+	auto-push-point-notification and typo in auto-push-point-option.
+	Avoid redefining the @isearch-keymap if it's already defined.
+
+26-Mar-88   mg
+    common.ml
+
+	replace-region-from-killbuffer deletes the region between dot and mark
+	and inserts the contents of the killbuffer.  The contents former
+	region are erased irrecoverably, and the contents of the killbuffer
+	are unchanged.  If mark-insertions is true, the region will be left
+	around the yanked text.  See also exchange-region-with-killbuffer.
+
+	exchange-region-with-killbuffer replaces the region between dot and
+	mark with the contents of the killbuffer, and leaves the former
+	contents of the region in the killbuffer.  The region will be left
+	around the yanked text.
+
+24-Mar-88   mg
+    paren.ml
+	If close-paren-deletes-space is nonzero, typing a close paren at the
+	end of a line will automatically delete any whitespace that preceded
+	it.  This is useful in languages like MLisp and lisp.
+
+    elec-lisp.ml
+	elec-mlisp-mode and elec-lisp-mode sets close-paren-deletes-space to
+	one.
+
+21-Mar-88   mg
+    exithook.ml common.ml Globalpro.ml
+	Moved the code from exithook.ml into common.ml, and moved some
+	variable declarations to Globalpro.ml.  This reduces the number of
+	files that must be loaded at startup.
+
+    common.ml keys.ml
+	Moved special-key support functions define-key, #define-special-keys,
+	and map-standard-key into common.ml from the obsolete keys.ml (now
+	gone).  These functions are for use by terminal customization
+	packages, such as vt100.ml.  All such files still need to be modified
+	to use this.  The functions list-special-keys and list-mouse-keys now
+	live in common.ml, too, but they haven't changed.
+
+	append-string-to-buffer <buffer> <string> appends the given string
+	onto the end of the given buffer without switching permanently to that
+	buffer.
+
+	save-excursion-nicely saves the current buffer and window, executes its
+	arguments, and returns to that buffer/window.  This isn't really
+	intended for general use; goto-window can probably replace this.
+	
+
+16-Mar-88   mg
+    exithook.ml
+	A setting of confirm-exit made by the user's .emacs_pro will no longer
+	be overridden by the default of 2 made by exithook.ml.
+
+9-Mar-88    mg
+    typeout.ml
+	Added 'f' command to typeout windows (when fancy-typeout-windows is on).
+	This "fixes" the window on the display.
+
+4-Mar-88    mg
+    unixps.ml
+	Created unix ps listing editor, lets user kill processes.  This
+	will develop considerably.
+
+    D.term/uw.ml
+	uw.ml allows Emacs to understand mouse input events encoded by uw
+	when Emacs is run in a uwtool terminal emulator window on the Mac.
+
+29-Feb-88   mg
+
+    tabstops.ml ruler.ml
+	Installed fix from glenn to delete the temporary buffers to avoid
+	clutter (*tabs*, *ruler*, etc)
+
+    berkmail.ml
+	Installed fix from dmk: new flags for sendmail (-oi -os replacing -i
+	-s -p).  This had caused mail to fail to be sent.
+
+    D.cmacs/cdecl.ml D.cmacs/cpp.ml D.cmacs/cmacs.ml elec-c.ml
+	Installed new Cmacs modules from tp.
+
+	If list-c-functions-in-buffer is called interactively it will list out
+	the functions contained in the current file in a typeout window (how
+	this looks depends on "fancy-list-c-functions") and it returns the
+	number of C functions found.  If not called interactively, it merely
+	returns the number of C functions found.  If invoked with a
+	prefix-argument, it will expect a buffername as an argument.
+
+	Setting "fancy-list-c-functions" to 1 will cause
+	list-c-functions-in-buffer to include the parameter declarations and
+	the function type.  Setting it to 0 causes only the function names to
+	be printed.
+
+
+
+28-Feb-88   mg
+    mouse.ml
+
+	The dragging functions now set a cursor shape by setting
+	mouse-drag-cursor.  The cursor indices used are as follows:
+
+	    drag-modeline   1	    diamond
+	    drag-dot	    2	    straight arrow
+	    drag-text	    3	    hand
+
+22-Feb-88   mg
+    mouse.ml
+	Fixed bug in drag-text:  now text may be scrolled far left by dragging
+	in more than one motion, rather than resetting the window's left offset
+	to zero upon each drag.
+
+21-Feb-88   mg
+    channel.ml
+
+	Created channel.ml for an interactive channel manager.  It also
+	manages terminals, listener sockets, EIPC clients and processes.
+
+    point.ml mouse.ml
+	Added function set-point-menu-hook to point.ml.  Default
+	point-menu-hook is menu-session.
+	In mouse.ml, added mouse-point-menu and mouse-point-help.
+	Bound RightMouse to mouse-point-menu.
+
+20-Feb-88   mg
+    tags.ml
+	If the tag table file was not writable, any attempt to add a tag to it
+	would quietly fail, without explanation.  Now tags may be added to
+	such tables for the duration of the session, but if you want to save
+	the new tags into the original file, you'll have to make the file
+	writable first.  Otherwise, you could save the tags in another file.
+	Also, the tags file is not created until a volatile one is saved.
+
+	Fixed by having #open-tag-table set the buffer writable.
+	#save-tag-table will complain if the file is not writable.
+
+19-Feb-88   Tp
+    man.ml
+	Added regular expressions "\e." and "\^n\^o" to be filtered out along
+	with the other regular expressions. To get rid of ESC-8's and ESC-9's.
+	It's pretty safe to assume that any character following the ESC is
+	a control character and should be removed also. This may lead to some
+	other cruft though, many escape sequences are multi-character. This
+	is at least a first attempt.
+    elec-c.ml
+	Added check to make sure that the body of a block is fully visible
+	after insertion. Line 911 is now "if dot is not visible,
+	then next-page". 
+    cmacs.ml
+	Added function "kill-c-function" to kill function around dot. Uses
+	mark-entire-c-function and delete-to-killbuffer. Entered into cmacs
+	menu under C Program Operations as "Kill C Function"
+15-Feb-88   mg
+    rectangle.ml
+	Added new minor mode, rectangle-mode, for editing text as rectangles
+	rather than as linear spans of characters.  (This may be a precursor
+	to a columnar mode.)
+
+    Globalpro.ml
+	Now autoloads rectangle-mode.
+
+13-Feb-88   mg
+    common.ml
+	added %f to recursive edit modeline in #setup-recursive-edit-modeline.
+    tags.ml
+	Changed "Visiting body of tag" to "Visiting tag" to shorten modeline.
+    cmacs.ml menu.ml
+	edit-major-mode-options, menu-major-mode, and menu-session now use
+	major-code-mode to decide which major-mode's menu to offer, instead of
+	major-mode.  This fixes a bug in CMacs: if the top-level session
+	menu was selected while dot was in comment context, the menu would
+	offer the menu for elec-c-comment-mode, which really invoked
+	menu-text-mode.  That menu offered the text-mode fill-paragraph, which
+	garbled the C code.
+
+7-Feb-88    mg
+    elec-lisp.ml
+	edit-library edits the first library in library-search-path that
+	matches the given library name.
+
+29-Dec-87   mg
+    lines.ml
+	list-lines now places the typeout buffer in the same major mode
+	that the buffer being searched, so that word decriptions, tags, etc.
+	will work.
+
+3-Nov-87    mg
+    point.ml
+	Added the concept of current selection as an alternative to the
+	current region.  (These may become synonymous someday).
+	Started changing things that now use xxx-word-in-buffer to use
+	xxx-selection instead.)
+
+	    end-of-selection
+	    beginning-of-selection
+	    mark-selection
+	    delete-selection
+	    get-selection
+	    describe-selection
+	    annotate-selection
+
+26-Oct-87   mg
+    paren.ml
+	flash-close-paren now does not flash the closing paren when
+	replaying a keyboard macro.  It still aligns the close paren,
+	etc.
+
+21-Oct-87   mg
+    elec-c.ml
+	Added synonym mark-c-function for mark-entire-c-function.
+    cmacs.ml
+
+	Added "Narrow Bounds" menu, which offers to narrow the virtual buffer
+	bounds to a number of choices.  
+
+	narrow-bounds-function narrows the virtual bounds of the current
+	buffer to enclose the function that lies before or around dot, leaving
+	dot in the same relative position.  If given arguments, it narrows the
+	bounds, executes the arguments progn-style, and widens the bounds.  If
+	given no arguments, narrows the bounds permanently, until widen-region
+	is invoked or an enclosing save-restriction is exited.
+
+	narrow-bounds-comment narrows the virtual bounds of the current buffer
+	to enclose the comment that lies around or before dot, leaving dot in
+	the same position.  If given arguments, it narrows the bounds,
+	executes the arguments progn-style, and widens the bounds.  If given
+	no arguments, narrows the bounds permanently, until widen-region is
+	invoked or an enclosing save-restriction is exited.
+
+15-Oct-87   mg
+    cmacs.ml tags.ml
+	The set of tags automatically generated by tag-file for C programs now
+	include C preprocessor macros as well as function definitions.  (In
+	previous versions, you could only tag macro definitions by visiting
+	the site of each macro definition and invoking add-tag for each one.
+
+	The cmacs describe-word function now knows how to describe C
+	preprocessor macros.  If the macro has no definition in the current
+	description database, the definition of the macro is shown instead.
+
+	list-tagged-files displays a list of the files that are known in the
+	current tag table.
+
+11-Oct-87   mg
+    tags.ml
+	goto-tag-in-buffer now prints the name of the function.
+    D.cmacs/cmacs.ml
+	The "Tag Operations" menu now has
+	    Visit body of first matching tag
+	    Visit body of next matching tag
+    common.ml
+	Instead of causing an error, when the current major mode
+	has no menu of its own, menu-major-mode now invokes menu-normal-mode.
+
+2-Oct-87    mg
+    cmacs.ml
+	insert-c-function-call-template interprets the word around or before
+	dot as the name of a function, and inserts a function template after
+	it to be filled in with the proper arguments.  The template gives the
+	list of formal arguments in parentheses, and lists their types in a
+	comment just after the function call.
+
+    editvar.ml
+	edit-options no longer makes any special point key bindings.
+
+    execute.ml
+
+	to-selected-locus is installed as a point-select-hook in
+	command-execution buffers, such as compile-it.  When you mouse an
+	error message, it visits the location it names.  It uses
+	error-message-format to parse the locus specification around or before
+	dot.
+

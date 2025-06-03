@@ -1,0 +1,402 @@
+BUGS.maybe - not yet verified to be in V2.10.  move to BUGS when they are.
+----------------------------------------------------------------------
+apropos-variable may show the default value of the variable, instead of its
+value in the current buffer (the one in which it was invoked).
+----------------------------------------------------------------------
+^U messes up command chaining because it replaces the actual
+previous-command code with the ^U code.  It should preserve the previous
+command code.
+------------------------------------------------------------------------------
+Hitting ^G in the minibuffer while Emacs is doing name completion or
+visiting a file causes a core dump. - dt, T2.10
+-----------------------------------------------------------------------------
+use-abbrev-table seems not to check if one already exists, so therefore it
+wipes out the existing one. [chuck whitner, dynamical systems]
+----------------------------------------------------------------------
+We have the latest and greatest mhe from Brian Reid (the author);  we
+aren't using the mhe files from Unipress.  Our mhe basically works fine,
+except under T2.10 it wedges from time to time (didn't do this under the
+late lamented 264).  I suspect typing ahead is activating some bug in
+emacs, but it may be something else entirely. [kolling; no one has
+reported this problem under V2.10.]
+----------------------------------------------------------------------
+; david temkin claims this hangs, but I can't get it to do so under V2.10. -mg
+; 
+(defun
+	(fillnum num loop
+		(setq wrap-long-lines 1)
+		(setq num 97)
+		(while (<= num 128)
+			(setq loop 0)
+			(while (< loop 8)
+				(insert-character num)
+				(sit-for 0)
+				(++ loop)
+			)
+			(++ num)
+		)
+	)
+
+)
+------------------------------------------------------------------------------
+The following are known places that Emacs does not check for string overflow:
+    -	String valued system variables are often external arrays.
+	Strings assigned to them are not checked  for overflow.
+	One bandaid for this might be to truncate all strings assigned
+	to system variables to some length that they can all handle.
+
+------------------------------------------------------------------------------
+Core dump can be induced by giving file-name functions (visit-file, etc.)
+a LONG name.  Several functions NEVER check the length of any of the
+strings that they work with and they ALL just blithely copy the strings
+into fixed-length buffers (on the stack) until they end up at a null.
+
+[This will have to remain a "maybe" bug until all the functions that 
+accept filenames as arguments have been thoroughly tested for immunity to
+huge filenames.
+    CHDIR used to offend this way but has been fixed.
+    RelativeFN doesn't modify anything so it isn't dangerous.
+    SaveAbs is safe as long as abspath restricts destination to PATHLEN.
+    abspath does restrict the length of its output string to PATHLEN.
+ -mg]
+------------------------------------------------------------------------------
+(define-string-macro "foo" "\excase-word-upper")
+(message "garg")
+(foo)
+will add 'case-word-upper' to 'garg' and print both in the minibuffer.
+------------------------------------------------------------------------------
+try this:
+  (local-bind-to-key "previous-line" "\^n\^n")
+  (describe-key "\^n\^n")
+ now try typing ^n a few  times inside a buffer.
+---------------------------------------------------------------------
+From: Dan Hoey <topaz!nrl-aic!hoey>		Hoey@NRL-AIC.ARPA
+We have Unipress Emacs v264.
+
+1) The "return-to-monitor" command (default binding of ^_) runs a
+subshell.  When you exit from that subshell, emacs stops responding.
+
+2) Run "new-compile-it" to asynchronously compile some files.  When
+make exits, emacs spontaneously decides to exit.  I have had to turn
+off "silently-kill-processes" so I get a chance to tell it not to.
+
+3) In an interactive shell, type "echo <^U>100a<CR>" .  Emacs gets an
+``Error writing to process.''  This also happend using "zap-defun"
+(^X^L) in electric lisp when the defun is not trivially small.
+
+The second case is demonstrable, e.g. by
+	M-Xlisp			-- start up a lisp listener
+	^X^Vfoo.l		-- Go to a lisp buffer
+	M-Xelectric-lisp-mode	-- Probably unnecessary because auto-executed
+				-- Insert a nontrivial defun
+	(defun foo nil
+	    (cons 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+		  'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa))
+	^X^L			-- Invoke zap-defun
+
+This is supposed to pass the current defun to the process in buffer
+"lisp".  What it does is feep ``Error writing to process''.
+
+4) In an interactive shell, type "sleep 30<CR><CR><CR>".  Emacs stops
+responding until the "sleep" exits.  If you instead use a
+nonterminating process, you will need to get another terminal to kill
+your emacs.
+------------------------------------------------------------------------------
+mg: The keypad on the wyse75 apparently does not work in HalfBaked mode.
+It seems to send strange things...
+------------------------------------------------------------------------------
+mg: get-tty-keys returns strange things...  
+ESC-ESC(get-tty-keys "foo:")<ret>f
+returns a value "f<randomgarbage>" as if a static is not getting reset.
+[I can no longer reproduce this in T2.10, but I didn't try very hard... -mg]
+------------------------------------------------------------------------------
+Perry Kivolovitz@Heurikon
+
+o	dired.ml
+	change /usr/ucb/ls to /usr/bin/ls7
+
+	that's the way is is on UniAbort UNIX systems.
+
+	bound redraw-screen to \^L
+
+	I found that using dired  over  a  modem  was painful
+	without being  able  to clean  up  the  screen  after
+	lightning struck ground three states away.
+
+------------------------------------------------------------------------------
+Bandy:
+If I have a wrapped long line, not only does it take forever to insert or
+delete characters in that line, it takes forever**3 just to move around in
+that line of text!  
+
+If you have a wrapped long line at the bottom of your screen (ie the
+wrapped end part of the line takes up the bottom line on the screen), M-.
+luses - it doesn't go to the last line displayed, but what the last line
+displayed WOULD BE if you didn't wrap long lines.  
+
+If you're doing completion and you try to complete to a name
+which is really a file it says no such directory and throws
+away all your completion state.
+/* DMM: This is fundamental! The problem exists because (cd [dir]) is 
+ * written in MLisp and not in C.
+ */
+
+------------------------------------------------------------------------------
+Larry Lai@SDA  on a Masscomp running 264 under V2.1 of Masscomp's unix:
+Emacs core dumps if given a TERM value for which no termcap entry exists.
+Input characters take about 2 seconds to echo.  Shell does not work.
+
+------------------------------------------------------------------------------
+msk, quoting unknown person:
+Termcap initialization sequence which is very long crashes emacs.
+
+------------------------------------------------------------------------------
+Bruce Dawson:
+
+The mode line does not always get updated when it should, because one
+line optimization turns off mode line updating, even when the minibuffer
+is correctly updated.  Fix by calling DumpBfl when minibuffer is updated
+to dump the mode line out.  probably have to call DumpMode to reformat the
+mode line first.
+------------------------------------------------------------------------------
+mg:
+
+filecomp has hardwired checks for files to ignore when giving choice
+of files to edit, like .o or .CKP and .BAK files.  Maybe this should
+be an RE? or maybe just ignore the problem of which files to ignore.
+But having it hardwired is gross, and the .CKP and .BAK check is
+stupid if the backup and checkpoint extensions are changed.
+----------------------------------------------------------------------
+Subprocesses don't release pty's when they exit. - not anymore! (T2.10) - mg
+------------------------------------------------------------------------------
+keys bound to autoloaded functions cannot be invoked while remembering.
+[I have not been able to reproduce this - mg]
+----------------------------------------------------------------------
+There seems to be a problem with visiting files that are actually
+symbolic links under 4.2bsd.  Apparently write-current-file, and
+maybe other file writing functions, overwrite the link instead of
+writing to the file pointed to by the link.
+----------------------------------------------------------------------
+buffer-edit should update display of buffers to show changes made during
+recursive edits; eg, after 'e'ing a modified buffer and writing it out,
+after returning from recursive edit, the buffer still has an 'M' on it.
+This would involve doing a fresh ls each time... -mg
+
+--------------------------------------------------------------------------
+From: topaz!BARNES@TL-20A.ARPA
+Subject: (local-bind-to-key ...) loops forever
+To: gallaher
+
+Hi, apparently if you pass too many arguments to (local-bind-to-key) it will
+never return.  I'm not sure if this is a problem of that function or a problem
+of Emacs.  I passed it 128*2 arguments.  I was setting the entire keymap
+in one swoop.  Is there some fundamental Emacs limitation like no more than
+N arguments are allowed in one call or something?
+	Gary
+
+-------------------------------------------------------------------------------
+Date: Mon 20 May 85 15:13:18-EDT
+From: topaz!BARNES@TL-20A.ARPA
+Subject: deallocation of unallocated memory by DefMac/DefineKeymap
+
+	I just happended across (on the Vax) the bug that is probably killing
+us on the Sun.  This one has cost me 2.5 full days of adb time.  The problem
+is that DefMac does a 'free' on the old keymap when a DefineKeymap comes along
+and declares a new-but-already-existing keymap.
+
+	For instance, if the user happens to declare for himself a keymap
+called 'default-global-keymap' then guess what....  The 'free' is done on the
+C variable called 'GlobalMap'.  This memory was never allocated by malloc.
+And, malloc does no checking so we grab the random core location at physical
+address (int *)(&GlobalMap)[-1] and off we go into the wild blue hyperspace.
+
+	I am about to fix this in our copy of Emacs by the following hacks:
+
+a) all KEYMAP variables in the keymap.c module will be changed to KEYMAP *
+b) all KEYMAP * variables thus created will be init'ed via malloc and an init
+	loop in InitKyMap
+c) all uses of these KEYMAP * variables will be moved (if there are any) so that
+  	they happen after the InitKyMap call
+
+	You may want to fix these some other way, I'm not sure what but you
+might have some other way that you would prefer.  Whatever solution is chosen,
+we must make absolutely sure that things which are never malloc'ed are never
+free'd.  I found this bug by enabling the RCHECK code in malloc.c (I also had
+to debug it for our particular cc but what the heck, it found this one.)
+-----------------------------------------------------------------------------
+From sunrise!philabs!mcvax!vu44!botter!tjalk!dick Wed Jun  5 14:26:19 1985
+From: <sunrise!philabs!mcvax!vu44!botter!tjalk!dick>
+Return-Path: <philabs!mcvax!vu44!botter!tjalk!dick>
+Date: Tue, 4 Jun 85 13:09:28 -0200
+Message-Id: <8506041109.AA20236@mcvax.UUCP>
+To: philabs!sunrise!unipress!mg
+Status: RO
+
+Dear Mike,
+
+Thank you for your letter of May25, with corrections to release 2.01.
+Below is a list of notes, bug reports, remarks and wishes I have been
+assembling while using emacs.  They include some that are pretty old,
+but still relevant, I think, at least to me.  I have sent you three
+corrections, to pwd.ml, process.ml, and globaldel.ml, which I hope have
+arrived.
+				Best regards,
+
+					Dick Grune
+					Vrije Universiteit
+					de Boelelaan 1081
+					1081 HV  Amsterdam
+					the Netherlands
+
+
+Sat Jan 12 17:49:55 1985
++	parse-error-messages-in-region will not proceed after a
+	non-existing file name in the Error log window. I have to
+	clean out the entire window before calling
+	parse-error-messages-in-region.  I think it should ignore
+	non-existing files.
+
+
+Fri Jan 25 09:31:46 1985
++	Concerning dired:
+	1.	I think it should start up with the working directory as a
+		default, not the previous directory (I personally think it
+		is madness to apply dired to a directory different from where
+		you are).
+	2.	It would be nice if the cursor were positioned in front of
+		the name rather than at the beginning of the line; it makes
+		my eyes jump.
+	3.	Dired does not use ls -al, and consequently ignores .* files.
+		It is probably not a good idea to call an unidentified ls
+		in the function dired; /bin/ls would be better.
+	4.	The name is identified by going to pos 46, which is of course
+		absurd. Last year it was 43, now it is 46, maybe next year
+		it will be 49. Go to end of line and search backwards for a
+		space.
+
+
+Mon Feb  4 21:16:01 1985
++	I think I could do without the 'You are at the end of the buffer'
+	message and its companion.  They are pretty much a nuisance at
+	300 baud.
+
+
+Mon Feb 11 16:20:46 1985
++	Could you please have emacs deposit its .emacs_user# file (upon
+	exit) in the directory where it started (or in $HOME)?  I really
+	find them all over the place! (like /tmp/.emacs_28)
+
+
+Wed May 22 10:07:34 1985
++	It would be nice if layout were shown explicitly in the
+	mini-buffer, e.g. ^J, and even ^I. (This might be done in
+	any buffer of width 1.)
+
+
+Wed May 22 10:15:41 1985
++	It is very annoying that re-search-forward etc. repeat what
+	they are doing, on the bottom line, especially at 300 baud.
+	The problem would go away, if the would repeat *exactly* what
+	was there in the first place, so emacs would not actually
+	rewrite it.
+
+
+Mon May 27 22:18:23 1985
++	Even file names starting with ~user are looked up in EPATH. This
+	causes some funny error messages like
+	Can't find the file /usr/local/lib/emacs/maclib//usr/john/flurb.ml
+
+
+
+
+Tue May 28 16:40:34 1985
++	The manual is not up to date in a large number of places, e.g.
+	.	page 8-2 of Users Guide: ESC-h is not bound to
+		delete-previous-word, but ^X-DELETE is.
+	.	the default mode-line-format is not what was given in
+		pages 7-11...
+	Some more small remarks on the Manual:
+	.	It uses forms like ESC-F for forward-word throughout,
+		but forward-word is bound to ESC-f!  This may confuse
+		the novice (I was brought up with a 44 character printer).
+		One can even bind something else to ESC-F!
+	.	The description of window-height suggests that it returns
+		the screen height as far as available (which of course it
+		doesn't).
+	.	The character \ has dropped out in many places, e.g. very
+		confusingly in modify-syntax-entry.
+	.	The examples in the description of substr are a mess.
+	.	The description of remove-database-entry calls it
+		put-database-entry.
+
+
+Tue May 28 16:48:42 1985
++	Thank you for implementing my suggestion to make the emacs bell
+	shut up by setting visible-bell to 1, even if the terminal does
+	not have a visible bell.
+
+
+Wed May 29 16:33:35 1985
++	I think it is very inconvenient that the key bindings for the
+	Minibuf differ from those of the other buffers; it is especially
+	annoying that ^U deletes the whole buffer. ^A^K would work as well,
+	and be much more intuitive, or ^U^U^U^U^H, if you don' want to
+	jeopardize the Kill buffer. Now I sometimes want to delete the last
+	couple of chars I typed, I start typing (from reflex) ^U^H, and
+	gone is my entire text.
+	(I have now the following text in my .emacs_pro, but I think
+	uniformity would be better; where does the ^U for delete-line
+	come from? Some other OS?)
+;	Handle ^U in Minibuf in a civil way
+(save-window-excursion
+	(temp-use-buffer "  Minibuf")
+	(use-local-map "Minibuf-local-map")
+	(remove-local-binding "\^U")
+	(use-local-map "Minibuf-local-NS-map")
+	(remove-local-binding "\^U")
+)
+
+Wed May 29 17:22:09 1985
++	The syntax of the if command is given incorrectly in the manual.
+	It is:
+		(if (<condition>)
+			(<then-clause>)
+			(<else-clause>)
+		)
+
++	Actually it is:
+		(if
+			(<condition-1>)
+				(<then-clause-1>)
+			(<condition-2>)
+				(<then-clause-2>)
+			...
+		)
+	and I should like to see this documented in the manual, so that
+	it will not suddenly go away.
+
+
+Wed May 29 17:27:24 1985
++	Likewise, the behaviour of ^X^N to start all over again after
+	the message "No more errors" should be documented. It is very
+	useful, and if it is not in the manual, some future programmer
+	may update emacs, and update this feature out of existence.
+
+Fri May 31 16:55:48 1985
++	Friday afternoon comment.
+	When I first introduced emacs here way way back in 1983, (gosling #84)
+	prospective users were scared of it and 'refused to surrender
+	control of their terminals to such a keystroke devourer'. People
+	could not leave emacs and panicked. So I built in the feature
+	that 10 consecutive ^G's would cause abnormal termination (with
+	check points).  So I could tell everybody about the emergency
+	exit: if you're trapped, hold your paw on the ^G and emacs will
+	go away.  I imagine it helped.
+
+Sun Jun  2 22:22:52 1985
++	apropos does something funny with matches (no it doesn't play with
+	fire). When asked to find  mode-  it finds nothing, whereas when
+	asked for  ode-  it finds many instances of  mode-  .
+	[This is probably because it does not search the variable
+	name space unless and until it has found a match in the function
+	name space!]

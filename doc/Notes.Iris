@@ -1,0 +1,134 @@
+Emacs on the Silcon Graphics IRIS Workstation
+
+NOTE:  See the Emacs Release Notes for more information on using the mouse
+and changing fonts from within Emacs.  A copy of the release notes is
+delivered with each Emacs distribution, or you can print your own via the
+print script in the distribution root directory.  You can also peruse it from
+within Emacs by invoking the help 'n' subcommand (type ^_-n).
+
+Emacs can run as a graphics application on the Iris, either in full-screen
+mode, where it takes over the entire screen, or in a window provided by the
+mex window manager.  As a graphics application, Emacs can use the mouse,
+selectable fonts and colors, and adjusts itself to changes in window size.  It
+can also run in a terminal emulator window, as is started by gsh or wsh.  Of
+course, you can't use the bitmap driver (hence the mouse, etc.)  if you are
+connected remotely to the machine via rlogin, rsh, or tip.
+
+In this document, "window manager" refers to the mex window manager (see
+mex(1G) in the Iris documentation).  Depending on context, a "window" can
+either be a bitmap window maintained by the window manager or an Emacs window,
+which Emacs draws inside of the window manager window.  Emacs windows may be
+thought of as subwindows of the latter.
+
+    Running Emacs as a graphics application (under mex or in full-screen mode)
+
+	In general it is much more enjoyable to run Emacs as a graphics
+	application than to run it in a tty emulator window.  You can use the
+	mouse to point at things, to drag text, pop up Emacs menus, and change
+	colors.  (The machinery is in place to support changing fonts and
+	cursors, but it does not yet work in this version.)  If you resize the
+	window (using the window manager) Emacs will notice and adjust its own
+	windows to fit.
+
+	In a mex window return-to-shell or push-to-shell will refuse to
+	suspend the session, since it doesn't make sense to do so.
+
+	If you start Emacs without having first started the mex window
+	manager, Emacs will take over the entire workstation screen as its
+	drawing surface.  The mex menus are not available in full-screen mode,
+	since mex is not running and has not set things up to handle them.
+
+    Running Emacs in a Tty Emulator Window
+
+	Emacs can also run in a terminal emulator window exactly as if
+	it were a real terminal.  To force Emacs to use the emulator window
+	instead of creating a new one for itself, set the environment
+	variable EMACS_BITMAP to "NONE", as is done by the shell command
+
+	    'EMACS_BITMAP=NONE;export EMACS_BITMAP'
+
+	Emacs will initially use the screen size specified by the termcap
+	entry for the terminal you are using.  There are two ways to tell
+	Emacs that it should use a different screen size:  either set the
+	environment variable LINES to 32 (be sure to export it), or invoke
+	Emacs with the flag '-L32'.  (See the man page emacs(1) for the full
+	list of command line options.)  The LINES variable is the "standard"
+	way to declare your screen height to any program that uses the curses
+	library (which Emacs doesn't use, by the way, except for very basic
+	operations).
+
+    Iris-specific source code files
+
+	The terminal driver file src/D.term/TrmIRIS.c is the interface to the
+	gl graphics and mex window manager libraries.  It is the only C source
+	file that has Iris-specific code.  You will often see this file
+	referred to as the "bitmap driver".
+
+	The only other file in Emacs that has Iris-specific code is
+	maclib/D.term/wsiris.ml (which is a link to its alternate name,
+	iris-ansi.ml).  This file is executed by Emacs when it is started in
+	its own window.  (It may also execute this same file when run in an
+	emulator window; the file knows how to handle each case by sensing
+	whether certain variables have been created by the bitmap driver.)
+	wsiris.ml loads the MLisp files that implement the special features
+	usable on the Iris, such as mouse.ml, font.ml, and color.ml.  It sets
+	up special key bindings for the keypad keys.  If you want to make
+	other default bindings for these special keys, or change the initial
+	color scheme of the Emacs session, wsiris.ml is the place to do it.
+
+SPECIAL FEATURES OF THE BITMAP DRIVER
+
+    Mouse
+
+	Functions may be bound to a mouse key just as they can to any other
+	key.  When such a function is invoked by a button-press, it can
+	read the position of the mouse cursor from the MLisp variables
+	mouse-x and mouse-y.  For instance, by default the function
+	describe-word-in-buffer is bound to the middle mouse button.  If
+	you move the mouse cursor on top of a word in a buffer and hit
+	mouse-middle, you will be shown the description of that word, if
+	any, from the describe database in a typeout window.  Look at the
+	file mouse.ml for more details how the mouse interface works and
+	how to bind your own functions to mouse keys.
+
+    Fonts (NOT YET IMPLEMENTED IN THIS VERSION)
+
+	session-font may be used to set the font used by the session.  This
+	sets the font used by all buffers in all windows; it is not yet
+	possible to use different fonts in different windows.  list-fonts
+	displays, in a typeout window, a list of the available fonts.  The
+	buffer in which the font list is created is called *fonts*.  It is set
+	up so that you can change the session font by pointing at the name of
+	a font with the mouse and hitting mouse-left.  You can choose several
+	different ones in a row to see what they look like.  After you get the
+	one you want, type SPACE to remove the typeout window.
+
+	Only fixedwidth fonts make sense to emacs; while other fonts will
+	work, they will not be spaced properly.
+
+    Colors
+
+	The colors used to draw buffer, modeline text, and their backgrounds
+	may be set independently.  By default the upper four buttons on the
+	right-hand keypad are bound to functions that step through the
+	possible colors:
+
+	    PF1	    change buffer text foreground
+	    PF2	    change buffer text background
+	    PF3	    change modeline text foreground
+	    PF4	    change modeline text background
+
+	Type "^_-a color" to see the functions and variables relevant to
+	color.  You can set these variables in your .emacs_pro, following the
+	examples in maclib/D.term/wsiris.ml.
+
+BUGS
+
+    Asynchronous processes must use pipes, rather than ptys, because
+    the keyboard device (i.e., the gl graphics input device queue)
+    is not visible to select.  The /dev/queue hack, which provides a
+    way to select on the input queue, has not yet been made to work.
+
+    push-to-shell and pause-emacs should really be made to work in full-screen
+    mode, since there is no other way to have Emacs relinquish control of the
+    screen without exiting Emacs.

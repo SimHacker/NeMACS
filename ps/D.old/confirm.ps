@@ -1,0 +1,142 @@
+% confirm.ps	simple confirmer dialog box
+%
+%		Copyright (c) 1988 UniPress Software, Inc.
+%
+% main entry point is Confirm:	prompt => confirmed
+% 
+% typical usage:
+%   (Really exit this session? ) Confirm
+% 
+systemdict /Item known not { (NeWS/liteitem.ps) run } if
+
+%----------------------------------------------------------------------
+% the single confirmer (instance) used by global Confirm procedure
+%----------------------------------------------------------------------
+
+% Confirm creates the confirmer, if it hasn't been created already, and
+% sends it the Confirm message.
+% 
+/Confirm {  % prompt => bool
+      /theConfirmer where
+	{pop}
+	{ /theConfirmer framebuffer /new Confirmer send def }
+    ifelse
+    /Confirm theConfirmer send
+} def
+
+/notify {
+    /unmap theConfirmer send
+    (confirm-no\n) print
+} def
+/yestify {
+    /unmap theConfirmer send
+    (confirm-yes\n) print
+} def
+
+%----------------------------------------------------------------------
+% Confirmer class
+%----------------------------------------------------------------------
+
+/Confirmer AlertBox
+dictbegin
+    /FrameX		100 def
+    /FrameY		300 def
+    /FrameWidth		900 def
+    /FrameHeight	200 def
+
+    /ConfirmerFont	/Times-Bold findfont 30 scalefont def
+    /FillColor		1 def
+    /ConfirmPrompt	nullstring def
+    /items		null def
+    /itemmgr		nullproc def
+
+    /PaintClient {
+	FillColor fillcanvas
+	DrawPrompt
+	DrawButtons
+    } def
+
+
+dictend
+classbegin
+    /Confirm {  % prompt => bool
+	/ConfirmPrompt exch def
+	CheckConfirmer
+ 	/paint self send
+	/totop self send
+	{ newprocessgroup
+	    /map self send	% Map the window & install window event manager.
+				% (Damage causes PaintClient to be called)
+	} fork pop
+    } def
+
+    /CheckConfirmer {
+	items null eq {
+	    %  map the window
+	      FrameX FrameY FrameWidth FrameHeight
+	    /reshape self send
+
+	    % Create all the items and fork their event manager
+	    % Probably would be better to fork it upon Confirm, so it would
+	    % exist only when confirmer is active (i.e., visible)
+	    % 
+  	    CreateItems
+ 	    { newprocessgroup
+		/itemmgr items forkitems def
+ 	    } fork pop
+	} if
+    } def
+
+    /CreateItems {
+	/items 10 dict dup begin
+	    /YesButton (Yes) /yestify ClientCanvas 100 0 /new ButtonItem send
+	    dup begin
+		/ItemRadius .3 def
+		/ItemFrame	3 def
+	    end def
+
+	    /NoButton (No) /notify ClientCanvas 100 0 /new ButtonItem send
+	    dup begin
+		/ItemRadius .3 def
+		/ItemFrame	3 def
+	    end def
+	    40 40 /move YesButton send
+	    150 40 /move NoButton send
+	end store
+    } def
+
+    % draw the buttons -- assume yes and no buttons are same size
+    % 
+    /DrawButtons {
+	10 dict begin
+	    /ButtonXMargin 40 def
+	    /ButtonYMargin 40 def
+	    /ButtonHeight 0 def	% filled in below; this just makes dict slot
+	    /ButtonWidth 0 def
+
+ 	    /bbox items /YesButton get send
+ 	    /ButtonHeight exch store   /ButtonWidth exch store    pop pop
+ 	    items begin
+ 		FrameWidth
+ 		ButtonWidth ButtonXMargin add
+ 		sub ButtonYMargin /move NoButton send
+ 		ButtonXMargin ButtonYMargin /move YesButton send
+ 	    end
+	    items paintitems
+	end
+    } def
+
+    /DrawPrompt {
+	% draw the prompt
+	% 
+	gsave
+	    0 setgray
+	    ConfirmerFont setfont
+		FrameWidth ConfirmPrompt stringwidth pop sub 2 div
+		FrameHeight 2 div
+	    moveto
+	    ConfirmPrompt show stroke
+	grestore
+    } def
+
+classend def

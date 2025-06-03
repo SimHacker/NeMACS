@@ -1,0 +1,598 @@
+%! laserhdr.ps	    prepend to Emacs postscript to print on LaserWriter
+% 
+/pointsize 12 def
+
+/tiny		/Times-Roman findfont	pointsize 2 idiv    scalefont def
+/big		/Times-Roman findfont	pointsize 1.3 mul   scalefont def
+/huge		/Times-Roman findfont	pointsize 2.5 mul   scalefont def
+/roman		/Times-Roman findfont	pointsize	    scalefont def
+/bold		/Times-Bold findfont	pointsize	    scalefont def
+/italic		/Times-Italic findfont	pointsize	    scalefont def
+
+/croman		/Courier findfont	pointsize	    scalefont def
+/cbold		/Courier-Bold findfont	pointsize	    scalefont def
+
+/sroman		/Times-Roman findfont	pointsize	    scalefont def
+/sbold		/Times-Bold findfont	pointsize	    scalefont def
+
+/num		/Helvetica findfont	pointsize 1.25 mul  scalefont def
+
+/NullProc	{} def
+/nullproc	{/NullProc load} def
+/nullstring	() def
+/nullarray	[] def
+/nulldict	1 dict def
+
+/AsPrinter  { cvx exec } def    % we *are* a printer!
+
+/EmacsDict /userdict load def
+
+/?def {
+%   systemdict 2 index known { pop pop } { def } ifelse
+%     systemdict begin def end
+    def
+} def
+
+
+%----------------------------------------------------------------------
+% Fake "primitives" from NeWS, and other ps systems.
+%----------------------------------------------------------------------
+
+/setlinequality { pop } def
+/setprintermatch { pop } def
+/currentprocess 1 dict def
+/undef { pop pop } def	% class.ps uses this but LaserWriters don't have it
+/pause	    nullproc def
+
+
+%----------------------------------------------------------------------
+% utility procedures from init.ps
+%----------------------------------------------------------------------
+
+/max { 2 copy lt { exch } if pop } def
+/min { 2 copy gt { exch } if pop } def
+
+/append {	% obj1 obj2  =>  obj3 (concatinates arrays, strings, and dicts)
+		% Dicts: second dict over-rides common keys
+    1 index length 1 index length add	% obj1 obj2 totalsize
+    1 index type dup /dicttype eq {
+        pop dict begin
+            exch {def}forall {def}forall
+            currentdict
+        end
+    } {
+        /arraytype eq {array} {string} ifelse	% a1 a2 A
+	dup 4 -1 roll 1 index copy length	% a2 A A l1
+	4 -1 roll putinterval
+    } ifelse
+} def
+
+/rect {dup 0 exch rlineto exch 0 rlineto neg 0 exch rlineto closepath } ?def
+
+%----------------------------------------------------------------------
+% utility procedures from util.ps
+%----------------------------------------------------------------------
+
+%  grey or color  =>  -  (sets current color or grey)
+% 
+/setshade /setgray load def
+/setcolor /setgray load def
+
+% incredibly stupid color "simulation"
+% r g b => grayvalue	(fake color object)
+% 
+/rgbcolor { add add 3 div } def
+/hsbcolor { add add 3 div } def
+
+/fillcanvas { %  grey  =>  -  (Fills current canvas w/ gray)
+    setshade clippath fill
+} def
+
+/strokecanvas { %  grey  =>  -  (Strokes current rectangular canvas w/ gray)
+    clippath setshade strokebbox
+} def
+
+/strokebbox { %  -  =>  -  (Strokes current rectangular path)
+    pathbbox points2rect
+    4 2 roll
+    .5 add exch .5 add exch moveto 1 sub exch 1 sub exch rect
+    stroke
+} def
+
+/arrayop { %  A B proc   =>  C  (ci = ai bi proc)
+10 dict begin
+    /proc exch def /B exch def /A exch def	% store params
+    /C A length array def			% make result array
+    0 1 A length 1 sub {			% for: 0 1 (sizeA - 1)
+        A 1 index get B 2 index get proc	% i ai bi => i ci
+        C 3 1 roll put				% store ci in C
+    } for
+    C						% return C
+end
+} def
+
+/arrayinsert { % array index value  =>  - test: [/a /b /x /y] 2 0 arrayinsert
+10 dict begin
+    /val exch def /i exch 2 index length min def /a exch def
+    /a1 a 0 i getinterval def
+    /a2 a i a length i sub getinterval def
+    
+    [a1 aload pop /val load a2 aload pop]
+end
+} def
+
+/arraydelete { % array index  =>  - test: [/a /b /x /y] 2 arraydelete
+10 dict begin
+    /i exch 2 index length 1 sub min def /a exch def
+    /a1 a 0 i getinterval def
+    /a2 a i 1 add a length 1 index sub getinterval def
+    
+    [a1 aload pop a2 aload pop]
+end
+} def
+ 
+% show centered & right flush:
+/rshow { dup stringwidth exch neg exch rmoveto show } def
+/cshow { dup stringwidth exch 2 div neg exch rmoveto show } def
+
+/points2rect { %	x y x' y'  =>  x y w h
+    3 index 2 index min		% x y x' y' X
+    3 index 2 index min		% x y x' y' X Y
+    5 index 4 index sub abs	% x y x' y' X Y W
+    5 index 4 index sub abs	% x y x' y' X Y W H
+    8 -4 roll pop pop pop pop	% X Y W H
+} def
+
+/rect2points { %	x y w h    ->    x y x' y'
+    2 index add			% x y w (h+y)
+    exch 3 index add exch	% x y (w+x) (h+y)
+} def
+
+/rectsoverlap { % r1 r2 => bool (r1 & r2 = x y w h quadruples)
+    rect2points 4 array astore
+    5 1 roll rect2points 4 array astore exch
+    {2 index 1 le {max} {min} ifelse} arrayop
+    aload pop		% x y X Y (i.e. x0max y0max x1min y1min)
+    exch 4 1 roll	% X x y Y
+    lt 3 1 roll gt and	% x0max<x1min & y0max<y1min
+} def
+
+/modifyproc {	% /proc {head} {tail}  =>  {head proc tail}
+		% Note: any of proc, head, tail may be keywords.
+10 dict begin
+    /defbody {dup type /nametype eq {load} if def} def
+    /tail exch defbody
+    /head exch defbody
+    /proc exch defbody
+    [ /head load aload pop /proc load aload pop /tail load aload pop ] cvx
+end
+} def
+
+/cvis {1 string dup 0 4 -1 roll put} def	% int (char)  =>  str (one char)
+/fontheight {/FontBBox get 3 get} def				% font => int
+/fontascent {/FontBBox get dup 3 get exch 1 get add} def	% font => int
+/fontdescent {/FontBBox get 1 get neg} def			% font => int
+/stringbbox {gsave 0 0 moveto false charpath pathbbox grestore}def % s=>x y w h
+
+
+/sprintf {	% An An-1 .. A1 ( ..<n %'s>.. )  ->  newstring
+		% or ( ..<n %'s>.. ) [A1 A2 .. An]  ->  newstring
+    10 dict begin
+        /percent (%) 0 get def
+        /result 1000 string def
+        /arglength 250 def
+        /argstring arglength string def
+        /i 0 def
+        dup type /arraytype eq { % convert second form to first form
+            /argarray exch def
+            /formatstr exch def
+            argarray length 1 sub -1 0 {argarray exch get} for
+            formatstr
+        } if
+        {					% An An-1 .. Aj char
+            % increase result's length if needed:
+            result length i sub arglength lt {	% " resultsize-i < arglength
+                result				% " result
+                dup length arglength add string	% " result newresult
+                /result 1 index def		% " result newresult (bound)
+                copy pop			% "
+            } if
+            % now process the next char
+            dup percent eq {			% An An-1 .. Aj char bool
+                pop argstring cvs		% An An-1 .. (Aj as substr)
+                result i 2 index putinterval	% An An-1 .. (Aj as substr)
+                /i exch length i add def	% An An-1 ..
+            } { result i 3 -1 roll put
+                /i 1 i add def
+            } ifelse
+        } forall
+        % return the result string
+        result 0 i getinterval		% result (as substring)
+        i string copy			% result (as new string)
+    end
+} def
+/printf {sprintf print} def % print sprintf on std out
+/fprintf { % file fmtstr argarray  .or. file args fmtstr  => -
+    sprintf writestring
+} def
+
+% dict building utility (needed by class.ps users): 
+%	/foo dictbegin
+%		/foo value def
+%		/bar value def
+%		...
+%	dictend def
+% or
+% /foo [/foo value /bar value ..] cvad def
+/DictBEInitSize 200 def % BE => begin/end
+/DictBEMulFudge 1.1 def
+/DictBEAddFudge 0 def
+/dictbegin {DictBEInitSize dict begin} def % - => - (large dict on dict stack)
+/dictend { % - => dict (pops the current dict and sizes it to it current length)
+        currentdict
+    end
+% Depending on growable dict facility:
+%    dup length DictBEMulFudge mul DictBEAddFudge add round dict copy
+} def
+/cvad { % array => dict (convert array to dict. array can be {} style!)
+    dictbegin
+        dup xcheck {exec} {aload length 2 div {def} repeat} ifelse
+    dictend
+} def
+
+/cvas { % a  =>  str  (convert an array of (small) ints to a string)
+    dup length string 0 3 -1 roll { % str i ai
+        3 copy put pop 1 add
+    } forall
+    pop
+} def
+
+%
+% Mac-like bounding box graphics procs.  Very useful for edge-critical drawing.
+% The graphics prinitives are rects, ovals and round rects.
+% (A round rect has a quarter circle [radius r] at corners.)
+% The primitives are specified by their bounding box.
+% Each primitive as two flavors, path and frame:
+%    -foopath makes a path composed of a single foo, while
+%    -fooframe makes makes a path composed of two foo's, one inset
+%     from the other by "thickness".
+% This allows a "thick-line" style of frame to be drawn using eofill.
+% It also has a rather pleasing affect when stroked.
+%
+
+% The two insetting procs:
+/insetrect { % delta x y w h  =>  x' y' w' h' (return new rect inset by delta)
+    4 array astore exch			% [x y w h] delta
+    [exch dup dup 2 mul neg dup]	% [x y w h] [d d -2d -2d]
+    {add} arrayop aload pop
+} def
+/insetrrect { % delta r x y w h => r' x' y' w' h' (roundrect version of above.)
+    6 -2 roll 1 index sub 0 max exch 6 2 roll insetrect
+} def
+
+% The six path/frame procs:
+/rectpath { %	x y w h  =>  -  (make a rect path)
+    4 2 roll moveto rect
+} def
+/rectframe { % thickness x y w h => - (make a rect frame)
+    4 copy rectpath
+    insetrect rectpath
+} def
+/ovalpath { % x y w h  =>  -  (make a oval path)
+    matrix currentmatrix 5 1 roll
+    4 2 roll translate scale .5 .5 translate 0 0 .5 0 360 arc closepath
+    setmatrix
+} def
+/ovalframe { % thickness x y w h => - (make a oval frame)
+    4 copy ovalpath
+    insetrect ovalpath
+} def
+/rrectpath { %	r x y w h  =>  -  (make a round rect path)
+    matrix currentmatrix 6 1 roll	% m r x y w h
+    4 2 roll translate			% m r w h
+    10 dict begin
+	/h exch def /w exch def /r exch def
+	mark
+	    r 0 moveto
+	    w 0 w h r arcto w h 0 h r arcto
+	    0 h 0 0 r arcto 0 0 w 0 r arcto closepath
+	cleartomark
+    end
+    setmatrix
+} def
+/rrectframe { % thickness r x y w h => - (make round rect frame)
+    5 copy rrectpath
+    insetrrect rrectpath
+} def
+
+
+%----------------------------------------------------------------------
+% Classes for laser printers
+%----------------------------------------------------------------------
+
+%
+%               @(#)class.ps 9.6 88/01/19 Copyr 1985 Sun Micro
+%
+%  Objects and Classes.
+%
+
+/ObjectTemplate dictbegin	% All objects have these fields:
+    /ParentDict		null def	% link to my parent dict; stops at null.
+    /ParentDictArray	null def	% complete parent chain to Object!
+dictend def
+/ClassTemplate dictbegin	% Class objects have these fields in addition:
+    /InstanceVars	null def	% this class' additional inst vars
+    /InstanceVarDict	null def	% this class' total inst vars
+    /InstanceVarExtra	10 def		% extra space for class var over-rides
+    /ClassName		null def	% name of the class (as a keyword)
+    /SubClasses		nullarray def	% Tom's suggested subclass list
+dictend def
+/SubClassResponsibility {NotDefined} def % Deliberate error!
+
+% Create a sub-class of the given class.
+%    The instancevariables may be either an array or a dict.
+%    The advantage of using a dict is that the variables will be
+%    pre-initialized to a value you chose, rather than "null".
+/classbegin {   % classname superclass insvars => - (newclass on dict stack)
+    dictbegin
+    % We salt the args away in a private dictionary.
+    % This is to allow use of send inside of class creation.
+	10 dict begin
+	    /InstanceVars exch def
+	    /ParentDict exch def
+	    /ClassName exch def
+	    currentdict
+	end
+	/ClassBeginArgs! exch def
+} def
+/classend { %  - => classname newclass
+    	ObjectTemplate {def} forall   % Now initialize the class structure.
+    	ClassTemplate {def} forall
+    	ClassBeginArgs! {def} forall
+    	currentdict /ClassBeginArgs! undef
+        
+	% Compile all the methods in this class:
+        currentdict {
+            dup xcheck {ParentDict methodcompile def} {pop pop} ifelse
+        } forall
+
+	% Initialize InstanceVarDict & ParentDictArray
+	/InstanceVarDict InstanceVars def
+	/ParentDictArray [] def
+
+	% Convert InstanceVarDict to dict if was an array
+        InstanceVarDict type /arraytype eq {
+            /InstanceVarDict InstanceVarDict length dict dup begin
+                InstanceVarDict {null def} forall
+            end def
+        } if
+        
+	% Optimizations:
+	%	-Make InstanceVarDict the sum of its parents instance vars.
+	%	-Create an array of all the parent dicts so that send
+	%	 doesnt have to run down the ParentDict pointers.
+	% Also check for redundant instance variables and add me to my
+	% super class' list of subclasses.  This is to allow easy
+	% cross referencing in the future.
+        ParentDict null ne {
+            ParentDict /SubClasses 2 copy get [ClassName] append put
+	    /InstanceVarDict
+	        ParentDict /InstanceVarDict get InstanceVarDict append def
+	    /ParentDictArray
+	        ParentDict /ParentDictArray get [ParentDict] append def
+
+% Check for multiply defined instance variables:
+%	    InstanceVarDict length InstanceVars length sub
+%	    ParentDict /InstanceVarDict get length ne {
+%	        ClassName
+%	        InstanceVarDict length
+%	        InstanceVars length
+%	        ParentDict /InstanceVarDict get length
+%	        ForceAnError!
+%	    } if
+	} if
+	
+	ClassName	% return the class name
+    dictend
+} def
+% Crack open the methods and fix for "super send" and "self send"
+/&tempdict 15 dict def
+%/&sendbinding /send load cvlit def
+/&sendbinding null def % send is never an autobound primitive on LW
+/methodcompile { % method parentdict => newmethod
+//&tempdict begin
+    /superpending false def
+    /selfpending false def
+    /ParentDict exch def
+    [ exch {
+        dup type /arraytype eq {
+	    ParentDict methodcompile
+        } {
+            dup dup /send eq exch //&sendbinding eq or {
+		superpending selfpending or {
+		    pop pop
+		    superpending
+			{ParentDict /ClassName get cvx /supersend cvx}
+			{cvx} ifelse
+		} if
+	    } if
+        } ifelse
+	dup /super eq /superpending exch def
+	dup /self eq /selfpending exch def
+    } forall
+    ] cvx
+end
+} ?def
+
+%
+% send & sendstack:
+%	Send a message to an object.
+%	Get the current send stack (popped send contexts)
+%
+/send { % <args> message object => <results>
+    dup currentdict eq { % test for self
+        pop cvx exec
+    } {
+        % pop off any existing instance.
+	currentdict /ParentDict known {
+	    currentdict
+	    ParentDictArray length 1 add {end} repeat
+	    1 dict begin /PoppedSendContext! exch def
+	} if
+	
+	% push on the object context, call the method, pop context.
+	dup /ParentDictArray get {begin} forall begin
+	    cvx exec
+	ParentDictArray length 1 add {end} repeat
+    
+    	% restore existing instance.
+	currentdict /PoppedSendContext! known {
+	    PoppedSendContext! end
+	    dup /ParentDictArray get {begin} forall begin
+	} if
+    } ifelse
+} ?def
+
+currentprocess /SendContexts known {
+    /sendstack { % - => array
+	currentprocess /SendContexts get
+    } ?def
+} {
+    /sendstack { % - => array
+	[   self
+	    currentprocess /DictionaryStack get
+	    dup length 1 sub -1 0 {		% [ .. a i
+		1 index exch get		% [ .. a ai
+		/PoppedSendContext! 2 copy known {get exch} {pop pop} ifelse
+	    } for
+	    pop
+	]
+    } ?def
+} ifelse
+
+% Hack: Send a message to super without poping myself.  Could be
+% replaced by actually resolving super, and doing a send.  Users
+% generally rely on the method compiler to replace "super send"
+% with <superclassName> supersend.
+/supersend { % <args> keywordmessage superclass => <results>
+    exch { 2 copy known {exit} {exch /ParentDict get exch} ifelse } loop
+    get exec
+} ?def
+% Put me on the operand stack.
+/self {/ParentDict where pop} ?def
+
+% Your basic object!
+/Object null [] classbegin
+% class variables
+% methods
+    /new { % - => instance (Can be sent to either a class or an instance)
+	ClassName load currentdict ne {end} if % Yukko send to ins' class!
+%	ObjectTemplate length InstanceVarDict length InstanceVarExtra
+%	add add 2 mul dict dup begin
+	dictbegin
+	    InstanceVarDict {def} forall
+	    ObjectTemplate {def} forall
+	dictend
+%	%end
+	dup /ParentDict currentdict put
+	dup /ParentDictArray ParentDictArray [currentdict] append put
+    } def
+    /doit { % proc ins  =>  - (compile & execute the proc)
+        ParentDict /ParentDict get methodcompile exec
+    } def
+
+    % OBSOLETE: set/get not thought out yet; here's a try:
+    /set { % {/key value ...}  =>  -  stores the values in the object
+        mark exch cvx exec
+        counttomark 2 div {def} repeat pop % store??
+    } def
+classend def
+
+% Doesn't work right yet:
+%    /enumeratesendstack { % .. proc => .. (proc: .. obj => .. null/value)
+%    10 dict begin
+%	/EnumSStackProc exch cvx def
+%	/EnumSStackDictStack currentprocess /DictionaryStack get def
+%	/EnumSStackResult null def
+%	EnumSStackDictStack length 2 sub -1 0 {
+%	    /EnumSStackDict EnumSStackDictStack 3 -1 roll get def
+%	    EnumSStackDict /PoppedSendContext! known {
+%		EnumSStackDict /PoppedSendContext! get EnumSStackProc
+%		/EnumSStackResult exch def
+%	        EnumSStackResult null ne {exit} if
+%	    } if
+%	} for
+%	EnumSStackResult
+%    end
+%    } def
+%    /poppedinstance { % classname => null/instance
+%	{   null exch dup /ParentDictArray get { % name null ins class
+%		/ClassName get			 % name null ins name'
+%		3 index eq {exch exit} if
+%	    } forall
+%	    pop
+%	} enumeratesendstack
+%	exch pop
+%    } def
+
+%===================== Tests & Demos =====================
+/po { % obj => - (print object)
+    /tab {(        )print} def
+    {   exch =
+	dup type [
+	    /dicttype {
+		tab dup length exch maxlength (dictionary[%:%]\n) printf
+		%dup {pop (% ) printf} forall
+	    }
+	    /arraytype {
+	        dup xcheck {
+	            tab ==
+	        } {
+	            dup length 0 eq {
+	                tab ==
+	            }{
+	                {tab =} forall
+	            } ifelse
+	        } ifelse
+	    }
+	    /Default {tab =}
+	] case
+    } forall
+} def
+
+%----------------------------------------------------------------------
+% Simulating a window
+%----------------------------------------------------------------------
+
+/MainEmacsWindow Object dictbegin
+    /PaintClient null def
+dictend
+classbegin
+    % canvas => --
+    /new {
+	pop
+	/new super send begin
+	currentdict
+	end
+    } def
+
+    % proc => --
+    /setpaintclient {
+	/PaintClient exch def
+    } def
+
+    % -- => --
+    /paint {
+	/PaintClient load cvx exec
+	showpage
+    } def
+classend def	    % MainEmacsWindow
+
+% class => --
+
+/SF {
+    null /new 3 -1 roll send
+    /curDsp exch def
+} def
+
+

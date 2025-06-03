@@ -1,0 +1,38 @@
+(NeWS/keypad.ps) LoadFile pop
+
+/journaldemomenu [
+  (Setup) { (demo.setup) playdemo }
+  (Long) { (demo.long) playdemo }
+  (Medium) { (demo.medium) playdemo }
+  (Short) { (demo.short) playdemo }
+] /new DefaultMenu send def
+
+0 (Work setup) { (work.setup) playdemo }
+/insertitem journalmenu send
+3 (Forever) { Journal /PlayForever true put }
+/insertitem journalmenu send
+4 (Demos...) journaldemomenu 
+/insertitem journalmenu send
+5 (Once) { Journal /PlayForever false put }
+/insertitem journalmenu send
+
+2 (Size) { gsave framebuffer setcanvas 
+	       currentcursorlocation
+	       [(Size:) vmstatus exch pop exch pop 10 string cvs (KBytes)]
+	       popmsg pop }
+/insertitem applicationsmenu send
+
+6 (Emacs) { (emacs) forkunix }
+/insertitem applicationsmenu send
+
+% Abbreviations
+/top {/TopChild get} def
+/below {/CanvasBelow get} def
+
+systemdict /abort-o-matic known {
+  abort-o-matic type /processtype eq {
+    abort-o-matic killprocess
+  } if
+} if
+
+(hello) playdemo

@@ -1,0 +1,12 @@
+Changes to CMacs databases
+----------------------------------------------------------------------
+19-Jan-88	mg
+    lib.sh
+	Fixed malformed terminator "</FrED ThE pACk/>" that caused the
+	entries for rand, srand, and _toupper to appear in other entries.
+    syscalls.sh
+	Fixed malformed terminator "</FrED ThE pACk/>" that caused the
+	entries for ctime and localtime to appear in other entries.
+	These should be in lib.sh, not syscalls.sh!  I wonder how many
+	other misplaced entries there are...
+	

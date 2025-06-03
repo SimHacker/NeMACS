@@ -1,0 +1,12 @@
+
+UniPress Emacs V2.20		Copyright (C) 1988, 1989 UniPress Software, Inc.
+
+The Emacs binary that was shipped to you includes all the
+drivers.  You can use it this way, but the Emacs image will
+be very large.  You can rebuild it now and include only one
+of the drivers and save a lot of space.
+
+1 - Type QUIT if you don't want to rebuild the Emacs.
+2 - Type REBUILD if you want to choose which drivers are 
+    included to be in Emacs. 
+

@@ -1,0 +1,76 @@
+Emacs version number conventions
+
+Each version of Emacs is identified by certain specific information,
+including its assigned version number, the machine (hardware) on which it
+is running, and the operating system.  The version number consists of a
+release number, a central revision level, and a local revision level if
+any local modifications have been made.  The version number is available
+from MLisp via the function emacs-version.
+
+The 'full version string' is simply a string that contains, in a standard
+format, information identifying the version of Emacs.  It is displayed
+when Emacs first starts up and is available from MLisp via the function
+full-emacs-version.  The full version string format is defined as follows:
+
+<system> Emacs <version> (<central-date>) <comments>[ (<local-date>)]
+
+<version> :=	<code><release>.<central-rev>[.<local-rev>]
+
+	where	<system>  =	System type, one of
+				   Unix
+				   VMS
+				   MS-DOS
+				   PC-DOS
+
+		<code>	  =	Type of version:
+				   X	development version
+				   T	production version
+				   V	distribution version
+		<release> =	Major release number
+		<central-rev> =	central distribution revision level
+		<central-date> = date of release
+		<comments> =	random info about this version
+
+		<local-rev> =	number identifying local revision
+		<local-date> =	date of local modification
+
+		<machine> =	short identifier of machine on which the
+				emacs is intended to run (currently unused)
+
+The <local-rev> and <local-date> appear only if the local Emacs maintainer
+has turned them on after making local modifications.
+
+Examples:
+
+Unix Emacs X1.20 (24-Feb-85)
+Unix Emacs T2.10 (9-Jun-85) Alpha test release
+Unix Emacs T2.10 (9-Jun-85) local CSPCC mods (12-Jun-85)
+PC-DOS Emacs X3.00 (4-Apr-85)
+VMS Emacs T2.00 (5-May-85)
+
+
+Releases are classified into three types:
+
+  development version	X	An experimental version which incorporates
+				new features, bug fixes, etc. which is not
+				for general use.  It may not be reliable.
+
+  production version	T	When an experimental version seems to be
+				reliable it is put up as a test
+				version for in-house use and sent to brave
+				users so that bugs may be found.
+
+  distribution version	V	A reliable version for distribution to
+				customers.  After a test version has
+				been deemed reliable and bug-free it can
+				be put up as the distribution version.
+
+The revision level is incremented each time a version of Emacs is
+put up for testing, so that bug reports, etc. can refer to that version. The
+release number is incremented when a version has undergone a major change or
+reorganization.
+
+Local modifications can be identified by a local revision number, which
+if present will be tacked onto the end of the central revision number,
+separated from it by a period.  The full version string will then also contain
+the date of the local modification after the comment.

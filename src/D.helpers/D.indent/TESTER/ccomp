@@ -1,0 +1,45 @@
+: "This program sees whether two c programs differ only in comments and format"
+
+T_COPY=/tmp/T_COPY-$$
+T_NCOM1=/tmp/T_NCOM1-$$
+T_NCOM2=/tmp/T_NCOM2-$$
+T_NOSP1=/tmp/T_NOSP1-$$
+T_NOSP2=/tmp/T_NOSP2-$$
+T_NOCR1=/tmp/T_NOCR1-$$
+T_NOCR2=/tmp/T_NOCR2-$$
+T_NOWS1=/tmp/T_NOWS1-$$
+T_NOWS2=/tmp/T_NOWS2-$$
+
+if [ $# = 0 ]
+	then echo "usage: ccomp file1 file2"
+	exit 1
+fi
+
+echo $0": COPYING "$1" to temporary file"
+grep -v '^#' $1 > $T_COPY
+
+echo $0": PREPROCESSING "$1
+/lib/cpp $T_COPY $T_NCOM1
+
+echo $0": COPYING "$2" to temporary file"
+grep -v '^#' $2 > $T_COPY
+
+echo $0": PREPROCESSING "$2
+/lib/cpp $T_COPY $T_NCOM2
+
+echo $0": REMOVING whitespace from "$1
+tr -d '[\040]' <$T_NCOM1 >$T_NOSP1
+tr -d '[\012]' <$T_NOSP1 >$T_NOCR1
+tr -d '[\011]' <$T_NOCR1 >$T_NOWS1
+
+echo $0": REMOVING whitespace from "$2
+tr -d '[\040]' <$T_NCOM2 >$T_NOSP2
+tr -d '[\012]' <$T_NOSP2 >$T_NOCR2
+tr -d '[\011]' <$T_NOCR2 >$T_NOWS2
+
+if cmp $T_NOWS1 $T_NOWS2
+	then exit 0
+	else exit 1
+fi
+
+rm $T_N* $T_COPY

@@ -1,0 +1,20 @@
+#!/bin/sh
+
+# Make info database generation file from existing database .dat file.
+# This is useful for reconstructing the info database file from only the
+# info .dat file.
+#
+End="_Cretaceous Ferns!_"
+sed <info \
+	-e '/^Node:/{'\
+	-e 'h'\
+	-e 's/^Node: *\([^	]*\).*/\1/'\
+	-e 't wrend'\
+	-e 'b nowrend'\
+	-e ':wrend'\
+	-e i'\
+'"$End" \
+	-e "s/.*/dbadd info '&' <<\'$End\'/p"\
+	-e ':nowrend'\
+	-e 'g'\
+	-e '}'

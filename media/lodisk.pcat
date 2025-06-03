@@ -1,0 +1,11 @@
+: "tape		makes tapes by invoking TapeMakefile"
+#
+# To make distribution media on a given machine, modify this file to pass
+# the proper values for TapeMakefile parameters.
+#
+# Sun	    NINEDEV=/dev/rmt0 NINBLK=20 STRMDEV=/dev/rst0 STRMBLK=126
+# Masscomp  NINEDEV=/dev/rflp NINEBLK=20 STRMDEV=/dev/rca4 STRMBLK=20 
+
+make -f TapeMakefile $* MEDIA=disk \
+	WRITEDISK='tar cfk /dev/fd048 359' \
+	NINEDEV=/dev/rmt0 NINEBLK=20 STRMDEV=/dev/rst0 STRMBLK=126

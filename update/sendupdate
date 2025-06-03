@@ -1,0 +1,62 @@
+: "sendupdate   sends update file, possibly breaking it up into smaller ones"
+
+# sendupdate updatename host transfers the given file to the ~uucp directory on
+# the given host.  If the file is larger than a certain size, it is split into
+# smaller parts and those are moved separately.  Update file is assumed to be
+# in the ~uucp directory, named ~uucp/name.tar.Z, where name is the given name
+# of the update.  If the host name is omitted, it defaults to the same as the
+# update name.
+
+# This requires the non-standard split utility with the -b option
+# to specify a number of bytes rather than a number of lines.
+
+name=$1
+host=$2
+dir=~uucp
+lim=50000
+uup=/usr/spool/uucppublic
+file=$uup/${name}.tar.Z
+#uucp=echo			# uncomment for debugging
+uucp=uucp
+
+#verbose=true			# for silence
+verbose=echo			# for verbosity
+
+if [ $# = 0 ]
+    then echo "usage: sendupdate updatename host [dir]"
+	exit 1
+fi
+
+if [ $# = 3 ]
+    then dir=$3
+fi
+
+if [ ! -f $file ]
+    then echo "$file not found"
+	exit 1
+fi
+
+if [ x$host = x ]
+    then host=$name
+fi
+
+set `wc $file`
+if [ $3 -le $lim ]
+    # the file fits, send it all at once
+    then $verbose "Sending ${3}-byte $file en masse to $host!$dir/"
+	$uucp -cdr $file $host!$dir/
+    # it's too big, send it in pieces
+    else
+	if [ ! -d $uup/split ]
+	    then mkdir $uup/split
+	fi
+	cd $uup/split
+	rm -f ${name}.??				# get rid of old chunks
+	$verbose "Splitting ${3}-byte $file into ${lim}-byte chunks"
+	split -b -$lim $file ${name}. &&\
+	    $verbose Removing now-superfluous $file && rm $file
+	$verbose "Sending chunks to $host!$dir/"
+	for i in ${name}.??
+	    do	$uucp -cdr $i $host!~uucp/
+	    done
+fi

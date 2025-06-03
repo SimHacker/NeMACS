@@ -1,0 +1,76 @@
+This directory contains the files necessary to build the Emacs
+Reference Manual.  Unless you are doing something special, you should
+just be able to type 'make' to print the reference manual.  You can also use the print
+script in the distribution root to print any or all of the Emacs manuals.
+
+Look in this Makefile to see how to generate manuals that contain only certain
+sections of the full reference manual.  As distributed, the Makefile assumes
+that you are using a version of troff called "ptroff", which is the name of the
+script supplied by Adobe TranScript to produce troff output on an Apple
+LaserWriter (or other PostScript printer).  If you have a special version of
+troff, or a laser printer that is not already set up in the Makefile, you will
+have to define some macros and perhaps massage the Makefile a bit.  You may
+want to see if the print script in the distribution root has macros you can
+change for your site, because that way the changes will affect all the other
+manuals as well.
+
+The rest of this document discusses the gritty details of how the manual
+is generated, for those who care.
+
+Technically, the reference manual consists of reference sections
+and text sections.  The distinction here is based on how they are
+generated rather than their actual editorial contents.  Reference sections
+are generated automatically using information from the documentation
+database to fill in a template that determines the format of the finished
+manual page.
+
+Each reference section is identified by a name, which all files related to
+that section contain.  Files named <section>.suffix are intermediate files
+in the generation process, whereas files name <prefix>.<section> are
+specifications from which the section is constructed.  Thus, function.tmpl,
+function.m4, function.nr, and function.no are all automatically generated
+according to specifications in the files T.function and K.function.
+
+The process used to build the reference sections is diagrammed below for the
+function description section.  The variable description and library description
+sections are similar.  The items within boxes are programs, the unadorned names
+are files.
+
+$db/function ------------------+		    refcond.awk
+(databases)		       |		       |
+			   +---+----+		      ++-+
+$ref/K.function	-----------|dbstream|-- function.cond-|m4|--> function.nr
+(list of functions)	   +---+----+		      +--+	
+			       |
+		   +--+	       |
+$ref/T.function ---|m4|--> function.tmpl
+(page format)	   ++-+
+		    |
+		reftmpl.m4
+
+The specification files are created by you to indicate how you want
+the manual pages to look (T.*) and for which database keys you want
+pages to be generated (K.*).  Thus, if you wanted to generate a manual that
+contained pages only for functions that begin with "delete", you could create a
+K.function that had only those names in it.
+
+The index is generated from a "raw" listing of index entries (index.raw)
+produced as a byproduct by troff as it formats the manual itself.  This file is
+sorted and rearranged to produce a troff source file (index.nr), which is then
+printed.  See the file man/README.itoc for more information on how the index is
+generated.
+
+The contents of the  intermediate files is indicated by their suffixes:
+
+  .tmpl		Manual page format template.  Generated from the T.*
+		page format specification file.  Contains template
+		tags to be filled in by dbstream (actually, fill does this
+		dirty work for it) from information in the database.
+
+  .cond		The stream of filled-in manual pages, with embedded
+		m4 conditionals to remove the "holes" (places in the
+		template for which there was no field in the database).
+
+  .nr		The stream of filled-in manual pages, with the holes
+		removed.
+

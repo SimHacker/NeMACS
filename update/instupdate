@@ -1,0 +1,51 @@
+: " instupdate	    install update"
+
+# usage:	instupdate	update-name
+# This is executed on the receiving machine to install the update sent by
+# sendupdate.  It accepts the name of the update as its argument.  It expects
+# to find the update file as a single large file in ~uucp/name.tar.Z, or as a
+# set of split chunks in ~uucp/name.?? .
+# The update may install a file 'fix-name', where name is the name of the
+# update.  If it does, it will be executed as a shell script.  This script
+# may make move or rename files, or make small changes to them.
+#
+# Invoke this file from the update directory.
+
+NAME=$1
+DIR=/usr/spool/uucppublic
+: ${TARFLAGS=xv}
+PATH=/usr/local/bin:$PATH ; export PATH; 
+
+# evaluate "assignment" arguments
+for i
+    do	case $i in
+	    *=*) eval $i	;;
+	esac
+    done
+
+# make sure we extract files from distribution root
+#
+if [ -d ../update ]
+    then cd ..			
+fi
+
+# extract archive if it's one file
+#
+if [ -f $DIR/$NAME.tar.Z ]
+    then zcat $DIR/$NAME.tar.Z | tar ${TARFLAGS}f -
+fi
+
+# extract archive if it's several files
+#
+if [ -f $DIR/$NAME.aa ]
+    then cat $DIR/$NAME.?? | uncompress -c | tar ${TARFLAGS}f -
+fi
+
+# apply the fix file for this update, if there is one.  The fix file
+# moves and renames files, or makes small changes to files that were
+# not moved in their entirety in the tar file.
+#
+if [ -f update/fix-$NAME ]
+    then echo "Applying fix file update/fix-$NAME"
+	 sh -x update/fix-$NAME
+fi

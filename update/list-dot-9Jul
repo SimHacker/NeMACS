@@ -1,0 +1,13 @@
+doc/D.relnotes/RelNotes.nr
+doc/D.relnotes/RelNotes.nr.sed
+maclib/CHANGES
+maclib/common.ml
+maclib/compat.ml
+maclib/frame.ml
+maclib/info-index.ml
+maclib/term.ml
+src/Makefile
+src/mlprims.c
+src/version.c
+update/list-dot-9Jul
+update/list-pink-7Jul

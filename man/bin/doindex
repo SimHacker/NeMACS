@@ -1,0 +1,133 @@
+: "doindex	generate index from raw file produced by Ix macros"
+#
+# usage: doindex rawindex > index.nr
+# 
+# This script is used by documents that use the tmac.unipress macro package.
+# The first argument is the name of a file that contains the output from the
+# Ix macros in the document.  This is the file into which the stderr was
+# collected when troff was run on the document.  This script generates on
+# stdout the troff source for the index, which may be formatted with 
+# 'troff -ms' to produce the finished index.
+
+rawindex=$1
+grep '^INDEX' $rawindex | sort -u '-t	' +1df -2 +2n  >TMPindex.tmp
+echo dummyline >>TMPindex.tmp
+
+cat >TMPdoindex.awk <<"EndOfAwkScript"
+#  doindex.awk  06 Feb 87  rnj
+#
+#  input line format:	INDEX \t entry \t pagenum
+#
+#  Makefile must insure that lines are sorted and unique, and
+#  that the last line of input is a throwaway.  Suggested sort:
+#	sort -u -t\t +1df -2 +2n
+
+BEGIN	{
+    FS = "\t"; firstchar = "@";
+    a["a"] = "A"; a["b"] = "B"; a["c"] = "C";
+    a["d"] = "D"; a["e"] = "E"; a["f"] = "F";
+    a["g"] = "G"; a["h"] = "H"; a["i"] = "I";
+    a["j"] = "J"; a["k"] = "K"; a["l"] = "L";
+    a["m"] = "M"; a["n"] = "N"; a["o"] = "O";
+    a["p"] = "P"; a["q"] = "Q"; a["r"] = "R";
+    a["s"] = "S"; a["t"] = "T"; a["u"] = "U";
+    a["v"] = "V"; a["w"] = "W"; a["x"] = "X";
+    a["y"] = "Y"; a["z"] = "Z"; 
+
+# handle these chars specially, because they begin functions or nodes
+    s["("] = "S"; s["*"] = "S"; s["^"] = "S";
+    s["#"] = "S"; s["."] = "S"; s["/"] = "S";
+    s["@"] = "S"; s["&"] = "S"; s["%"] = "S";
+    s["~"] = "S";
+	
+
+}
+
+/CHAPTER/  {
+    next;
+}
+
+/INDEX/ { c = substr($2,1,1);
+	if (s[c] == "S") c = substr($2,2,1);
+
+	if ( c >= "a" && c <= "z" )
+		c = a[c];
+
+	if (c != firstchar) {
+	   if (c == $2 || c == "") 
+	   { newletter = ".Ls"; } else 
+	   { newletter = ".Lb " c }
+           firstchar = c;
+	}
+}
+
+{
+
+    if ($2 == lastentry)  {
+	pagelist = pagelist ", " $3;
+	next;
+    }
+
+    if (entry) {	
+	if (pagelist == "") { print newletter; newletter = ""; pagelist = $3 }
+	print "\&" entry "  " pagelist;
+	print ".br";
+	if (newletter != "") { print newletter; newletter = "";}
+	lastentry = $2;
+	pagelist = $3;
+    }
+
+    if (split($2, e, ",") > 1)  {
+	if (e[1] != key)  {
+	    key = e[1];
+	if (newletter != "") { print newletter; newletter = "";}
+	    print "\&" key ",";
+	    print ".br"
+	}
+        if ($4 == "B" || $4 == "I") {
+	   if ($4 == "B") {entry = "\\h'3n'" "\\fB" e[2] e[3] e[4] e[5] "\\fP"; }
+           else  { entry = "\\h'3n'" "\\fI" e[2] e[3] e[4] e[5] "\\fP" ; }
+	} else {entry = "\\h'3n'" e[2] e[3] e[4] e[5] ;}
+    } else {
+         if ($4 == "B" || $4 == "I") {
+	    if ($4 == "B") { entry = key = "\\fB" $2 "\\fP" ;}
+	    else { entry = key = "\\fI" $2 "\\fP" ; }
+	 } else {
+       	   entry = key = $2 ;
+	 }
+    }
+
+
+
+}
+
+
+
+
+EndOfAwkScript
+
+cat <<"EndOfHeader"
+'#\" the first few lines of index.nr to define format
+.af PN I
+.ds CF -\\n(PN-
+.OH '''Index\(em\fIcontinued\fP'
+.EH 'Index\(em\fIcontinued\fP'''
+.sp  1p
+\l'6.5i'
+.sp 6p
+.ft B
+.sp 21p
+.ps 18
+Index
+'#.nr PO 6P
+'#.nr LL 6.5i
+.2C
+.nf
+
+
+EndOfHeader
+
+awk -f TMPdoindex.awk TMPindex.tmp
+
+rm TMPindex.tmp
+rm TMPdoindex.awk

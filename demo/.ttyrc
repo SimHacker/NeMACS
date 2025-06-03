@@ -1,0 +1,31 @@
+# .ttyrc
+#
+# Sets terminal relevant stuff.  Invoke  from csh only (sh out of luck) by
+#	source .ttyrc
+# Sets termcap entry, calls tset, sets "stty" modes.
+# If file ~/.lastterm exists and is readable, the terminal type will be
+# kept in it, so next time you run .ttyrc you will be offered the terminal
+# type you chose last time. 
+#
+set f="~/.lastterm"
+if ( -r $f && ! -z $f ) then
+	setenv lastterm `cat $f `
+else
+	setenv lastterm "vt100-x"
+endif
+set  term=`tset - -Qn -m"dialup:?${lastterm}" -m"network:?${lastterm}"`
+if ( -w $f ) then
+	echo $term > $f
+endif
+unset f
+
+stty dec ctlecho
+switch ($term)
+  case vt100-i:
+  case vt100-x:
+  case ansi:
+  case iris-ansi-net:
+  case tws:
+	stty erase '^H'
+   breaksw
+endsw

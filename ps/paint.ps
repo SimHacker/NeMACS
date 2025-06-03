@@ -1,0 +1,1042 @@
+%!  paint.ps	view a buffer as a graphics program
+%
+%		Copyright (c) 1988 UniPress Software, Inc.
+%
+% PaintViewFrame is a subclass of EmacsDsp that can display graphic objects.
+% 
+EmacsDict begin
+
+%!
+%+
+% createcolormenu:	proc => - 
+% Function: creates a color menu which executes proc with the selected color on the stack
+%-
+/createcolormenu {
+    [
+	%% make a row of greyscale type color boxes
+	1 dup dup rgbcolor [exch {colorsquare}] 
+	.925 dup dup rgbcolor [exch {colorsquare}] 
+	.875 .125 neg .250 { 
+	    dup dup rgbcolor [exch {colorsquare}] 
+	} for
+	%% then extract the colors out of colordict
+	ColorDict { 
+	    exch pop [exch {colorsquare}] 
+	} forall
+    ] 
+    [
+	{currentkey 0 get user_proc exec} 
+    ] /new
+    LitePullRightMenu send dup 
+%     DefaultMenu send dup 
+    {   
+	%%  => user_proc inst 
+	/user_proc 3 -1 roll cvx def
+	/colorsquare {  
+	    % parallax board likes eofill much better!
+	    /paint eq { 20 20 rect setcolor eofill } { pop 20 20 } ifelse 
+	} def
+	/LayoutStyle [7 ColorDict length 1 index div ceiling exch 1 add] def
+        /StrokeSelection? true def
+        /CellHorizGap	2 def
+        /CellVertGap	2 def
+        %%/RetainCanvas?	true def
+    } 
+    exch send
+} def
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%+
+% nuke-interests:	can => -
+% recursively cleans up any interests left laying around for any 
+% canvas "can" and all its children. good for use before destroying a 
+% object. (courtesy of Don Hopkins)
+%-
+/forcanvassubtree { % canvas proc
+    exch begin
+	%% Clear out each child (recursively)
+	TopChild {
+	    dup null eq {pop exit} if
+	    dup nukeinterests
+	    /CanvasBelow get
+	} loop
+    end
+} def
+
+/nukeinterests {				% canvas
+	{Interests {revokeinterest} forall} forcanvassubtree
+} def
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%+
+% Module: paintcan.ps
+% Author: Mike Hoegeman
+% Function:
+%
+% Beginnings of macpaint-like canvas object.  Definitely not finished but is
+% does work.  PaintCan is intentionally not a window so you can wrap it in any
+% kind of window dressing (har-dee-har-har) you prefer.  The paintprog module
+% is a simple example...
+%
+% You may have to change some of the file names below...
+%
+% Notes:
+% Modification History:
+% Date		Author		Reason
+% -------------------------------------------------------------
+% 10Jun88	MCH		Initial Release.
+% -------------------------------------------------------------
+%-
+
+%RUN%(/u/mike/paint/menu.ps) run
+
+% paint logging stuff
+% 
+
+/PaintLogBreak? true store
+
+/PaintLogStr () def
+
+/PaintLog {
+    exch sprintf
+    PaintLogBreak? {
+	/PaintLogBreak? false store
+    } {
+	PaintLogStr ( ) append
+	exch append
+    } ifelse
+    /PaintLogStr exch store
+} def
+
+/PaintLogBreak {
+    (\033[350z) PaintLogStr append (\n) append
+     /frameIndex curFrame send sendtoemacsframe
+%       sendtoemacs
+    /PaintLogBreak? true store
+} def
+
+/CanvasMgr Object
+dictbegin
+    /Process		null def
+    /ProcessPort	null def
+    /Reporting		false def
+dictend
+classbegin
+    /new {
+	/new super send begin
+% 	    newprocessgroup
+	    /Process {eventloop} fork def
+	    /ProcessPort createevent begin
+		/Name gensym def
+	    currentdict end def
+	currentdict end
+    } def
+
+    /destroy {
+	% should we nukeinterests here?
+	Process killprocessgroup
+    } def
+	
+    /postmgraction {	% clientdata action  postmgraction  --
+	ProcessPort createevent copy begin	% clientdata action
+	    /Action exch def
+	    /ClientData exch def
+	currentdict end sendevent
+    } def
+	
+    /watchcanvas {	% canvas  watchcanvas  --
+	/WatchCanvas postmgraction
+    } def
+
+    /ignorecanvas {
+	/IgnoreCanvas postmgraction
+    } def
+
+    /GobMgrActions dictbegin
+	/WatchCanvas {
+	    dup /ClientData get
+	    dup /EventsConsumed /MatchedEvents put
+	    createevent begin
+		/Canvas exch def
+		/Exclusivity false def
+	    currentdict end expressinterest
+	} def
+	
+	/IgnoreCanvas {
+	    dup /ClientData get
+	    currentprocess /Interests get {
+		dup /Canvas get
+		2 index eq {revokeinterest} {pop} ifelse
+	    } forall
+	    pop
+	} def
+
+	/EnableReports {
+	    dup /ClientData get /Reporting exch store
+	} def
+
+	AdjustButton {
+	    begin gsave
+		currentdict /ClientData get	% canvas
+		dup /Parent get			% canvas pcanvas
+		    setcanvas			% canvas
+		    dup getcanvaslocation	% canvas x y
+		    3 -1 setcanvas		% x y
+		    XLocation exch add		% y x+X
+		    YLocation exch add		% x+X y+Y
+		    movecanvas			%
+	    grestore currentdict end		% event
+	} def
+				    
+	PointButton {
+	    begin
+		KeyState {
+		    dup /Shift eq {
+			ClientData canvastobottom
+		    } {
+			ClientData canvastotop
+		    } ifelse
+		    pop
+		} forall
+	    currentdict end
+	} def
+
+	/killeventloop {
+	    exit
+	} def
+
+% 	0 1 256 { dup def } for
+    dictend def
+    
+    /eventloop {
+	ProcessPort createevent copy begin
+	    /Action GobMgrActions def
+	currentdict end expressinterest
+	{
+	    awaitevent
+	    Reporting {
+		begin
+		    Name type /integertype eq {
+			Name 256 lt {( ) dup 0 4 -1 roll put print} if
+		    } {
+			Name /MouseDragged ne {
+			    [ (%%Input:) Canvas gob2name
+			      Name Action XLocation YLocation ]
+			    (% % % % [%,%]) PaintLog
+			    PaintLogBreak
+			} if
+		    } ifelse
+		end
+	    } {
+		redistributeevent
+	    } ifelse
+	    pause
+	} loop
+    } def
+classend def % CanvasMgr
+
+
+/Gobber CanvasMgr
+dictbegin
+    /symgobs		nulldict def
+    /gobsyms		nulldict def
+dictend
+classbegin
+    /new {
+	/new super send begin
+	    /symgobs 10 dict def
+	    /gobsyms 10 dict def
+	currentdict end
+    } def
+
+    /gensym {					% --  gensym  gname
+	{0} dup 0 get				% {} n
+	exch 1 index 1 add 0 exch put		% n
+	(g     ) exch 1 index 1 5 getinterval	% (g..   ) n (..   )
+	cvs pop					% (gnn   )
+	( ) search {exch pop exch pop} if	% (gnn)
+	cvn cvlit				% /gnn
+    } def
+
+    /growIfFull { % name --
+	dup load dup length
+	dup 2 index maxlength eq {
+	    2 mul dict copy store
+	} {
+	    pop pop pop
+	} ifelse
+    } def
+
+    /pathtocanvas {	% -- canvas
+	currentcanvas newcanvas begin
+	    /Transparent false def
+	    /Retained true def
+	    /Mapped true def
+	currentdict end
+	dup eoreshapecanvas
+	dup setcanvas
+	currentcolor fillcanvas
+    } def
+
+    /gobnamedef {  % gob name --
+	/gobsyms growIfFull
+	gobsyms begin 2 copy exch def end
+
+	/symgobs growIfFull
+	symgobs begin 2 copy def end
+
+	pop /watchcanvas super send
+    } def
+	    
+    /addgob {    % gob -- name
+	gensym exch 1 index			% name canvas name
+	gobnamedef
+    } def
+
+    /gob2name {	% gob  gobname  name|canvas
+	dup null ne {
+	    gobsyms exch
+	    2 copy known {get} {exch pop addgob} ifelse
+	} if
+    } def
+    
+    /name2gob {	% name  gobname  canvas
+	dup null ne {symgobs exch get} {framebuffer} ifelse
+    } def
+classend def % Gobber
+
+
+% /PaintCan Object
+% /PaintViewFrame LiteWindow
+/PaintViewFrame MainEmacsWindow
+dictbegin
+%+
+% Instance variables
+% ------------------
+%-
+    /BorderLeft	40 def
+    /EventMgr	nulldict def	%% contains event mgr process
+    /Interests	nulldict def
+    /User 	nulldict def 	%% place for user to stash things if they wish
+    /OperationMenu nulldict def
+    /MiscMenu	nulldict def
+    /XMenu	nulldict def 		%% child menus...
+    /PointMenu  nulldict def
+    /ToolMenu	nulldict def
+    /ColorMenu	nulldict def		
+    /ModeMenu   nulldict def 		
+
+    /InputFile	    (/usr/tmp/paintfile) def
+    /OverLayCanvas  nulldict def %%
+%     /DisplayCanvas  nulldict def %% Display Canvas
+    /DetailCanvas   nulldict def %% used when in detail mode (not implemented)
+    /BufCanvas	    nulldict def %% Buffer Canvas
+%     /ParentCanvas   nulldict def %% Parent to DisplayCanvas and BufCanvas
+%     /ObjPath	    {rectpath} def  %% proc which builds shape of the paintcan
+    /MsgProc	    {dbgprintf} def %%
+
+%+
+% The SaveStyle instance variable designates when automatic saves are to be
+% done.  The following are valid:
+%
+% /before_each_operation	- 
+% /at_toolchange		-
+%-
+    /SaveStyle /at_toolchange def 
+
+%     /ObjX 	0 def			%% x y w and h of the paintcan
+%     /ObjY 	0 def
+%     /ObjW 	0 def
+%     /ObjH 	0 def
+
+    %% These guys hold the current painting parameters
+    /RoundOff	1 def
+    /PointSize  1 def
+    /ForeColor	0 0 0 hsbcolor def %% current color 
+    /LineCap	1 def
+    /LineJoin   1 def
+    /LineMitre	1 def
+
+    %% describes the current painting operation we are doing
+    %% current ops available are...
+    %% /do_stroke /do_fill
+    %%
+    /CurrentOperation /do_stroke def
+
+    %% describes the way we perform CurrentOp
+    %% current tools available are... 
+    %% /pencil /oval /rectangle /line /polygon
+    %%
+    /CurrentTool /pencil def
+
+    %% All Operations are started by a /DownTranstion on PointButton
+    %% defines what Op to do when a mouse down is hit for PointButton
+    %%
+    /StartOpProc { CurrentOperation CurrentTool FollowDrag } def
+
+dictend 
+classbegin
+
+    % ---- Class variables 
+    % ---- Methods
+
+    /new {	    % 	parentFrameIndex parentcanvas => -
+	/new super send begin
+	    /Gob /new Gobber send def
+	currentdict end
+    } def
+
+    /destroy {
+	ClientCanvas nulldict ne {
+	    {ClientCanvas nukeinterests} errored pop % avoid large core leaks
+	    [/BufCanvas /User] {
+		nulldict exch store
+	    } forall
+	    EventMgr killprocess
+	} if
+	/destroy super send
+    } def
+
+    /CheckCanvases {
+	/CheckCanvases super send	% will call CreateClientCanvas
+	gsave
+	    ClientCanvas setcanvas
+	    clipcanvaspath BufCanvas reshapecanvas
+	grestore
+    } def
+
+    /CreateClientCanvas {
+	/CreateClientCanvas super send
+
+ 	ClientCanvas begin
+ 	    /Retained true def
+ 	    /Transparent false def
+ 	end
+	/BufCanvas ClientCanvas newcanvas store
+	BufCanvas begin
+	    /Retained true def
+	    /Transparent false def
+	end
+ 	CreateOverLayCanvas
+
+ 	CreateClientMenu
+  	CreateClientInterests
+    } def
+
+    /CreateOverLayCanvas {
+	/OverLayCanvas ClientCanvas createoverlay def
+    } def
+
+    /CreateClientInterests {
+
+	EventMgr nulldict ne {
+	    %% kill any old event mgr...
+	    EventMgr killprocess /EventMgr nulldict store
+	} if
+
+	newprocessgroup
+
+	/Interests 4 dict begin %% leave room for subclassing...
+
+	    /ClientMenuEvent
+		MenuButton
+		{/showat ClientMenu send}
+		/DownTransition
+		ClientCanvas
+	    eventmgrinterest def
+	    ClientMenuEvent /Exclusivity true put
+
+	    /StartOpEvent
+		PointButton
+		{ 
+		    %% => event
+		    %% turn off this interest while we do StartOpProc
+		    Interests /StartOpEvent get /Name /__funky_stuff__ put
+		    Interests /ClientMenuEvent get /Name /__funky_stuff__ put
+
+			/before_each_operation save?
+			StartOpProc
+
+		    Interests /StartOpEvent get /Name PointButton put
+		    Interests /ClientMenuEvent get /Name MenuButton put
+		}
+		/DownTransition
+		ClientCanvas
+	    eventmgrinterest def
+	    StartOpEvent /Exclusivity true put
+
+	currentdict end def
+	/EventMgr Interests forkeventmgr def
+    } def
+
+
+    %   This does not override anything in litewin.ps.
+    /CreateClientMenu {
+	/ToolMenu [
+	    (Pencil)    
+		{{/at_toolchange save? /pencil setTool} ThisPaintCan send}
+	    (Line)      
+		{{/at_toolchange save? /line setTool} ThisPaintCan send}
+	    (Rectangle) 
+		{{/at_toolchange save? /rectangle setTool} ThisPaintCan send}
+	    (Polygon)   
+		{{/at_toolchange save? /polygon setTool} ThisPaintCan send}
+	    (Oval)      
+		{{/at_toolchange save? /oval setTool} ThisPaintCan send}
+	    (Pointer)
+		{{/at_toolchange save? /pointer setTool} ThisPaintCan send}
+	] /new LitePullRightMenu send def
+	{
+	    /RowMajor? false def
+	    /StrokeSelection? true def
+	    /CenterItems? false def
+	}  ToolMenu send
+
+	/OperationMenu [
+	    (Stroke) { /do_stroke /setOperation ThisPaintCan send }
+	    (Fill)   {   /do_fill /setOperation ThisPaintCan send }
+	] /new LitePullRightMenu send def
+	{
+	    /RowMajor? false def
+	    /StrokeSelection? true def
+	    /CenterItems? false def
+	} OperationMenu send
+
+	/MiscMenu [
+	    (Set Grid)	{ PointSize /setGrid ThisPaintCan send
+% 			  [PointSize] (% setGrid) PaintLog PaintLogBreak
+			}
+	    (Save) { /savetobuffer ThisPaintCan send } %% SaveMenu
+	] /new LitePullRightMenu send def
+	{
+	    /CenterItems? false def
+	} MiscMenu send
+
+	/ColorMenu 
+	    {{/ForeColor exch store
+	      currentcolor ForeColor setcolor
+	      currentrgbcolor
+	      4 -1 roll setcolor
+	      [4 1 roll] (% % % rgbcolor setcolor) PaintLog PaintLogBreak
+	     } ThisPaintCan send}
+	createcolormenu store
+
+	XMenu nulldict eq {
+	    /XMenu [
+		(Undo) { /undo ThisPaintCan send }
+		(Save To Buffer) { /savetobuffer ThisPaintCan send }
+	    ] /new LitePullRightMenu send def
+	} if
+
+	/PointMenu
+	    { (1)  (2)  (4)  (6)  (8) (10) (12)
+	     (14) (16) (18) (20) (24) (32) (64)} cvlit
+	    [
+		{ currentkey  cvi dup /setPointSize ThisPaintCan send 
+% 		    [exch] (% setPointSize) PaintLog PaintLogBreak
+		}
+	    ]
+	/new LitePullRightMenu send def
+	{   /LayoutStyle	[2 7] def
+	    /CellHorizGap	5 def
+	} PointMenu send
+
+	/ClientMenu [
+		(Point Size)		PointMenu
+		(Tool)			ToolMenu
+		(Operation)		OperationMenu
+		(Colors)		ColorMenu
+		(Misc)			MiscMenu
+		/sun30			XMenu
+	] /new
+% 	DefaultMenu send def
+	LitePullRightMenu send def
+	{   
+	    /LayoutStyle	/Horizontal def
+	    /CellHorizGap	4 def
+	    /PullRightDelta	0 def
+	    /Border		2 def
+	    /CenterItems?	true def
+	}  ClientMenu send 
+    } def
+
+    %----------------------------------------------------------------------
+    % Paint object manipulation
+    %----------------------------------------------------------------------
+
+    /RXLocation { XLocation RoundOff neg and } def
+    /RYLocation { YLocation RoundOff neg and } def
+
+    /LineWidth { PointSize } def
+
+    /drawbegin { 
+	gsave
+	ClientCanvas setcanvas
+
+	%% line stuff
+	1 setlinequality
+	30 setmiterlimit
+	LineCap setlinecap 
+	LineJoin setlinejoin 
+	LineWidth setlinewidth 
+
+	%% color stuff
+	FgColor setcolor 
+    } def
+
+    /drawend { 
+	grestore 
+    } def
+
+
+    %% filename | null => -
+    %%
+    /read {
+    1 dict begin
+	/inputfile exch dup null eq { pop InputFile } if def
+	CheckCanvases
+	gsave
+	    ClientCanvas setcanvas clippath pathbbox scale pop pop
+	    { inputfile readcanvas pause } errored {
+		pop (error reading file %\n) [inputfile] MsgProc
+	    } {
+		imagecanvas
+	    } ifelse
+	grestore
+    end
+    } def
+
+    %% filename | null => -
+    %%
+    /write {
+    1 dict begin
+    /outfile exch dup null eq { pop InputFile } if def
+	gsave
+	    { newpath ClientCanvas setcanvas outfile writecanvas } errored {
+		(could not write to file %\n) [outfile] MsgProc
+	    } {
+		%%
+	    } ifelse
+	grestore
+    end
+    } def
+
+    %+
+    %-
+    /savetobuffer {
+	gsave 
+	    BufCanvas setcanvas clippath pathbbox scale pop pop
+	    ClientCanvas imagecanvas
+	grestore
+    } def
+
+    /save? {
+	SaveStyle eq { savetobuffer } if
+    } def
+
+    /undo {
+% 	1 dict begin
+% 	    /tmp DisplayCanvas def
+% 	    /DisplayCanvas BufCanvas store
+% 	    /BufCanvas tmp store
+% 	end
+% 
+% 	DisplayCanvas /Mapped true put
+% 	BufCanvas /Mapped false put
+% 	CreateInterests
+% 	CreateOverLayCanvas
+	gsave 
+	    ClientCanvas setcanvas clippath pathbbox scale pop pop
+	    BufCanvas imagecanvas
+	grestore
+    } def
+
+    /setTool {
+	dup /pointer eq /EnableReports /postmgraction Gob send
+	/CurrentTool exch def
+    } def
+
+    /setOperation {
+	/CurrentOperation exch def
+    } def
+
+    /setGrid {
+	/RoundOff exch def
+    } def
+
+    /setPointSize {
+	/PointSize exch store
+    } def
+
+    /pointer {  % event operation -- bool
+	pop
+	begin
+	    false
+	end
+    } def
+
+    /printpath {
+	emptypath not {
+	    gsave
+	    {} (gsave) PaintLog
+		{ currentpoint pop pop } errored not {
+		    currentpoint 2 array astore (% % translate) PaintLog
+		    currentpoint translate
+		} if
+
+		{ 2 array astore (% % moveto) PaintLog } % moveto
+		{ 2 array astore (% % lineto) PaintLog } % lineto
+		{ 6 array astore (% % % % % % curveto) PaintLog } % curveto
+		{ {} (closepath) PaintLog } % closepath
+		pathforall
+
+	    grestore
+	    {} (grestore) PaintLog
+	} if
+    } def
+    
+    /emitTag {
+	[exch] (/% TagPath) PaintLog
+    } def
+
+    /TagPath {
+	gsave
+	    /pathtocanvas Gob send
+	    exch /gobnamedef Gob send
+	grestore
+    } def
+
+    /Stroke {
+	PointSize setlinewidth strokepath
+    } def
+	
+    /do_stroke {
+	currentpath null ne {
+	    [PointSize] (% setPointSize Stroke) PaintLog
+	} if
+	Stroke
+
+	/gensym Gob send dup TagPath emitTag
+
+	currentpath null ne { {} (stroke newpath) PaintLog } if
+ 	stroke newpath
+
+	PaintLogBreak
+    } def
+
+    /do_fill {
+	/gensym Gob send dup TagPath emitTag
+
+	currentpath null ne { {} (fill newpath) PaintLog } if
+	newpath
+
+	PaintLogBreak
+    } def
+
+    /Rectangle	    { points2rect rectpath } def
+    /Oval	    { points2rect ovalpath } def
+    /Line	    { 4 2 roll moveto lineto } def
+
+    /rectangle { (Rectangle) { points2rect rectpath } bb } def
+    /oval { (Oval) { points2rect ovalpath } bb } def
+    /line { (Line) { 4 2 roll moveto lineto } bb } def
+
+    %+
+    % bb:		event operation name pathproc => bool
+    % Function:	back-end to the /rectangle, /oval, and /line procs...
+    %-
+    /bb {
+    3 dict begin
+	/pathproc exch def
+	/pathname exch def
+	/operation exch def
+	begin
+
+	EventMgrDict /x0 known {
+
+	    Name PointButton eq Action /UpTransition eq and {
+
+		erasepage
+		%% got the terminating mouse up so we are all done dragging , 
+		%% now figure out what we are supposed to do with the bounding box
+		%% we've built..
+		operation {
+		    /do_fill /do_stroke {
+			ClientCanvas setcanvas
+			EventMgrDict begin x0 y0 end RXLocation RYLocation 
+			[ 5 copy pop pathname ] (% % % % %) PaintLog
+			pathproc operation cvx exec
+		    }
+		    /Default {}
+		} case
+
+		false %% tell FollowDrag to stop..
+	    }{
+		OverLayCanvas setcanvas erasepage
+		EventMgrDict begin x0 y0 end RXLocation RYLocation 
+		pathproc stroke
+
+		true %% tell FollowDrag to keep going
+	    } ifelse
+
+	}{
+
+	    %% set the x0,y0 of the bounding box we are building...
+	    %%
+	    Name PointButton eq Action /DownTransition eq and {
+		EventMgrDict dup /x0 RXLocation put /y0 RYLocation put
+	    } if
+
+	    true %% keep going..
+	} ifelse
+
+	end % event
+
+    end
+    } def
+
+    %% event operation => bool
+    /pencil {
+    1 dict begin
+	/operation exch def
+
+	begin %eventdict
+
+	Name /MouseDragged eq 
+	EventMgrDict /LastX known and { 
+	    gsave 
+	    EventMgrDict begin LastX LastY end
+	    moveto RXLocation RYLocation lineto stroke 
+	    grestore
+	    RXLocation RYLocation lineto
+	    [ RXLocation RYLocation ] (% % lineto) PaintLog
+	} {
+	    RXLocation RYLocation moveto
+	    Action /DownTransition eq {
+		[ RXLocation RYLocation ] (% % moveto) PaintLog
+	    } if
+	} ifelse
+
+	%% See if we are done penciling.
+	%% If we are not doing a stroke we've been constructing a path
+	%% and drawing it on an overlay. now we gotta take the path
+	%% and perform the desired operation on the display
+	%%
+	Action /UpTransition eq Name PointButton eq and
+
+	% if we're done
+	dup {
+	    operation cvx exec 
+	} if
+
+	not %% our return value for FollowDrag....
+
+	EventMgrDict dup /LastX RXLocation put /LastY RYLocation put
+
+	end % eventdict
+
+    end %scope dict
+    } def
+
+    /polygon { 
+	{} poly_bb
+    } def
+
+    %%%% utilities used by poly_bb
+
+    %+
+    % poly_buildpath:	[ [x y].... [xN yN] ] => -
+    % Function: take an array of x y points and build a line segment path out of them
+    %-
+    /poly_buildpath {
+	dup 0 get aload pop moveto
+	0 arraydelete { aload pop lineto } forall
+    } def
+
+    /poly_dumpath {
+	[1 index 0 get aload pop] (% % moveto) PaintLog
+	0 arraydelete { [exch aload pop] (% % lineto) } forall
+    } def
+
+    /ending_segment {
+    %% (ending polygon segment...\n) [] MsgProc
+	erasepage
+	EventMgrDict begin 
+	    %% add the segment we just finished to the
+	    %% polygon path that we are building..
+    % 	currentcanvas
+    % 	DisplayCanvas setcanvas
+	    /points points [[RXLocation RYLocation]] append def
+    % 	setcanvas
+	%% paint what we've got so far on the Overlay..
+	points poly_buildpath
+	end %% EventMgrDict
+	operation /do_stroke eq {stroke} {eofill} ifelse
+    %     operation cvx exec
+    } def
+
+    %+
+    % poly_bb:	event operation pathproc => bool
+    % Function:
+    %-
+    /poly_bb {
+    3 dict begin
+	/pathproc exch def
+	/operation exch def
+
+	begin % event
+
+	%% 'till we get a mouse down on the point button, don't do anything...
+	EventMgrDict /points known {
+
+	    Name [
+
+		MenuButton {
+		    %% hitting the menu button while constructing 
+		    % the polygon cancels the construction
+		    erasepage
+
+		    false %% return val
+		}
+
+		PointButton {
+		    Action /DownTransition eq {
+			ending_segment
+		    } if
+
+		    true %% return val
+		}
+
+		AdjustButton {
+
+		    Action /DownTransition eq {
+			ending_segment
+			%% (polygon end...\n) [] MsgProc
+			erasepage
+
+			ClientCanvas setcanvas
+
+			%% build the path 
+			EventMgrDict /points get
+			dup poly_buildpath
+			poly_dumpath
+
+			%% paint the path...
+			operation cvx exec
+		    } if
+
+		    false %% return val
+		}
+
+		MouseDragged {
+		    %% (polygon feedback...\n) [] MsgProc
+
+		    %DisplayCanvas setcanvas 
+		    %EventMgrDict begin x0 y0 end RXLocation RYLocation 
+		    %OverLayCanvas setcanvas
+		    %erasepage
+		    %gsave pathproc stroke grestore
+
+		    true %% return val
+		}
+
+		/Default {
+		    %% Some event we don't care about (at the moment)
+		    (??? % % [%-%] \n\n) [Name Action XLocation YLocation] MsgProc
+
+		    true %% return val
+		} 
+
+	    ] case 
+
+	}{
+
+	    Name PointButton eq Action /DownTransition eq and {
+		%%% (% % polygon init...\n) [Name Action] MsgProc
+
+		%% starting the polygon
+		ClientCanvas setcanvas
+		EventMgrDict  /points [ [RXLocation RYLocation] ] put
+		OverLayCanvas setcanvas
+
+	    } if
+
+	    true %% return val
+
+	} ifelse
+
+	end %% event
+
+    end %% scope dict
+    } def
+
+    /FollowDrag {
+    4 dict begin
+	/proc exch cvx def
+	/operation exch def
+
+	/EventMgrInit { drawbegin } def
+
+	%% if at any time proc returns false we stop this event tracking 
+	%% process
+
+	.03 blockinputqueue
+	[
+
+	    %% also give proc any ensuing mouse drags and mouse ups
+	    [PointButton AdjustButton]
+	    { 
+		operation proc exec not { 
+		    currentprocess killprocess
+		}{
+		} ifelse
+	    } 
+	    [/DownTransition /UpTransition]
+	    ClientCanvas
+		eventmgrinterest
+ 		dup /Exclusivity true put
+
+	    /MouseDragged 
+	    { 
+		operation proc exec not { currentprocess killprocess } if 
+	    }
+	    null 
+	    ClientCanvas
+		eventmgrinterest
+		dup /Exclusivity true put
+
+	] forkeventmgr 
+	%% => event process
+	exch unblockinputqueue redistributeevent waitprocess
+
+    end
+    } def
+
+
+
+classend def %% end of class definition
+
+%+
+% Utilities
+%-
+/ThisPaintCan {
+    null sendstack {
+	dup /BufCanvas known {
+	    exch pop exit
+	} {
+	    pop
+	} ifelse
+    } forall
+} def
+
+% /pc where {pop /destroy pc send} if
+
+% /pc 600 400 400 300 rect2points framebuffer /new PaintCan send def
+% /map pc send
+% /drawbegin pc send
+
+
+
+end	% EmacsDict 

@@ -1,0 +1,141 @@
+# Values taken from ../src/Makefile
+#
+CFLAGSALL	= -Nn10000 -Nd10000
+CFLAGSINC	= -I. -I$(SYSSPECDIR) $(MCFLAGSINC)
+CFLAGSOPT	= -O
+LDFLAGS		= -n
+CONFIG          = config.h defs.h messages.h
+TLIBSCURSES	= -lcurses
+WLIBSX11	= -lXt -lX11		    	    # X11
+#
+# End of section containing values from ../src/Makefile
+
+# Makefile 	build a customizable Emacs binary image
+#
+#	    Copyright(c) 1985,1989	Unipress Software, Inc.
+#
+# This makefile links an executable Emacs image from a few small .c
+# files and some libraries of compiled object files.
+
+## +++ CONFIG +++
+#======================================================================
+# System-supplied libraries used by Emacs
+#
+# These libraries are divided into independent classes, as shown below,
+# according to what they contain and in what configurations they are used.
+# Each member of the class is specified as a separate macro, so each may be
+# turned off independently of the others.  All the members of the class are
+# collected into an aggregate, which is then used later in the Makefile.  An
+# entire class may thus be omitted for certain configurations simply by
+# commenting out the definition of the aggregate, without having to know which
+# of the individual members were enabled.  The ability to include or omit
+# individual members is important when configuring for the particular system,
+# and the ability to disable classes is important when generating different
+# configurations on the same machine.  For instance, a Sun-specific
+# configuration script could select the SunView library just by uncommenting
+# the WLIBSSUN line.  Later, a "smallifying" script can disable all window
+# system drivers simply by commenting the WLIBS line, or enable them again by
+# uncomment it, without having to know which particular drivers were enabled.
+#
+# MLIBS 	General machine and system-specific libraries that are used
+# 		only on this machine.  These are typically C runtimes, math
+# 		packages, etc., and are used in all configurations of Emacs on
+# 		that machine.  That is, they are always used no matter what
+# 		window system, terminal drivers, etc.  are otherwise included
+# 		or omitted. More than one of these may apply on a given system,
+#		but most systems use only one of them.
+#
+# WLIBS		Window system libraries.  These libraries are supposed to
+# 		contain the functions used by the window-system drivers in
+# 		D.term or D.<system>.  More than one such driver may be
+# 		included at a time, so more than one of these may be enabled.
+#
+# TLIBS		Uncomment exactly one of the three.  Use (in order of
+# 		preference) TLIBSCAP, TLIBSLIB, or TLIBSCURSES.  For SYS_Vr2
+# 		and HP9000, use TLIBSCURSES.
+#======================================================================
+
+#MLIBSSGI	= -lsun -lbsd -lm -lmalloc -lc_s # Silicon Graphis IRIS
+#MLIBSSTRIDE	= -lmalloc	    # Stride 400 series under UniStride 1.1
+#MLIBSXNX86	= -lx		    # Xenix 286 (for rdchk, proctl, etc.)
+#MLIBSHP9K5	= -lPW		    # HP9000/500
+#MLIBSHP9K8	= -lPW		    # HP9000/800
+#MLIBSHP9K3	= -lPW		    # HP9000/300
+#MLIBSJOBS	= -ljobs	    # 4.1bsd only, for job control
+#MLIBSC		= -lc		    # use only if undefined name complaints
+
+MLIBS		= $(MLIBSSGI) $(MLIBSSTRIDE) $(MLIBSHP9K3) $(MLIBSHP9K5) \
+		  $(MLIBHP9K8) $(MLIBSXNX86) $(MLIBSC) $(MLIBSJOBS)
+
+#--------------     libraries used by window systems      --------------------
+
+#WLIBSSUN	= -lsuntool -lsunwindow -lpixrect   # SunView/SunWindows
+#WLIBSPS		= /usr/NeWS/lib/libcps.a	    # NeWS C->PS lib support
+#WLIBSX10	= -lXMenu -lX			    # X10
+#WLIBSX11	= -lXt -lX11		    	    # X11
+#WLIBSSGI	= -lgl_s # Silicon Graphics IRIS
+#WLIBSIP32	= -ltools			    # InterPro Environ V
+#WLIBSNBI	= -lvt				    # NBI window system
+
+WLIBS		= $(WLIBSSUN) $(WLIBSX10) $(WLIBSX11) $(WLIBSSGI) $(WLIBSIP32)\
+		  $(WLIBSNBI) $(WLIBSPS)
+
+#--------------     libraries used by terminal drivers    -------------------
+
+#TLIBSCAP	= -ltermcap
+#TLIBSLIB	= -ltermlib
+#TLIBSCURSES	= -lcurses
+
+TLIBS		= $(TLIBSCAP) $(TLIBSLIB) $(TLIBSCURSES)
+
+# POSTTEMACS gives the command to apply to temacs after it is compiled
+#
+#POSTHP9K5	= chatr +n temacs	# HP9000
+#POSTNTDV1	= stksize temacs 10	# Northern Telecom DV1
+#POSTTEMACS = $(POSTHP9K5)$(POSTNTDV1)
+
+## --- CONFIG ---
+
+TRMLIBA		= libtrm.a
+PRESYSLIBA	= libpre.a
+POSTSYSLIBA	= libpost.a
+OPTLIBA		= libopt.a
+EIPCLIBA	= libeipc.a
+SYSLIBA		= libsys.a
+
+# List of libraries that will be searched to build Emacs.
+# NOTE: The order in which these appear is usually important!
+#
+# NONSYSLIBS	libraries provided as part of Emacs
+# SYSLIBS	libraries provided by the system.  -ljobs should be part of
+#		this (when used; 4.1bsd only) but must be the very last one
+# PRESYSLIBS	searched before system libraries
+# POSTSYSLIBS	searched after system libraries
+#
+PRESYSLIBS	= $(SYSLIBA) $(TRMLIBA) $(MACHSPECLIBA) $(OPTLIBA) \
+		  $(PRESYSLIBA) $(EIPCLIBA)
+SYSLIBS		= $(WLIBS) $(TLIBS) $(MLIBS)
+
+POSTSYSLIBS	= $(POSTSYSLIBA)
+NONSYSLIBS	= $(PRESYSLIBS) $(POSTSYSLIBS)
+
+LIBS		= $(PRESYSLIBS) $(SYSLIBS) $(POSTSYSLIBS)
+#--------------------------------------------------------------------------
+
+EMACSOBJS	= libemacs.a
+
+FINALCC	    = $(CC)
+LOOSEOBJS   = version.o messages.o main.o config.o
+
+temacs: $(LOOSEOBJS)  $(NONSYSLIBS) $(EMACSOBJS)
+	rm -f temacs
+	$(FINALCC) $(LDFLAGS) $(CFLAGSALL) -o $@ \
+	    $(LOOSEOBJS) $(EMACSOBJS) $(LIBS)
+	$(POSTTEMACS)
+	@echo "Done"
+
+version.o:	version.c $(CONFIG)
+messages.o:	messages.c $(CONFIG)
+main.o:		main.c $(CONFIG)
+config.o:	config.c $(CONFIG) $(CHANH)
+

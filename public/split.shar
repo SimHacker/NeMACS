@@ -1,0 +1,245 @@
+: ----------------------------- CUT HERE --------------------------- :
+export PATH || exec /bin/sh $0 $*
+: ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::':
+: This is a shell archive, meaning:
+: 1. Remove everything above the "export PATH ..." line.
+: 2. Save the resulting text in a file.
+: 3. Execute the file with /bin/sh (NOT csh) to create the files:
+:	split.1
+:	split.c
+: This archive created: Sun Jul 17 15:56:30 EDT 1988
+: ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::':
+PATH="/bin:/usr/bin:/usr/lbin:/usr/ucb:$PATH"
+export PATH
+if test -f 'split.1' -o -d 'split.1'
+then
+	echo 'shar: "split.1" exists; NOT overwritten'
+else
+echo 'x split.1 685 bytes'
+sed -e 's/^X//' << 'EOF split.1' > 'split.1'
+X.TH SPLIT 1  "14 April 1986"
+X.SH NAME
+Xsplit \- split a file into pieces
+X.SH SYNOPSIS
+X.B split
+X[
+X.B \-\f2b
+X]
+X[
+X.B \-\f2nnn
+X]
+X[ file [ name ] ]
+X.SH DESCRIPTION
+X.I Split
+Xreads
+X.I file
+Xand writes
+Xit in
+X.IR nnn -line
+Xpieces
+X(default 1000), as many as necessary,
+Xonto
+Xa set of output files.  The name of the first output
+Xfile is
+X.I name
+Xwith
+X.B aa
+Xappended, and so on
+Xlexicographically.
+XIf no output name is given,
+X.B x
+Xis default.
+X.PP
+XIf no input file is given, or
+Xif
+X.B \-
+Xis given in its stead,
+Xthen the standard input file is used.
+X.PP
+XThe
+X.B \-\f2b
+Xoption specifies that characters rather than lines should be counted,
+Xin which case the default size of each piece is 10000 characters.
+X
+EOF split.1
+if test 685 -ne "`wc -c < 'split.1'`"
+then
+	echo 'shar: "split.1" CORRUPTED (not 685 bytes)'
+fi
+fi ; : End of overwrite check
+if test -f 'split.c' -o -d 'split.c'
+then
+	echo 'shar: "split.c" exists; NOT overwritten'
+else
+echo 'x split.c 4012 bytes'
+sed -e 's/^X//' << 'EOF split.c' > 'split.c'
+X/* split.c	    split file into chunks of n bytes
+X *
+X * This is compatible with the standard version, and adds the -b option to
+X * count bytes (characters) rather than lines.
+X *
+X *  16-Apr-86	unipress!mg (Mike Gallaher)
+X *	created.
+X */
+X
+X#include <stdio.h>
+X#include <ctype.h>
+X
+X#define FALSE	0
+X#define TRUE	1
+X
+X#define DFL_CHUNK_PREFIX    "x"
+X#define DFL_C_CHUNK_SIZE    10000	    /* for chars */
+X#define DFL_L_CHUNK_SIZE    1000	    /* for lines */
+X
+Xchar	chunk_prefix[50];
+Xint	chunk_size;
+Xchar   *argv0;	    	    	    	/* holds prog name for error msgs */
+X
+X/* Return the next chunk name in sequence, or NULL if sequence exhausted.
+X   If reset is TRUE, reset sequence to beginning and return the first name
+X   in the sequence.  The next call made with reset FALSE will return the
+X   second name in the sequence, and so on.  Names are prefixed by string in
+X   chunk_prefix, with suffix starting with "aa" through "zz". */
+X
+Xchar *
+Xchunk_name (reset)
+Xint reset;
+X{
+X    static char name[100];
+X    static int sufpos;
+X    if (reset) {
+X	strncpy (name, chunk_prefix, sizeof (name));
+X	sufpos = strlen (name);
+X	name[sufpos] = 'a';
+X	name[sufpos+1] = 'a';
+X	name[sufpos+2] = '\0';
+X    } else {
+X	if (name[sufpos+1]++ >= 'z') {
+X	    name[sufpos+1] = 'a';
+X	    if (name[sufpos]++ >= 'z')
+X		return (NULL);
+X	}
+X    }
+X    return (name);
+X}
+X
+X/* Split stdin into files, named by successive calls to chunk_name, of size
+X   characters each (if chars == 1) or size lines each (if chars == 0). */
+X
+Xsplit (chars, size)
+Xregister int chars, size;
+X{
+X    register char *name = chunk_name (TRUE);
+X    register FILE *chunk = NULL;
+X    register int left = 0;
+X    register int c;
+X
+X    while ((c = getchar()) != EOF) {
+X	if (left == 0) {
+X	    if (chunk)
+X		fclose (chunk);
+X	    if (name == NULL) {
+X		char buf[BUFSIZ];
+X		fprintf (stderr, "%s: ran out of names for chunks\n", argv0);
+X		exit (1);
+X	    }
+X	    if ((chunk = fopen (name, "w")) == NULL) {
+X		char buf[BUFSIZ];
+X		sprintf ("%s: can't write %s", argv0, name);
+X		perror (buf);
+X		exit (1);
+X	    }
+X	    left = size;
+X	    name = chunk_name (FALSE);
+X	}
+X	putc (c, chunk);
+X	if (chars || c == '\n')
+X	    left--;
+X    }
+X    if (chunk)
+X	fclose (chunk);
+X}
+X
+X/* main is responsible for setting chunk_prefix and reading command line
+X   arguments, and setting stdin to the input file. */
+X
+Xmain (argc, argv)
+Xint argc;
+Xchar *argv[];
+X{
+X    register int i;
+X    int chars = 0;		    /* TRUE if chars, FALSE if lines */
+X    int usestdin = 0;		    /* TRUE if '-' specified */
+X
+X    argv0 = argv[0];			/* for error messages */
+X    chunk_size = 0;			/* if it stays zero, default later */
+X    strncpy (chunk_prefix, DFL_CHUNK_PREFIX, sizeof (chunk_prefix));
+X
+X    for (i = 1; i < argc; i++) {
+X	register char *argi = argv[i];
+X	if (argi[0] == '-') {
+X	    switch (argi[1]) {
+X		case '\0':	    /* '-' as file name arg means use stdin */
+X		    usestdin = 1;
+X		    break;
+X		case 'b':
+X		    chars = 1;
+X		    break;
+X		default:
+X		    if (!isdigit(argi[1])) {
+X			usage ();
+X			exit (1);
+X		    }
+X		    chunk_size = atoi(&argi[1]);
+X		    if (chunk_size <= 0) {
+X			fprintf (stderr, 
+X"%s: chunksize must be positive integer\n", argv[0]);
+X			exit (1);
+X		    }
+X		    break;
+X	    }
+X	} else
+X	    break;		/* from "for" loop */
+X    }
+X    if (!usestdin && i < argc) {
+X	if (freopen (argv[i], "r", stdin) == NULL) {
+X	    char buf[BUFSIZ];
+X	    sprintf (buf, "%s: can't read %s", argv[0], argv[i]);
+X	    perror (buf);
+X	    exit (1);
+X	}
+X	i++;
+X    }
+X    if (i < argc)
+X	strncpy (chunk_prefix, argv[i], sizeof (chunk_prefix));
+X
+X    if (chunk_size == 0)    /* if it defaulted (went unspecified) */
+X	chunk_size = chars ? DFL_C_CHUNK_SIZE : DFL_L_CHUNK_SIZE;
+X    split (chars, chunk_size);
+X    return (0);
+X}
+X
+X/* print usage message */
+Xusage ()
+X{
+X    fprintf (stderr,
+X"usage: %s [-b] [-chunksize] [file [chunkprefix]]\n\
+X    -b means count bytes rather than lines\n\
+X    give file as - for stdin\n\
+X    chunksize defaults to %d for lines,  %d for chars\n\
+X    chunkprefix defaults to %s\n",
+X    argv0, DFL_L_CHUNK_SIZE, DFL_C_CHUNK_SIZE, DFL_CHUNK_PREFIX);
+X}
+X
+X
+X
+X
+EOF split.c
+if test 4012 -ne "`wc -c < 'split.c'`"
+then
+	echo 'shar: "split.c" CORRUPTED (not 4012 bytes)'
+fi
+fi ; : End of overwrite check
+: End of shell archive
+exit 0

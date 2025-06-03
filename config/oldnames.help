@@ -1,0 +1,58 @@
+
+NOTE: Answering TRUE to this question is not recommended!
+
+If you have old MLisp programs from an earlier version of Emacs you can use
+those programs with this version of Emacs by answering TRUE to this question.
+
+If you answer TRUE to this question then you will be able to load and run old 
+MLisp programs without modification.  However, it is better if you modify
+the old MLisp programs to run under this version of Emacs.
+
+The MLisp file compat.ml will be loaded during the execution of
+Globalpro.ml.  compat.ml enables compatibility with older MLisp programs.
+The names of several Emacs functions have been changed in Unipress Emacs
+Version 2.20.  compat.ml creates a synonym list which allows the old
+function names to call the new functions.
+
+The synonym list uses memory and it makes things very confusing since you will
+have two names for a lot of functions.  If you include the list now it will
+exist whether you make use of it or not.  You can avoid confusion and
+unnecessary use of memory in a couple of ways:
+
+1)  You can modify your MLisp program by hand to use the new function names.
+    This is the best way to get a old MLisp program to run.  The list
+    of function names that have changed can be found in the file compat.ml.
+    The format of compat.ml is:
+    (synonym-function	    "new-name"	    "obsolete-name")
+    You should change all occurrences of the "obsolete-name" to the 
+    "new-name."
+
+2)  You can load compat.ml and use the function replace-obsolete-names
+    to change all the occurences of the obsolete names to the new names.
+    This function will examine an old MLisp program in a buffer and convert
+    old function names to the new function names.    
+
+    To use the replace-obsolete-names facility you should visit your 
+    MLisp program in a buffer and load the file compat.ml by typing:
+
+	ESC-x load compat.ml
+
+    To begin converting your program, type:
+
+	ESC-x replace-obsolete-names
+
+    The function will search through your code and change any old function
+    names to the new function names used in V2.20 of Emacs.  When the function
+    has completed its conversion process, you can save the file and use it
+    with the new version of Emacs.
+
+3)  You can load maclib/compat.ml by hand only when you need it to run
+    an old MLisp program.  This way you only use the old function names when
+    you need them.
+    You can load compat.ml by typing into Emacs:  ESC-x load compat.ml.
+
+If you answer TRUE to this question, you will allow Emacs to always
+load compat.ml when it executes Globalpro.ml.  The default answer to
+this question is FALSE, i.e. do not allow Emacs to load compat.ml
+during startup.
+

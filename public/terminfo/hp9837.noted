@@ -1,0 +1,45 @@
+9837|hp9837|ite|9837ite|hp 9837,
+ am,	    # am  auto_right_margin	Terminal has automatic margins
+ xhp,	    # xs  ceol_standout_glitch  Standout not erased by overwriting
+ da,	    # da  memory_above		Display may be retained above screen
+ db,	    # db  memory_below		Display may be retained below screen
+ mir,	    # mi  move_insert_mode	Safe to move while in insert mode
+ cols#128,  # co  columns		Number of columns in a line
+ lines#47,  # li  lines			Number of lines on screen or page
+ lm#0,	    # lm  lines_of_memory	Lines of memory if > lines. 0 -> varies
+ cbt=\Ei,   # bt  back_tab		Back tab (P)
+ bel=^G,    # bl  bell			Audible signal (bell) (P)
+ cr=\r,	    # cr  carriage_return	Carriage return (P*)
+ tbc=\E3,   # ct  clear_all_tabs	Clear all tab stops (P)
+ clear=\E&a0y0C\EJ, # cl  clear_screen	Clear screen and home cursor (P*)
+ el=\EK,    # ce  clr_eol		Clear to end of line (P)
+ ed=\EJ,    # cd  clr_eos		Clear to end of display (P*)
+ hpa=\E&a%p1%dC, # ch  column_address	Set cursor column (PG)
+ cup=\E&a%p1%dy%p2%dC, # cm  cursor_address	Screen rel row#1 col#2 (PG)
+ cud1=\EB,  # do  cursor_down		Down one line
+ cub1=\b,   # le  cursor_left		Move cursor left one space
+ cuf1=\EC,  # nd  cursor_right		Non-destructive space (cursor right)
+ cuu1=\EA,  # up  cursor_up		Upline (cursor up)
+ dch1=\EP,  # dc  delete_character	Delete character (P*)
+ dl1=\EM,   # dl  delete_line		Delete line (P*)
+ smir=\EQ,  # im  enter_insert_mode	Insert mode (enter);
+ smso=\E&dB, # so  enter_standout_mode	Begin stand out mode
+ smul=\E&dD, # us  enter_underline_mode	Start underscore mode
+ sgr0=\E&d@, # me  exit_attribute_mode	Turn off all attributes
+ rmir=\ER,  # ei  exit_insert_mode	End insert mode
+ rmso=\E&d@, # se  exit_standout_mode	End stand out mode
+ rmul=\E&d@, # ue  exit_underline_mode	End underscore mode
+ if=/usr/lib/tabset/9837, # if  init_file   Name of file containing is
+ il1=\EL,   # al  insert_line		Add new blank line (P*)
+ kbs=\b,    # kb  key_backspace		Sent by backspace key
+ kcud1=\EB, # kd  key_down		Sent by terminal down arrow key
+ khome=\Eh, # kh  key_home		Sent by home key
+ kcub1=\ED, # kl  key_left		Sent by terminal left arrow key
+ kcuf1=\EC, # kr  key_right		Sent by terminal right arrow key
+ kcuu1=\EA, # ku  key_up		Sent by terminal up arrow key
+ rmkx=\E&s0A, # ke  keypad_local	Out of "keypad transmit" mode
+ smkx=\E&s1A, # ks  keypad_xmit		Put terminal in "keypad transmit" mode
+ vpa=\E&a%p1%dY, # cv  row_address	Vertical position absolute(set row)(PG)
+ ind=\n,    # sf  scroll_forward	Scroll text up (P)
+ hts=\E1,   # st  set_tab		Set a tab in all rows, current column
+ ht=\t,	    # ta  tab			Tab to next 8 space hardware tab stop

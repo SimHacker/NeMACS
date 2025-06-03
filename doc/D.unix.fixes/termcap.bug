@@ -1,0 +1,106 @@
+From sunrise!allegra!ucbvax!GALLAHER@RU-BLUE.ARPA Sat Nov 10 20:13:41 1984
+Received: by unipress.uucp (3.346/3.14)
+	id AA00810; 10 Nov 84 20:12:30 EST (Sat)
+Received: by sunrise.uucp (3.346/3.14)
+	id AA09418; 8 Nov 84 02:08:39 EST (Thu)
+Received: from RU-BLUE.ARPA (ru-blue.ARPA.ARPA) by UCB-VAX.ARPA (4.24/4.31)
+	id AA04977; Wed, 7 Nov 84 18:31:48 pst
+Resent-Message-Id: <8411080231.AA04977@UCB-VAX.ARPA>
+Return-Path: <unix-wizards-request@BRL-TGR.ARPA>
+Received: from BRL-TGR by RU-BLUE.ARPA with TCP; 5 Nov 84 20:43:40 EST
+Received: from brl.arpa by BRL-TGR.ARPA id a029239; 5 Nov 84 20:16 EST
+Received: from ucb-vax.arpa by BRL-AOS.ARPA id a012639; 5 Nov 84 20:14 EST
+Received: by UCB-VAX.ARPA (4.24/4.39)
+	id AA13179; Mon, 5 Nov 84 16:38:51 pst
+From: sunrise!BERKELEY!allegra!ucbvax!ucdavis!chico.cche
+Received: by harpo.DAVIS (4.12/4.7) id AA01079; Mon, 5 Nov 84 12:51:58 pst
+Received: by chico.DAVIS (4.12/4.7) id AA08767; Mon, 5 Nov 84 12:49:30 pst
+Date: Mon, 5 Nov 84 12:49:30 pst
+Message-Id: <8411052049.AA08767@chico.DAVIS>
+To: 4bsd-bugs@BERKELEY.ARPA, Unix-Wizards@BRL.ARPA
+Resent-Date: 7 Nov 84 21:32:24 EST
+Resent-From: Mike Gallaher <sunrise!allegra!ucbvax!Gallaher@RU-BLUE.ARPA>
+Resent-To: allegra!sunrise!unipress!mg@BERKELEY.ARPA
+Status: R
+
+Subject: Truly obscure bug in termcap
+Index:	usr.lib/termlib/termcap.c 4.2BSD
+
+Description:
+	Programs which use termcap core dump under certain circumstances.  A
+	termcap entry which contains a tc= field not terminated by a colon will
+	occasionally result in a core dump.  Other less visible errors probably
+	also occur.
+Repeat-By:
+	The program and script below will detect the bug 
+========================================================================
+/*	tcaptest.c
+		detect obscure bug in Bill Joy's termcap
+		(not Mark Horton's termlib)
+*/
+main()
+{
+	register int res;
+	char tbuf[1024];
+	int colon = ':';
+
+	res = tgetent(tbuf, "bad");
+	if(res != 1)
+		printf("tgetent returns %d\n", res);
+	if(colon != ':')
+		printf("You've got the bug\n");
+	else printf("No bug found here!\n");
+}
+/*	end of tcaptest.c */
+:	Bourne shell script to test /etc/termcap reader routine
+:	replace 'yourterm' by your favorite TERM value
+:	I hear that some systems name the library 'termcap'
+:		adjust the compile accordingly
+cc -O -o tcaptest tcaptest.c -ltermlib
+:	note that the test program will fail if TERMCAP has a terminal ':'
+:	or begins with '/'.
+TERMCAP='BD|bad:tc=yourterm'
+TERM=bad
+export TERM TERMCAP
+tcaptest
+:	end of script
+========================================================================
+Fix:
+	Two solutions (I recommend both):
+	1)	The following patch is from a 2.8bsd source.  The 4.2 source
+		looks the same as far as I could see.
+
+		*** termcap.c	Sat Sep 13 13:59:44 1980
+		--- termcapa.c	Fri Nov  2 14:41:07 1984
+		***************
+		*** 134,140
+  				return(1);
+  			strcpy(tcname,p+3);
+  			q = tcname;
+		! 	while (q && *q != ':')
+  				q++;
+  			*q = 0;
+  			if (++hopcount > MAXHOP) {
+
+		--- 134,140 -----
+  				return(1);
+  			strcpy(tcname,p+3);
+  			q = tcname;
+		! 	while (*q && *q != ':')
+  				q++;
+  			*q = 0;
+  			if (++hopcount > MAXHOP) {
+
+	2)	The following command should make sure every line
+		in /etc/termcap which contains a tc field ends with
+		a colon.
+
+		sed '/:tc=[^:]$/s/$/:/' /etc/termcap
+
+========================================================================
+	From the dumb terminal of
+	Hugh Everett			Phone:	(916) 752-7458
+	Computer Center
+	U. C. Davis			Uucp:	ucbvax!ucdavis!cche
+	Davis, Ca. 95616
+

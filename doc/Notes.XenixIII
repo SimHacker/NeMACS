@@ -1,0 +1,158 @@
+Building V2.10 on IBM Xenix 1.0 for IBM-PC/AT
+
+NOTE:  Unipress does not support Emacs on Xenix System III, of which IBM Xenix
+1.0 is a derivative.  We support it only on later System V derivatives.  One of
+the major reasons for this policy is that the System III compiler has too many
+problems in compiling large programs such as Emacs.  If you have such a Xenix
+system, we strongly urge you to upgrade to the latest System V-derived version
+that you can find.
+
+There are some problems with many of the Xenix utilities that arise
+because they were not built as large model programs, and have improper
+casts of null pointers, etc.  Some such  problems are listed below,
+along with a patch to make that reduces the number of times it runs out of
+memory.
+
+The Emacs Makefile is too big for the Xenix make utility to fit into its
+internal tables.  To use it, you must first run the 'mf' script, which
+filters out the unnecessary parts into a new file called 'makefile'.
+Make will use makefile in preference to Makefile, so you can then
+just type 'make' without doing anything else special.  If you modify
+the Makefile after that, you should make sure you change 'Makefile'
+and then run mf again to create a new 'makefile'.
+----------------------------------------------------------------------
+From columbia!seismo!gatech!medstar!robin Sat Aug  3 01:39:11 EDT 1985
+Newsgroups: net.unix-wizards,net.micro.pc
+Subject: Xenix Make patch
+Message-ID: <191@medstar.UUCP>
+Date: 2 Aug 85 19:09:11 GMT
+Xref: topaz net.unix-wizards:2922 net.micro.pc:1874
+
+This patch to /bin/make will reduce the number of times that an "Out of
+Memory" error occurs.
+
+cp /bin/make /bin/make-
+adb -w /bin/make -
+*$x
+*?m 3f 0 ffff
+*3f:30?w 4000		/* 5000 = 4000 */
+*$q
+
+-robin
+----
+Robin Cutshaw
+uucp:   ...!{akgua,gatech}!medstar!robin
+
+
+
+
+
+
+From topaz!sommers Tue Dec 17 16:57:15 1985
+From: topaz!sommers (Mamaliz @ The Soup Kitchen)
+Subject: Undoc function in xenix C
+
+
+brkctl(int,long,char far *)
+
+#include <brk.h>
+
+brk.h has a list of allowed arguments for the int (init, grow, etc).
+
+int -- command
+long -- size
+char far * -- to grow particular segments...this was confusing, you give
+it the results of something else usually (I figure you would know).
+... you would initialize a segment by passing "far NULL".
+
+
+From unirot!caip!seismo!rlgvax!hadron!netexa!rfrye Mon Mar 17 21:52:12 1986
+Return-Path: <unirot!caip!seismo!rlgvax!hadron!netexa!rfrye>
+Received: by unipress.uucp (2.0/SMI-2.0)
+	id AA20544; Mon, 17 Mar 86 21:52:07 est
+Date: Mon, 17 Mar 86 21:52:07 est
+From: unirot!caip!seismo!rlgvax!hadron!netexa!rfrye
+Message-Id: <8603180252.AA20544@unipress.uucp>
+To: mg
+Status: R
+
+Article 1211 of net.unix:
+Path: unirot!caip!seismo!rlgvax!hadron!netexa!rfrye
+>From: rfrye@netexa.UUCP (Rob Frye)
+Newsgroups: net.unix,net.unix-wizards
+Subject: Re: XENIX System V Release 2.0 for PC/AT Problems in Device Driver Installation
+Message-ID: <142@netexa.UUCP>
+Date: 14 Mar 86 21:13:40 GMT
+References: <381@weitek.UUCP>
+Distribution: na
+Organization: NetExpress, Inc., Vienna, VA
+Lines: 63
+Xref: unirot net.unix:1211 net.unix-wizards:1575
+
+> I am trying to add a device driver to XENIX System V on an IBM PC/AT.
+> I have run into several problems.  
+> 
+> Problem 1)  The most serious problem is that 
+> when I load in any code, even irrelevant code which would never be 
+> referenced by any other routine, PS stops working.
+...
+> boot
+> :/usr/sys/conf/xenix		{This is the new xenix}
+> 
+> Then after some initialization, we are in the new XENIX.
+> Now, ps gives the following message.
+> 
+> # ps
+>    PID TTY TIME COMMAND
+> ps: seek error
+> #
+
+If indeed you just typed "ps", then the answer is simple: ps opens up
+/xenix to get at the namelist [which is one reason you NEVER strip
+the kernel executable] so it can do the correct open and lseek on
+/dev/kmem to actually read the current process table.  If you are
+not using /xenix as your kernel, then you need to do "ps -n filename";
+ie, "ps -n /usr/sys/conf/xenix" so it can do the right thing...
+
+> Problem 2)  make space.o fails.  The cc compiler complains that it is out
+> of heap space.  This is true even if no changes have been made to space.c.
+
+Microsoft's C compiler has a few interesting bugs.  See if you have the
+undocumented "hdr" and "fixhdr" commands -- they are very usefull and give
+a decent "usage" with no args.  If so, "fixhdr" the stack size on the
+various /lib/cp? executables.  Unfortunately, I can't remember the lowest
+stack size that is useful yet increases the "heap space".  Also, some
+files have preprocessor problems that can be gotten around via:
+# cc -P file.c
+# mv file.i tmp.c
+# cc -c tmp.c
+Other bugs are an unresolved one creating wrong indirect small-model code under
+bizarre conditions that have never been unraveled, but it IS repeatable
+[we have to compile 1 particular process under an older compiler and
+neither they nor we know why, but everything else tried fails], and various
+large-model addressing problems which will be fixed ADNRS.
+
+> Problem 3)  The ld command described above does not appear to recognize 
+> ../io/lib_io.stubs as a library routine ...
+
+[Sorry, my source machine is currently unavailable to check this, but...]
+I think you might have an improper lib_io.stubs -- make sure it is a
+proper archive file via "ar" and "ranlib".  Beyond that, I'm no help.
+
+> Problem 4)  The ld command is not completely documented...
+
+Isn't Xenix fun?  Worse yet, I've found some commands that are completely
+undocumented (hdr/fixhdr) and some that the doc is WRONG.
+
+Robin Cutshaw, are you still on the net?  Do you have any better info?
+-- 
+--->
+--
+"You can Telenet, but you can't tell it much."
+
+				Rob Frye, NetExpress Inc.
+				{seismo,rlgvax}!hadron!{netex,netexa}!rfrye
+
+
+
+

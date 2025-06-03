@@ -1,0 +1,336 @@
+% D.news/viewport.ps	maintains frame for Emacs paint-mode
+%
+%		Copyright (c) 1988 UniPress Software, Inc.
+% 
+% ViewPort  	subclass of DefaultWindow.  A ViewPort is associated with every
+% 		View (or subclass of View) object.  A ViewPort sends messages
+% 		to the View object.  
+%		The ViewPort provides the canvas on which the view renders the
+% 		contents of the buffer, and presents the result to the user.
+%		It also handles user input, performing local editing operations
+% 		such as object selection, control panels, dialog boxes, etc.
+%		Input "devices" such as panel controls and scroll bars send
+% 		messages to the View, which responds by doing something to the
+% 		object or to the way it is presented in the viewport.
+%
+systemdict /Item known not { (NeWS/liteitem.ps) run } if
+
+/DraggableItem where {pop} { (animate.ps) runns } ifelse
+/ControlPanel where {pop} { (newspanel.ps) runns } ifelse
+
+/ViewPort DefaultWindow dictbegin
+    /WView	    null    def	    % view that is drawing in this window
+
+    /panel	    null    def
+    /PanelX	    0	    def
+    /PanelY	    0	    def
+    /PanelHeight    40	    def
+    /PanelWidth	    0	    def
+
+    /IconItem	    null    def
+    /ThrowableIcon? true    def
+
+
+    /PaintClient {
+	0 strokecanvas
+    } def
+
+dictend
+classbegin
+    /setview {
+	/WView exch def
+	panel null ne {
+	    WView { /Client exch def} panel send
+	} if
+	/getname WView send
+	% we assume that no view will have more than one window
+	windict exch self put
+    } def
+    /destroy {
+	/unmap super send
+	/window-destroyed WView send
+	panel null ne { /destroy panel send } if
+    } def
+
+    /pop-to-buffer { /pop-to-buffer WView send } def
+    /delete-buffer { /delete-buffer WView send } def
+
+    %----------------------------------------------------------------------
+    % Control panel operations
+    %----------------------------------------------------------------------
+
+    /CreatePanel {
+	/panel FrameCanvas /new ControlPanel send def
+	PanelX PanelY PanelWidth PanelHeight	/reshape panel send
+	WView { /Client exch def } panel send
+%  	DefineControlPanel
+ 	/Show panel send
+ 	/paint panel send
+    } def
+
+    /DefineControlPanel {
+	{
+	    /Repaint {
+		/NotifyUser { /draw-buffer Client send } def
+	    } button
+
+	    /Print {
+		/NotifyUser { /print-buffer Client send } def
+	    } button
+
+	    /Next {
+	    } button
+	    /Previous {
+	    } button
+	} panel send
+    } def
+
+    % Running the frame event manager in a different process group keeps errors
+    % incurred by it from killing other innocent processes.
+    % 
+    /ForkFrameEventMgr {
+	{ newprocessgroup
+	   /ForkFrameEventMgr super send
+	} fork pop
+    } def
+
+    %----------------------------------------------------------------------
+    % Frame and client canvas operations
+    %----------------------------------------------------------------------
+
+    /CreateClientCanvas {
+	/CreateClientCanvas super send
+    } def
+
+    /CreateFrameMenu {
+	/CreateFrameMenu super send
+	0 (Pop to buffer) { /pop-to-buffer ThisWindow send } /insertitem FrameMenu send
+	0 (Delete buffer) { /delete-buffer ThisWindow send } /insertitem FrameMenu send
+    } def
+
+    /ShapeClientCanvas {
+	/ShapeClientCanvas super send
+	ClientCanvas setcanvas
+	gsave
+	clippath pathbbox
+
+	3 index BorderLeft add /PanelX exch def
+	1 index /PanelWidth exch def
+	PanelHeight sub	dup BorderBottom add    /PanelY exch def
+	rectpath
+	ClientCanvas reshapecanvas
+ 
+  	panel null eq { CreatePanel } if
+
+	grestore
+    } def
+ 
+    /PaintFrame {
+	/PaintFrame super send
+	panel null ne { /paint panel send } if
+	FrameCanvas setcanvas
+    } def
+
+    %----------------------------------------------------------------------
+    % Frame controls
+    %----------------------------------------------------------------------
+    % In order to add a new control to the frame canvas, we must define our
+    % own versions of the following methods:
+    %	CreateFrameControls, PaintFrameControls, MoveFrameControls, and
+    % 	CreateFrameInterests
+    % 	
+    /CreateFrameControls {	% - => - (Create frame controls)
+    gsave
+
+	/CreateFrameControls super send
+	FrameCanvas setcanvas
+        /FramePeelControl FrameCanvas newcanvas def
+	0 0 BorderLeft BorderBottom rectpath FramePeelControl reshapecanvas
+	FramePeelControl begin
+	    /Transparent false def
+	    /Mapped true def
+	    /EventsConsumed /AllEvents def
+	end
+
+    grestore
+    } def
+
+    /PaintFrameControls { % - => - (Paint frame control areas)
+	/PaintFrameControls super send
+	gsave
+	    FramePeelControl setcanvas 0 0 moveto /stretchSW showicon
+	grestore
+    } def
+
+    /MoveFrameControls { % - => - ([Re]set frame control shapes)
+	/MoveFrameControls super send
+	gsave
+	    FramePeelControl setcanvas
+	    0 0 movecanvas
+	grestore
+    } def
+
+    /CreateFrameInterests {
+	/CreateFrameInterests super send
+	FrameInterests begin
+	    /FramePeelEvent
+	        PointButton /PeelIcon
+	        DownTransition FramePeelControl eventmgrinterest def
+	end
+    } def
+
+    %----------------------------------------------------------------------
+    % view icon operations
+    %----------------------------------------------------------------------
+
+    /close { Iconic? not { flipiconic } if } def
+
+    /open { Iconic? { flipiconic } if } def
+
+    /PeelIcon {
+    	gsave
+
+	/IconItem ParentCanvas /new ThrowableItem send def
+	ParentCanvas setcanvas
+	% /move forces the item to create its canvas
+	GetCanvas getcanvaslocation	/move IconItem send
+	TargetItem IconItem ne {
+	    {
+		% if Item has hit a target, do the appropriate thing and return
+		% false indicating that the animation should stop
+		% 
+		/checktarget {
+		    TargetItem null ne {
+			/bbox TargetItem send
+			/bbox self send
+			rectsoverlap
+			dup
+			{
+			    /print-buffer Client send
+			    /zap self send
+			} if
+			not
+		    } {
+			true
+		    } ifelse
+		} def
+	    } IconItem send
+
+	    [	/erasepage cvx 0 0 
+		/moveto cvx
+		% /clip /showicon cvx
+		/clippath cvx /pathbbox cvx
+		/points2rect cvx
+		/initgraphics cvx
+		2 /div cvx
+		/scale cvx
+		/translate cvx
+		IconCanvas /imagecanvas cvx
+	    ] cvx
+	    { /PaintItem exch def } IconItem send
+	    WView { /Client exch def } IconItem send
+	} if
+		
+	/StartItem IconItem send
+	/paint IconItem send
+	/throw IconItem send
+	grestore
+    } def
+
+    /CreateIconMenu {
+	/CreateIconMenu super send
+	0 (Pop to buffer) { /pop-to-buffer ThisWindow send } /insertitem IconMenu send
+	0 (Delete buffer) { /delete-buffer ThisWindow send } /insertitem IconMenu send
+    } def
+
+    /CreateIconCanvas {
+	/IconCanvas ParentCanvas newcanvas def
+	/xcurs /xcurs_m IconCanvas setstandardcursor
+    } def
+    /CreateIconControls {	% - => - (Create icon controls)
+    gsave
+
+	IconCanvas setcanvas
+        /PeelControl IconCanvas newcanvas def
+	0 0 BorderLeft BorderBottom rectpath PeelControl reshapecanvas
+	PeelControl begin
+	    /Transparent false def
+	    /Mapped true def
+	    /EventsConsumed /AllEvents def
+	end
+
+    grestore
+    } def
+
+    /PaintIconControls { % - => - (Paint icon control areas)
+    gsave
+	PeelControl setcanvas
+	PeelControl canvastotop
+	0 0 movecanvas
+	0 0 moveto /stretchSW showicon
+    grestore
+    } def
+
+    /CreateIconInterests {
+	/CreateIconInterests super send
+	FrameInterests begin
+	    /IconPeelEvent
+		PointButton /PeelIcon
+		DownTransition PeelControl eventmgrinterest def
+	end
+    } def
+    /ShapeIconCanvas {
+	gsave
+	ParentCanvas setcanvas
+	0 0 translate 
+	0 0 IconWidth IconHeight IconFont fontheight 3 add add rectpath
+	IconCanvas reshapecanvas
+	grestore
+    } def
+    /PaintIcon { % - => - (Paint icon canvas)
+	gsave
+        IconCanvas setcanvas
+        IconImage null eq {
+	    IconFillColor fillcanvas IconBorderColor strokecanvas
+        } {
+            IconFillColor fillcanvas IconBorderColor setcolor
+            0 0 moveto IconImage showicon
+        } ifelse
+        PaintIconLabel
+	PaintIconControls
+        % send a WindowEvent!
+	grestore
+    } def
+    /PaintIconLabel { % - => - (Paint icon text label)
+	gsave
+	IconTextColor setcolor IconFont setfont
+	IconWidth 2 div IconHeight 3 add moveto IconLabel cshow
+	IconBorderColor strokecanvas
+	grestore
+    } def
+
+classend def
+
+/TargetItem null def
+/CreateTarget {
+    % if there is no target item yet, let's be it!
+    TargetItem null eq {
+	framebuffer /new ThrowableItem send
+	/TargetItem exch store
+	{
+	    /PaintItem {
+		erasepage 0 setshade
+		0 0 moveto
+		/paper showicon
+		3 53 moveto
+		ItemFont setfont
+		(PRINTER) show
+	    } def
+	    0 700 move
+	    paint
+	    StartItem
+	} TargetItem send
+    } if
+} def
+CreateTarget
+

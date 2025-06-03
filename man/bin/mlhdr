@@ -1,0 +1,28 @@
+#!/bin/sh
+
+if [ $1 = "-n" ]
+   then nflag=1 ; shift
+   else nflag=0
+fi
+
+for file in $*
+   do 	if [ $nflag = 1 ]
+	   then echo '.TI "'`basename $file`'"'
+		echo '.nf'
+	fi
+
+	awk '/^[ 	]*[^;\n]/ {exit} \
+	     /^[ 	]*;[ 	]*HISTORY/ {exit} \
+	     /^[ 	]*;[ 	]*-----*/ {next} \
+	     {print}' < $file |\
+	sed 's/^[ 	]*;\(.*\)/\1/' |\
+
+	if [ $nflag = 1 ]
+	   then	sed 's/^\./\\\&\./;s/\\/\\\\/g'
+	        echo '.fi'
+	   else cat
+	fi
+
+   done
+ 
+

@@ -1,0 +1,2219 @@
+/usr/emacs/master/src/D.unix/vmin.c
+main ()248
+/usr/emacs/master/src/D.unix/ttymodes.c
+StopHandler (sig)3605
+SetTty ()3823
+RstTty ()5386
+ResumeTty ()5645
+SetTtyForShell (sh)6829
+UnSetTtyForShell (sh)7040
+TtyStopWorks ()7219
+TtyPend(fd)7711
+TtyScreenSize (lp, wp)9022
+SetBlkRead (fd)9629
+SetTimedRead (fd, to)9768
+SetNonBlkRead (fd)9907
+SetBlkRead (fd)10067
+SetTimedRead (fd,to)10225
+SetNonBlkRead (fd)10278
+IntFunc (BaudRate, baud_rate);10376
+InitTty ()10487
+/usr/emacs/master/src/D.unix/ttylock.c
+LockTty ()2357
+UnlockTty ()3627
+/usr/emacs/master/src/D.unix/telldir.c
+extern long	lseek();201
+telldir( dirp )228
+/usr/emacs/master/src/D.unix/system.c
+extern char    *ctime ();2861
+extern char    *getlogin ();2887
+extern time_t   time ();2916
+FromLogin (what)2986
+IntFunc (CurrentNumericTime, (time_t) time ((time_t *) NULL));3447
+IntFunc (EmacsProcessId, getpid());3510
+StrFunc (ReturnSystemName, ConvertedSystemName);3546
+StrFunc (UsersFullName, FromLogin (FullName));3595
+StrFunc (UsersLoginName, FromLogin (LoginId));3642
+IntFunc (UsersID, getuid ());3724
+StrFunc (ReturnTtyName, TtyDeviceName);3754
+Getenv ()3821
+Putenv ()4158
+StrFunc (GetTerminalType, TermTypeName);4853
+GetRealTerminalType ()4902
+CurrentTimezone ()5148
+CurrentTime ()6018
+ModeTime ()6655
+extern char    *getenv ();7693
+NonIntShellName ()7738
+IntShellName ()8027
+ShellUsesNewLineDisc (s)8372
+NonIntShellOpts ()8922
+IntShellOpts ()9062
+InitSysDep ()9181
+/usr/emacs/master/src/D.unix/syncproc.c
+ExecBfp (buffer, display, input, erase, command)2145
+ReadPipe (fd, display)3522
+FilterThroughp (n, command)4130
+FilterRegion ()5032
+FastFilterRegion ()5492
+PushToShell ()6495
+PauseEmacs ()8264
+ReturnToShell ()8621
+StartSyncProcess ()8847
+InitProc ()9667
+/usr/emacs/master/src/D.unix/sleep.c
+int             (*sigset ()) ();279
+sleep (n)507
+sleepx ()1181
+/usr/emacs/master/src/D.unix/signal.c
+char           *SIG_names[] = {	/* descriptive (?) names of signals */981
+fatal_handler (signum)2100
+InitSig ()3487
+/usr/emacs/master/src/D.unix/sigchild.c
+child_sig ()957
+/usr/emacs/master/src/D.unix/seekdir.c
+extern long	lseek();201
+seekdir( dirp, loc )244
+/usr/emacs/master/src/D.unix/readdir.c
+extern char	*strncpy();241
+extern int	read(), strlen();265
+readdir( dirp )434
+/usr/emacs/master/src/D.unix/pchan.c
+extern PROCESS_BLK *GetBufProc ();2427
+extern PROCESS_BLK *find_process ();2462
+char           *RAddr ();3009
+pty (ptyv)3629
+create_process (command)4907
+fill_chan (chan, alrmtime)10654
+fill_chan (chan)10708
+send_chan (process)13769
+drain_chan (chan)13866
+kill_processes ()14854
+sig_process (signal, leader)15799
+EOTProcess ()17821
+send_char (process, c)18340
+PID (leader)18785
+InitChan ()19655
+QuitMpx ()20554
+SuspendMpx ()20825
+ResumeMpx ()20927
+AttachSocket (maskp)21059
+StartTtyAccept ()22633
+BuildEIPCbuf (s)24553
+RAddr (ip)25904
+/usr/emacs/master/src/D.unix/opendir.c
+extern char	*malloc();305
+extern int	open(), close(), fstat();328
+opendir( filename )388
+/usr/emacs/master/src/D.unix/mchan.c
+extern PROCESS_BLK *GetBufProc ();1292
+extern PROCESS_BLK *find_process ();1327
+static          kbd_fd;		/* keyboard file descriptor, from extract() */1365
+static int      other_ans;		/* For other ioctl answer value(s) */1850
+create_process (command)2755
+find_channel (index)4697
+index_to_process (index)5095
+fill_chan (chan, alrmtime)6002
+fill_chan (chan)6035
+Take_msg (msg, index)9154
+send_chan (process)12868
+kill_processes ()13409
+BuildEIPCbuf (uid, index)13936
+sig_process (signal, leader)15440
+EOTProcess ()16172
+PID (leader)16768
+InitChan ()17256
+QuitMpx ()18853
+SuspendMpx ()19011
+ResumeMpx ()19658
+InitChan ()20375
+/usr/emacs/master/src/D.unix/kchan.c
+extern PROCESS_BLK *GetBufProc ();2503
+extern PROCESS_BLK *find_process ();2538
+PipeOpen ()4231
+PipeClose (index)4411
+create_process (command)4798
+find_channel (index)6992
+index_to_process (index)7388
+fill_chan (chan, alrmtime)8206
+fill_chan (chan)8253
+send_chan (process)11710
+kill_processes ()12650
+sig_process (signal, leader)13098
+EOTProcess ()13872
+PID (leader)14122
+AttachPipe ()14596
+BuildEIPCbuf ()14999
+make_named_pipes ()16606
+QuitMpx ()17109
+SuspendMpx ()17310
+ResumeMpx ()17520
+InitChan ()17764
+/usr/emacs/master/src/D.unix/jobs.c
+static int      (*sigfuncs[32]) ();869
+int             sigcatch ();905
+sigset (signo, f)) ()954
+int             (*f) ();999
+sigsys (signo, f)) ()1407
+int             (*f) ();1452
+sigignore (signo)) ()1825
+sighold (signo)2144
+sigrelse (signo)2225
+sigcatch (signo)2718
+sigpause (signo)3383
+/usr/emacs/master/src/D.unix/getwd.c
+concatl (d, l, s1, s2)721
+getwd (wdir)2074
+getwd (dir)3993
+/usr/emacs/master/src/D.unix/fillchan.c
+fill_chan (chan, alrmtime)6049
+AttachEIPC (&ichans);	/* check for a new EIPC connection */9426
+/usr/emacs/master/src/D.unix/file.c
+file_exists (name)2049
+file_isdir (name)2190
+file_modtime (name)2384
+file_size (name)2713
+file_error (name, message)2912
+home_dir ()3149
+user_memfile (buf)3346
+tty_name (buf)3877
+file_mkdir (name)4398
+file_rmdir (name)4732
+file_leaf_name (s)5110
+/usr/emacs/master/src/D.unix/closedir.c
+extern void	free();198
+extern int	close();218
+closedir( dirp )244
+/usr/emacs/master/src/mlarith.c
+plusplus ()3068
+minusminus ()3424
+OPNAME()\3902
+AsgOp (plusequal, +=);4158
+AsgOp (minusequal, -=);4181
+AsgOp (timesequal, *=);4205
+AsgOp (divequal, /=);4229
+AsgOp (modequal, %=);4251
+AsgOp (andequal, &=);4273
+AsgOp (orequal, |=);4295
+AsgOp (xorequal, ^=);4316
+AsgOp (lshiftequal, <<=);4338
+AsgOp (rshiftequal, >>=);4364
+bitnot ()4467
+bitand ()4652
+bitor ()4954
+max ()5206
+min ()5497
+questcolon ()5833
+plus ()6016
+not ()6208
+minus ()6284
+times ()6550
+divide ()6739
+mod ()7055
+shiftleft ()7368
+shiftright ()7566
+and ()8015
+or ()8433
+xor ()8637
+CompareSetup ()9124
+CompareReturn (val)10753
+equal ()10978
+notequal ()11061
+less ()11147
+lessequal ()11228
+greater ()11315
+GreaterEqual ()11399
+InitArith ()11486
+/usr/emacs/master/src/mlarith.c
+plusplus ()3068
+minusminus ()3424
+OPNAME()\3902
+AsgOp (plusequal, +=);4158
+AsgOp (minusequal, -=);4181
+AsgOp (timesequal, *=);4205
+AsgOp (divequal, /=);4229
+AsgOp (modequal, %=);4251
+AsgOp (andequal, &=);4273
+AsgOp (orequal, |=);4295
+AsgOp (xorequal, ^=);4316
+AsgOp (lshiftequal, <<=);4338
+AsgOp (rshiftequal, >>=);4364
+bitnot ()4467
+bitand ()4652
+bitor ()4954
+max ()5206
+min ()5497
+questcolon ()5833
+plus ()6016
+not ()6208
+minus ()6284
+times ()6550
+divide ()6739
+mod ()7055
+shiftleft ()7368
+shiftright ()7566
+and ()8015
+or ()8433
+xor ()8637
+CompareSetup ()9124
+CompareReturn (val)10753
+equal ()10978
+notequal ()11061
+less ()11147
+lessequal ()11228
+greater ()11315
+GreaterEqual ()11399
+InitArith ()11486
+/usr/emacs/master/src/mlarith.c
+plusplus ()3068
+minusminus ()3424
+OPNAME()\3902
+AsgOp (plusequal, +=);4158
+AsgOp (minusequal, -=);4181
+AsgOp (timesequal, *=);4205
+AsgOp (divequal, /=);4229
+AsgOp (modequal, %=);4251
+AsgOp (andequal, &=);4273
+AsgOp (orequal, |=);4295
+AsgOp (xorequal, ^=);4316
+AsgOp (lshiftequal, <<=);4338
+AsgOp (rshiftequal, >>=);4364
+bitnot ()4467
+bitand ()4652
+bitor ()4954
+max ()5206
+min ()5497
+questcolon ()5833
+plus ()6016
+not ()6208
+minus ()6284
+times ()6550
+divide ()6739
+mod ()7055
+shiftleft ()7368
+shiftright ()7566
+and ()8015
+or ()8433
+xor ()8637
+CompareSetup ()9124
+CompareReturn (val)10753
+equal ()10978
+notequal ()11061
+less ()11147
+lessequal ()11228
+greater ()11315
+GreaterEqual ()11399
+InitArith ()11486
+/usr/emacs/master/src/fileio.c
+extern time_t	time();		/* time of day function */4833
+extern long	lseek();4883
+char	*RelativeFN();		/* Convert file name to current directory4904
+char	*ConcoctName();5016
+static Umask;			/* the current umask() */5085
+int AskAboutBufferNames;	/* If true(the default) Emacs will ask5167
+VisitFile(fn, CreateNew, WindowFiddle)6412
+readfile(fn, erase, CreateNew)10471
+WriteFile(fn, AppendIt)12577
+InitFIO()16180
+/usr/emacs/master/src/Ed.c
+/usr/emacs/master/src/abbrev.c
+hash(s)3662
+lookup(table, name, h)3926
+define(table, abbrev, phrase, proc)4272
+register unsigned int  h = hash(abbrev);4413
+locate_abbrev(name)5176
+DefineGlobalAbbrev()6046
+DefineLocalAbbrev()6227
+DefineHookedGlobalAbbrev()6488
+DefineHookedLocalAbbrev()6594
+DefineAbbrev(table, s, EProc)6834
+TestAbbrevExpand()7647
+AbbrevExpand()8259
+UseAbbrevTable()10010
+register ABBREVTABLE *p = locate_abbrev(getstr(TRUE, ": use-abbrev-table "));10029
+WriteAbbrevs(f,table)10441
+ListAbbrevs()10745
+WriteAbbrevFile(fn)11678
+WriteAbbrevFileCommand()12041
+register char *fn = getstr(FALSE, ": write-abbrev-file ");12068
+ReadAbbrevs(s)12275
+ReadAbbrevFile()13063
+QuietlyReadAbbrevFile()13183
+CheckAbbrevWrite()13393
+AbbrevExpansion()13544
+CurrentLocalAbbrevTable()13804
+RemoveLocalAbbrevTable()14087
+InitAbbrev()14182
+/usr/emacs/master/src/abspath.c
+abspath(nm, buf)2752
+getwd(dir)5362
+FILE *popen();5414
+CHDIR(dirname)5746
+SaveAbs(fn)6423
+RelativeFN(ofn)6749
+WorkingDirectory()7064
+ConcoctName(fn, extension)7547
+fopenp(path, fn, fnb, mode)8719
+findfile(fn, fullname)9797
+int	     NotAbs = (*fn != '/');10077
+int          AddML = strcmp(".ml", fn + strlen(fn) - 3);10160
+PathOf()11902
+char *s = getstr(TRUE, ": path-of ");11913
+GetFileName(prompt)12623
+DoAuto(filename)13364
+AutoExecute()14016
+register BOUNDNAME *b = ProcArg(": auto-execute ");14055
+InitFName()14815
+/usr/emacs/master/src/autoload.c
+DefAutoload(routine, file, map, key)242
+/usr/emacs/master/src/bindings.c
+InitBind()470
+/usr/emacs/master/src/boundname.c
+ExecuteBound(p)1200
+InitBoundName()4032
+/usr/emacs/master/src/buffer.c
+InsertAt(n, c)3633
+InsCStr(s, n)4091
+DelFrwd(n, k)4697
+DelBack(n, k)5248
+GapTo(n)5855
+GapRoom(k)7517
+NewBf(name)8599
+register BUFFER *b = (BUFFER *) malloc(sizeof(*b));8628
+DelBuf(b)11292
+FindBf(name)12679
+SetBfp(p)12934
+SetBfn(name)14202
+EraseBf(b)14532
+AdjustMarkers()14840
+ToMark(m)15299
+SwitchToBuffer()15726
+PopToBuffer()15999
+TempUseBuffer()16204
+EraseBuffer()16370
+UseOldBuffer()16566
+DeleteBuffer()16798
+register int    bfn = getword(BufNames, ": delete-buffer ");16815
+ListBuffers()17791
+Initbf()			/* (DJH) allocate buffer list */19102
+/usr/emacs/master/src/casefiddle.c
+CaseFiddle(first, last, mode)705
+CaseWord(mode)1235
+CaseRegion(mode)1536
+CaseWordInvert()1806
+CaseWordUpper()1870
+CaseWordLower()1933
+CaseWordCapitalize()1996
+CaseRegionInvert()2064
+CaseRegionUpper()2132
+CaseRegionLower()2199
+CaseRegionCapitalize()2266
+InitCase()2327
+/usr/emacs/master/src/columns.c
+CalcCol()926
+register int p = ScanBf('\n', dot, -1);938
+ToCol(n)1503
+CurIndent()2020
+register int p = ScanBf('\n', dot, -1);2034
+/usr/emacs/master/src/common.c
+savestr(s)574
+shell()901
+/usr/emacs/master/src/compat.c
+IndentCProcedure()1420
+register int pos = search("^}", 1, dot - 3, 1);1441
+CompileIt()1984
+char *shell();2054
+InitCompat()2934
+/usr/emacs/master/src/config.c
+/usr/emacs/master/src/dbmanager.c
+FindSL(name)1532
+ExtendDatabaseSearchList()1778
+InsertionFunc(n)3154
+FetchDatabaseEntry()3474
+char *msg = ": fetch-database-entry (database) ";3601
+PutDatabaseEntry()4341
+char *key, *dbname = getstr(TRUE,": put-database-entry (database) ");4413
+RemoveDatabaseEntry()5659
+char *dbname = getstr(TRUE,": remove-database-entry (database) ");5728
+ListDatabases()6686
+InitDb()7338
+/usr/emacs/master/src/display.c
+newline()9285
+ReleaseLine(p)10475
+static LINE *PhysScreen[MScreenLength + 1];  /* the current (physical) 10727
+static LINE *DesiredScreen[MScreenLength + 1];	/* the desired (virtual)10816
+setpos(row, col)11148
+clearline(row)11959
+HighLine()12109
+hashline(p)12538
+calcM()14435
+CalcID(i, j, InsertsDesired)16666
+UpdateLine(old, new, ln)20364
+UpdateScreen(SlowUpdate)24985
+Ding()27248
+SitFor()27422
+InitTermType()28386
+putstring(str)30920
+blanks(n)31001
+writechars(start, end)31082
+DoDsp(SaveMiniBuf)31305
+DisplayStatistics()34559
+FullUpd()34966
+DumpMode(w, l)38137
+DumpMode(w, l)42498
+DumpStr(s, n, l, highlight)43557
+DumpBfl(n, l, w)44950
+DumpWin(Window, Line, CanMove)48251
+register int n = ToMark(Window->w_start);48419
+/usr/emacs/master/src/dsp.c
+int (*sigset()) ();1540
+StopHandler(sig)2021
+SetDsp()2183
+InitDsp()3612
+RstDsp()4043
+/usr/emacs/master/src/eipcname.c
+EIPCname(buf)563
+/usr/emacs/master/src/emacs.c
+int  DesScreenLength;              /* desired screen length (friedl)*/5762
+int  StartLine;	                   /* starting line number (friedl) */5866
+AbnormalTerminate()6044
+TimeLimit()6303
+Argc()6864
+Argv()7097
+main(argc, argv)7486
+FILE	*fopen();7529
+char	*ttyname(), *home, *term;7544
+ConfirmExit()26049
+quit(code, message)26747
+/usr/emacs/master/src/errlog.c
+char	*strcpy(), *malloc();1499
+DelErl()1571
+MakeErrTemplate(s, t)2376
+ParseErb(pos, limit)3396
+ParseErrorMessagesInRegion()5626
+NextErr()5990
+NextError()6427
+InitErrlog()6521
+/usr/emacs/master/src/filecmds.c
+time_t	time();			/* time of day function */4868
+char	*ConcoctName();4912
+MLModExist()5353
+ModExist()5554
+ModWrite()5860
+WriteThis()6468
+WriteFileExit()6850
+WriteModifiedFiles()6962
+ReadFile()7080
+InsertFile()7702
+UnlinkFile()8277
+FileExists()9265
+FileModtime()9687
+register char *fn = SaveAbs(GetFileName(": file-modtime "));9703
+WriteCurrentFile()9995
+WriteNamedFile()10556
+register char  *fn = GetFileName(": write-named-file ");10575
+AppendToFile()11135
+register char  *fn = GetFileName(": append-to-file ");11152
+CheckpointEverything()11572
+VisitFileCommand()12958
+ChangeCurrentFilename()13170
+InitFileCmds()13415
+/usr/emacs/master/src/filecomp.c
+GetFileName(prompt)2736
+ReadDir(dir)7121
+MarkDir(string)11739
+DirCompare(p1, p2)12778
+ShowChoices(msg)13063
+SplitPath(path, dir, file)14522
+/usr/emacs/master/src/filename.c
+abspath(nm, buf)2752
+getwd(dir)5362
+FILE *popen();5414
+CHDIR(dirname)5746
+SaveAbs(fn)6423
+RelativeFN(ofn)6749
+WorkingDirectory()7064
+ConcoctName(fn, extension)7547
+fopenp(path, fn, fnb, mode)8719
+findfile(fn, fullname)9797
+int	     NotAbs = (*fn != '/');10077
+int          AddML = strcmp(".ml", fn + strlen(fn) - 3);10160
+PathOf()11902
+char *s = getstr(TRUE, ": path-of ");11913
+GetFileName(prompt)12623
+DoAuto(filename)13364
+AutoExecute()14016
+register BOUNDNAME *b = ProcArg(": auto-execute ");14055
+InitFName()14815
+/usr/emacs/master/src/font.c
+CurrentEmacsFont()450
+ChangeEmacsFont()754
+InitFont()1812
+char  *p, lbuf[PATHLEN], *efont, *getenv();1825
+/usr/emacs/master/src/hook.c
+SetAmbiguousHook()912
+SetIncompleteHook()1283
+SetInvalidHook()1653
+SetErrorHook()1976
+SetAutoFillHook()2288
+SetBufferCreationHook()2650
+SetCheckpointHook()3030
+SetWriteFileHook()3370
+InitHook()3561
+/usr/emacs/master/src/keybind.c
+BindToKey()832
+register BOUNDNAME *b = ProcArg(": bind-to-key name: ");846
+ExtendedBindToKey()1844
+register BOUNDNAME *b = ProcArg(": extended-bind-to-key name: ");1866
+LocalBindToKey()2529
+register BOUNDNAME *b = ProcArg(": local-bind-to-key name: ");2548
+InitializeLocalMap()4011
+RebindRun(thing, keys, keylen, count)5991
+Rebind(oldmap, newmap)6682
+GlobalRebind()7356
+LocalRebind()7460
+RemoveBinding()7582
+RemoveLocalBinding()7872
+RemoveAllLocalBindings()8164
+DescribeKey()8520
+register char	   *key = getkey(CurrentGlobalMap, ": describe-key ");8560
+LocalBindingOf()10003
+register char       *key = getkey(CurrentGlobalMap, ": local-binding-of ");10046
+GlobalBindingOf()10546
+register char	    *key = getkey(CurrentGlobalMap, ": global-binding-of ");10590
+Describe1(b, keys, len, range)11180
+register char *s = KeyToStr(keys, len);11291
+DescribeBindings()11897
+InitKeyBind()12339
+/usr/emacs/master/src/keyboard.c
+int ThisCommand;		/* The value returned for (previous-command)4206
+GetTerminalType()5414
+ProcessKeys()6433
+GetChar()8528
+KeystrokeHistory ()10671
+ExecuteString()11083
+StartRemembering()11355
+StopRemembering()11608
+ExecStr(s, len)11902
+ExecuteKeyboardMacro()12464
+PushBack(c)13162
+PushBackString()13321
+register char  *s = getstr(FALSE, ": push-back-string ");13340
+PushBackCharacter()13596
+generate(m)14167
+StartGenerating()14339
+StopGenerating()14436
+GenStrC(s)14578
+GenFunc(s)15040
+GenClose()16233
+RecursiveEdit()16646
+LoadMiniPro()17442
+load_mini_pro(fname)19205
+FILE	*fp, *fopen();19308
+load_mini_pro(fname)21222
+doexec(str)22326
+chkterm(str)23387
+InitKey()24532
+/usr/emacs/master/src/keymap.c
+ListKeymaps()2339
+DefineKeymap()3359
+UseLocalMap()3815
+RemoveLocalMap()4494
+UseGlobalMap()4606
+register BOUNDNAME *b = ProcArg(": use-global-map ");4623
+GetLocalKeymap()5020
+GetGlobalKeymap()5445
+ScanMap(map, proc, FoldCase)5774
+int             (*proc)(), FoldCase;5825
+ScanMapInner(map, proc, history, keys, len, FoldCase)6485
+int		(*proc)();6561
+PerformBind(tbl, name)7288
+LookupKeys(map, keys, len)8276
+defaultbind(name, map, key)8778
+DeleteKeymap()9263
+InitKymap()11668
+/usr/emacs/master/src/lispfuncs.c
+name() \2474
+name() \2613
+return(NULL); \2801
+IntToHex()3512
+register int	n = getnum(": int-to-hex ");3525
+FromLogin(what)3992
+IntFunc(BaudRate,             baud_rate);4323
+IntFunc(bobp,                 dot<=FirstCharacter);4365
+IntFunc(bolp,                 dot<=FirstCharacter || CharAt(dot-1)=='\n');4417
+StrFunc(CurrentBufferName,    bf_cur->b_name);4492
+StrFunc(CurrentFileName,      bf_cur->b_fname ? bf_cur->b_fname : "");4539
+IntFunc(CurrentNumericTime,   (time_t)time((time_t *)0));4610
+IntFunc(eobp,                 dot>NumCharacters);4668
+IntFunc(eolp,                 dot>NumCharacters || CharAt(dot)=='\n');4718
+IntFunc(FetchLastKeyStruck,   LastKeyStruck);4789
+IntFunc(FetchPreviousCommand, PreviousCommand);4835
+IntFunc(FollChar,             dot>NumCharacters ? 0 : CharAt(dot));4883
+IntFunc(Interactive,          ExecutionRoot.EI.FuncName==0);4951
+IntFunc(PrevChar,             dot<=FirstCharacter ? 0 : CharAt(dot-1));5012
+IntFunc(RecursionDepth,       RecurseDepth);5084
+StrFunc(ReturnSystemName,     ConvertedSystemName);5129
+IntFunc(ThisIndent,           CurIndent());5181
+StrFunc(UsersFullName,        FromLogin(FullName));5225
+StrFunc(UsersLoginName,       FromLogin(LoginId));5277
+IntFunc(WindowHeight,         wn_cur->w_height -(wn_cur->w_next ? 1 : 0));5328
+IntFunc(WindowWidth,          ScreenWidth);5403
+IntFunc(BufSize,              NumCharacters + 1 - FirstCharacter);5447
+IntFunc(CurColFunc,           CalcCol());5514
+StrFunc(EmacsVersion,         version);5556
+DotVal()5609
+MarkVal()5808
+BufSize()6210
+CurColFunc()6360
+EmacsVersion()6487
+LineNumber()6650
+GotoLine()7354
+Nargs()7566
+Arg()7966
+register int	i = NumericArg(1);7974
+ExpandFileName()8423
+register char *fn = getstr(FALSE, ": expand-file-name ");8442
+CurrentTime()8978
+time_t	now = time((time_t *)0);8994
+DotIsVisible()9508
+register int windowtop = ToMark(wn_cur->w_start);9525
+Substr()9789
+register int    pos = NumericArg(2);9800
+register int    n = NumericArg(3);9837
+if (StringArg(1) == SUCCEED) {9892
+ToColCommand()10514
+register int n = getnum(": to-col ");10531
+CharToString()10645
+register int n = getnum(": char-to-string ");10662
+StringToChar()10963
+register char  *s = getstr(FALSE, ": string-to-char ");10980
+InsertCharacter()11240
+int	c = getnum(": insert-character ");	/* was "char" [SJF] */11260
+GetTtySomething(something)11505
+GetTtyString()13015
+GetTtyCommand()13140
+GetTtyVariable()13276
+GetTtyBuffer()13396
+GetTtyFile()13508
+GetTtyKeys()13629
+GetTtyCharacter()13755
+Concat()14004
+RegionToString()15023
+Length()15620
+GotoCharacter()15747
+register int n = getnum(": goto-character ");15765
+NoValue()16232
+Nothing()16401
+Getenv()16456
+char   *vname = getstr(TRUE, ": getenv ");16467
+ProcArg(prompt)17133
+register int i = getword(MacNames, prompt);17169
+InitFunc()17272
+/usr/emacs/master/src/macros.c
+Find(nametable, s, num_of_entries)4027
+DefMac(macname, body, MacroType, macrolength)4704
+EditMacro()8885
+register BOUNDNAME  *p = ProcArg(": edit-macro ");8899
+DefineBufferMacro()9800
+RenameMacro()10519
+ScanMacroMap (map)12814
+QSortN (l, h)13752
+QSortA (l, h)14627
+DefineKeyboardMacro()15089
+DefineStringMacro()15686
+ListAutoloadFunctions()16364
+InitMacros()16909
+/usr/emacs/master/src/malloc.c
+morecore(nu)1868
+char *sbrk();1940
+malloc(nbytes)    /* get a block */2900
+free(ap)3845
+realloc(p, nbytes)4539
+copymem(n, from, to)5161
+/usr/emacs/master/src/marker.c
+NewMark()331
+register MARKER *m = (MARKER *) malloc(sizeof(MARKER));343
+DestMark(m)614
+LinkMark(m, b)787
+DelinkMark(m)1276
+SetMark(m, b, p)1632
+CopyMark(dst, src)2598
+/usr/emacs/master/src/mchan.c
+FlushBufferProcess(b)1736
+/usr/emacs/master/src/mchan4.1.c
+create_process(command)2466
+extern char *shell();2560
+child_sig()4252
+extern PROCESS_BLK  *get_next_process();4331
+find_channel(index)5775
+index_to_process(index)6146
+find_process(buf_name)6500
+get_next_process()6911
+fill_chan(/* chan */)7594
+extern CHANNEL_BLK *find_channel();7695
+Take_msg(msg, index)10360
+change_msgs()13924
+send_chan(process)15228
+stuff_buffer(channel)15955
+count_processes()17658
+flush_process(process)17948
+kill_processes()18572
+start_process(com, buf, proc, eproc)19008
+extern PROCESS_BLK  *get_next_process();19106
+StartProcess()20117
+register char   *p = getstr(FALSE, "Command: ");20134
+StartFilteredProcess()20664
+register char *buf, *com, *p = getstr(FALSE,"Command: ");20689
+InsertFilter()21469
+register char  *proc_name = getstr(FALSE,"Process: ");21486
+InsertShareFilter()21905
+ResetFilter()22149
+register char  *proc_name = getstr(FALSE,"Process: ");22165
+ProcessFilterName()22497
+register char  *proc_name = getstr(FALSE,"Process: ");22519
+ListProcesses()23082
+RegionToProcess()24509
+register char  *proc_name = getstr(FALSE,"To process: ");24555
+StringToProcess()25457
+register char *proc_name = getstr(FALSE,"To process: ");25477
+ProcessOutput()26407
+sig_process(sig)26996
+register char  *buf = getstr(FALSE,"Process in buffer: ");27046
+IntProcess()27525
+QuitProcess()27573
+KillProcess()27623
+StopProcess()27673
+ContProcess()27723
+EOTProcess()27797
+register char  *buf = getstr(FALSE,"Process in buffer: ");27843
+CurrentProcess()28435
+ActiveProcess()28853
+ChangeCurrentProcess()29399
+register char  *p_name = getstr(FALSE,"Process name: ");29424
+ProcessStatus()29780
+register char  *p_name = getstr(FALSE,"Process name: ");29798
+ProcessID()30158
+register char  *p_name = getstr(FALSE,"Process name: ");30172
+InitMpx()30630
+char	*EIPCname();30661
+FILE	*fopen();30759
+/usr/emacs/master/src/mchan4.2.c
+create_process(command)6084
+extern char *shell();6295
+child_sig()9276
+extern CHANNEL_BLK *get_next_process();9322
+find_process(buf_name)10724
+get_next_process()11151
+StuffBuffer(channel)11802
+register CHANNEL_BLK *chan = find_channel(channel);11843
+FillKeyboard()13270
+change_msgs()14920
+send_chan(process, buf, count)16145
+count_processes()17257
+flush_process(process)17551
+close_channel(process)18614
+kill_processes()19024
+start_process(com, buf, proc, eproc)19384
+extern CHANNEL_BLK  *get_next_process();19485
+StartProcess()20551
+StartFilteredProcess()21290
+InsertFilter()22164
+register char  *proc_name = getstr(FALSE,"Process: ");22181
+InsertShareFilter()22516
+ResetFilter()22767
+register char  *proc_name = getstr(FALSE,"Process: ");22783
+ProcessFilterName()23106
+register char  *proc_name = getstr(FALSE,"Process: ");23128
+ListProcesses()23687
+RegionToProcess()25127
+register char	*proc_name = getstr(FALSE,"To process: ");25173
+StringToProcess()25778
+register char  *proc_name = getstr(FALSE,"To process: ");25798
+ProcessOutput()26409
+sig_process(signal)26716
+register char  *buf = getstr(FALSE,"Process in buffer: ");26769
+IntProcess()27369
+QuitProcess()27430
+KillProcess()27493
+StopProcess()27556
+ContProcess()27619
+EOTProcess()27682
+register char  *buf = getstr(FALSE,"Process in buffer: ");27728
+CurrentProcess()27975
+SendingProcessReturn()28251
+ActiveProcess()28734
+ChangeCurrentProcess()29243
+register char  *p_name = getstr(FALSE, Msg_getprocname);29268
+ProcessStatus()29652
+register char  *p_name = getstr(FALSE, Msg_getprocname);29670
+ProcessID()30151
+InitMpx()30596
+/usr/emacs/master/src/messages.c
+char *Msg_commandreturn  = ": (%.50s)  => ";12831
+char *Msg_marker         = "Marker (\"%.40s\", %d)";12949
+/usr/emacs/master/src/metacoms.c
+DeleteRegionToBuffer()2070
+register char *fn = getstr(TRUE, "Move region to buffer: ");2095
+YankBuffer()2325
+register int fn = getword(BufNames, "Insert contents of buffer: ");2340
+BeginningOfFile()2472
+EndOfFile()2537
+EndOfWindow()2599
+BeginningOfWindow()2727
+SkipOver(punct, incr, dot)3023
+WordOperation(direction, delete)3506
+ForwardWord()4031
+BackwardWord()4112
+DeleteNextWord()4183
+DeletePreviousWord()4249
+AproposHelper(b, keys, len, range)4472
+Apropos()5171
+InitMeta()7132
+/usr/emacs/master/src/minibuf.c
+ReviewMessage()7141
+error(n)7529
+message(extend, msg)8993
+int i = extend ? strlen(buf) : 0;9041
+getnum(s)9531
+char *shrink();9568
+StrToInt(answer)10289
+getstr(breakonspace, prompt)11524
+getword(table, s)12091
+print_table(table, word, len)16286
+BrGetstr(breaksp, prefix, prompt)17592
+register MARKER    *olddot = NewMark();17737
+getkey(map, prompt)22580
+SelfInsertAndExit()25613
+ErrorAndExit()25752
+GetCStr(len, prompt)25981
+yes(Default, prompt)26529
+int numwords = sizeof(words)/sizeof(words[0]) - 2;		/* {5} */26716
+shrink(str)27239
+InitMiniBuf()27448
+/usr/emacs/master/src/mlargs.c
+GetArg1()1553
+EvalArg(n)3178
+VnameArg(n)4131
+HasArg(n)4976
+ProcArg(prompt)5429
+NumericArg(n)6333
+StringArg(n)7361
+InitMLArgs()8227
+/usr/emacs/master/src/mlarith.c
+plusplus ()3068
+minusminus ()3424
+OPNAME()\3902
+AsgOp (plusequal, +=);4158
+AsgOp (minusequal, -=);4181
+AsgOp (timesequal, *=);4205
+AsgOp (divequal, /=);4229
+AsgOp (modequal, %=);4251
+AsgOp (andequal, &=);4273
+AsgOp (orequal, |=);4295
+AsgOp (xorequal, ^=);4316
+AsgOp (lshiftequal, <<=);4338
+AsgOp (rshiftequal, >>=);4364
+bitnot ()4467
+bitand ()4652
+bitor ()4954
+max ()5206
+min ()5497
+questcolon ()5833
+plus ()6016
+not ()6208
+minus ()6284
+times ()6550
+divide ()6739
+mod ()7055
+shiftleft ()7368
+shiftright ()7566
+and ()8015
+or ()8433
+xor ()8637
+CompareSetup ()9124
+CompareReturn (val)10753
+equal ()10978
+notequal ()11061
+less ()11147
+lessequal ()11228
+greater ()11315
+GreaterEqual ()11399
+InitArith ()11486
+/usr/emacs/master/src/mlcompile.c
+yylex()7877
+compile(InhibitDebug)13731
+HashSlot(s)16789
+dumpcode(op, tag)18126
+dumpbytes(p, n)21283
+DoExecCode(start, end)22012
+ExecuteMLispString(str, len)22569
+ExecuteMLispFile(fn, MissingOK)25563
+ExecuteMLispLine()29588
+Load()30292
+ExecuteMLispBuffer()30758
+InsertLibName(s)31257
+FindLib(s)32100
+IsLibNewer(s)32838
+register LIBINFO *l = (LIBINFO *) FindLib(s);32863
+GetLibOfFunction()33280
+register BOUNDNAME *p = ProcArg(": get-lib-of-function ");33301
+InitCompile()33623
+/usr/emacs/master/src/mldebug.c
+StepThroughArg1()830
+StepThrough()1158
+register BOUNDNAME *b = ProcArg(": step-through function ");1174
+DontStepThrough()1334
+register BOUNDNAME *b = ProcArg(": don't-step-through function ");1354
+BreakFileName()1521
+BreakCharacterPosition()1757
+InitDebug()1868
+/usr/emacs/master/src/mlexec.c
+ExecCode(pc, hi)1723
+ResolveV(l)7370
+ResolveB(l)7951
+extern int ExecuteBound();8029
+DoRelease(e)8553
+/usr/emacs/master/src/mlprims.c
+ProgN()1955
+ErrorOccurred()2789
+PrefixArgumentLoop()3399
+SaveWindowExcursion()3669
+SaveWindowExcursion()4162
+WINDOW		*SplitLargestWindow();4278
+SaveExcursion()5583
+register MARKER	*olddot = NewMark();5601
+If()6328
+While()6617
+InsertString()6928
+Message()7278
+SendStringToTerminal()7529
+register char *s = getstr(FALSE,": send-string-to-terminal ");7554
+ErrorMessage()7783
+DefineFunction()8146
+ProvidePrefixArgument()9238
+ReturnPrefixArgument()9368
+VoidResult()9613
+InitMLprims()9683
+/usr/emacs/master/src/mlvars.c
+ListVariables()2580
+StuffVarValue(b, lbuf)3103
+DeclareGlobal()4242
+DeclareBufferSpecific()4409
+Declare(v, BufferSpecific)5113
+PerformDeclare(BufferSpecific)6589
+IsBound()6865
+Lookup(name)7580
+Define(name,desc)9106
+ResBufSpec(b)10618
+ResBufSpecAssignment(b, v)11538
+SetQ()12278
+SetQDefault()12329
+DoSetQ(Default)12479
+SetDefault()12953
+Set()13007
+DoSet(Default)13521
+PerformSet(v, arg, svalue, SettingDefault)15310
+Print()18527
+PrintValue(v, system)19409
+PrintValue(v)19448
+InitMLvars()20372
+/usr/emacs/master/src/mouse.c
+ReadFromKeyboard(buf, buflen)762
+ReadFromKeyboard(buf, buflen)1396
+int     MouseDot;	/* The char pos tied to (MouseX,MouseY) */2084
+WINDOW *MouseWin;	/* The window tied to (MouseX,MouseY) */2145
+MoveDotToXY()2526
+SetMouseDot(x, y)2870
+InitMouse()3343
+ReadFromKeyboard(buf, buflen)3517
+/usr/emacs/master/src/ndbm.c
+long	lseek();4152
+getlong (p) 4943
+putlong (p, val)5183
+open_db(file)5482
+register database *db = (database *) malloc(sizeof(*db));5512
+free_db(db)6361
+setup_db(db)6769
+forder(key, db)7804
+fetch(key, db)8141
+delete(key, db)8463
+store(key, db)9061
+loop: 	ndbm_access(calchash(key), db);9253
+split: 	if (key.dsize + 2*sizeof(long) + 2 * sizeof(short) >= PBLKSIZ)9706
+firsthash(hash, db)10473
+loop:	ndbm_access(hash, db);10565
+ndbm_access(hash, db)10889
+getbit(db)11435
+setbit(db)11958
+clrbuf(cp, n)12459
+makdatum(buf, n)12563
+cmpdatum(d1, d2)13086
+hashinc(hash, db)14505
+calchash(item)14761
+delitem(buf, n)15067
+bad: 	return(-1);15524
+additem(buf, item)15552
+chkblk(buf)16078
+bad: 	clrbuf(buf, PBLKSIZ);16337
+put_db(key, keylen, content, contentlen, db)16381
+DefaultSpacefunc(n)16839
+get_db(key, keylen, content, contentlen, spacefunc, db)17112
+char	*(*spacefunc)();17224
+firstkey(db)17721
+nextkey(key, db)17858
+/usr/emacs/master/src/options.c
+ChangeDirectory()3518
+register char *nd = getstr(FALSE, ": change-directory ");3538
+KeyToStr(keys, len)4273
+ExecuteExtendedCommand()5164
+Autoload()5798
+DumpStackTrace()6802
+register int		 SetWindow = (wn_cur->w_buf == bf_cur);6912
+InitOpt()7907
+/usr/emacs/master/src/search.c
+search(s, occur, Dot, RE)3465
+register int matl;	    /* length of found string (match-length) */3586
+SearchReverse()4982
+SearchForward()5231
+ReplaceString()5479
+QueryReplaceString()5554
+ReSearchReverse()5857
+ReSearchForward()6111
+ReReplaceString()6363
+ReQueryReplaceString()6440
+LookingAt()6629
+register char  *s = getstr(FALSE,": looking-at ");6643
+PerformReplace(query, RE)7111
+RegionAroundMatch()14061
+register int n = getnum(": region-around-match ");14083
+Quote()14501
+register char *p, *cp, *s = getstr(FALSE,": quote ");14511
+CharCompare()15304
+register int a = NumericArg(1);15358
+register int b = NumericArg(2);15390
+search_compile(strp, RE)15665
+execute(fflag, addr)20785
+advance(lp, ep)22130
+backref(i, lp)25871
+cclass(set, c, af)26120
+place(l1, l2)26353
+ScanBf(c, n, k)26717
+InitSrch()27254
+/usr/emacs/master/src/simplecoms.c
+BeginningOfLine()1178
+BackwardCharacter()1257
+KillInput()1696
+ExitEmacs()1821
+DeleteNextCharacter()1861
+EndOfLine()1986
+register int ndot = ScanBf('\n', dot, 1);2000
+ForwardCharacter()2180
+IllegalOperation()2409
+DeletePreviousCharacter()2663
+NewlineAndIndent()2815
+register int DC = CurIndent();2836
+KillToEndOfLine()2938
+RedrawDisplay()3537
+Newline()3633
+NextLine()3768
+PreviousLine()3838
+LineMove(up)3906
+NewlineAndBackup()4816
+QuoteCharacter()4965
+TransposeCharacters()5219
+ArgumentPrefix()5419
+CopyRegionToBuffer()5603
+AppendRegionToBuffer()5844
+PrependRegionToBuffer()6094
+DeleteToKillbuffer()6342
+YankFromKillbuffer()6905
+Minus()6986
+Digit()7195
+MetaMinus()7553
+MetaDigit()7670
+DeleteWhiteSpace()8097
+SelfInsert(c)8456
+SetMarkCommand()10462
+ExchangeDotAndMark()10836
+PushMark()11131
+PopMark()11483
+EraseRegion()11900
+DelToBuf(n, where, doit, name)12579
+register BUFFER *kill = FindBf(name);12679
+InsertBuffer(name)13513
+register BUFFER *who = FindBf(name);13549
+MoveToCommentColumn()13912
+WidenRegion()14139
+NarrowRegion()14333
+SaveRestriction()14748
+register MARKER *ml = NewMark(), *mh = NewMark();14768
+InitSimp()15479
+/usr/emacs/master/src/sindex.c
+sindex(big,small)867
+/usr/emacs/master/src/subproc.c
+ExecBf(buffer, display, input, erase, command)2712
+ExecBfp(buffer, display, input, erase, command)2871
+DECLSIGMASK(oldmask);3034
+ReadPipe(fd, display)4139
+FilterThrough(n, command)4968
+FilterThroughp(n, command)5070
+char	*mktemp();5122
+register BUFFER *kill = DelToBuf(n, 0, 1, "Kill buffer");5195
+FilterRegion()5608
+FastFilterRegion()5997
+ReturnToMonitor()6922
+int (*prevHUP)();6942
+int (*prevINT)();6960
+int (*prevQUIT)();6978
+PauseEmacs()8007
+ExecuteMonitorCommand()8353
+InitProc()8571
+/usr/emacs/master/src/syntax.c
+ListSyntaxTables()3516
+CurrentSyntaxTable()4068
+UseSyntaxTable()4515
+extern SYNTAXTABLE *locate();4534
+register SYNTAXTABLE *p = locate(getstr(TRUE, ": use-syntax-table "));4565
+DeleteSyntaxTable()4873
+locate(name)6060
+DumpSyntaxTable()7566
+ModifySyntaxEntry()9735
+GetSyntaxEntry()		/* {3} */11239
+ParenScan(StopAtNewline, forward)12764
+static ParenScan(StopAtNewline, forward)15113
+BackwardParenBL()19793
+BackwardParen()19956
+ForwardParenBL()20031
+ForwardParen()20170
+CommentString(str, p)20270
+BeginCommentString()21367
+ContCommentString()21488
+EndCommentString()21613
+DotInComment()21952
+ListOfPairedQuotes()23509
+InitSyntax()23891
+/usr/emacs/master/src/ttylock.c
+LockTty()2222
+UnlockTty()3477
+/usr/emacs/master/src/undo.c
+NewUndo(kind, dot, len)1172
+RecordInsert(dot, n)1850
+RecordHelper(dot, n, undotype)2225
+UndoBoundary()2774
+Undo()2851
+UndoMore()3040
+InitUndo()4591
+/usr/emacs/master/src/useripc.c
+main()231
+FILE	*fopen();240
+/usr/emacs/master/src/version.c
+char version[]   = "Emacs V2.01 (18-Mar-85) Unix version";157
+char copyright[] = "Copyright(c) 1985  Unipress Software, Inc.";249
+/usr/emacs/master/src/window.c
+SetWin(w)4977
+SplitWin(w)5621
+WINDOW *CreateWindow();5708
+SplitLargestWindow()6198
+extern WINDOW *SplitWin();6278
+DelWin(w)6552
+TieWin(w, b)7504
+ChgWHeight(w, delta, dir)8011
+LRUwin()8514
+WindowOn(bf)9403
+DeleteOtherWindows()9935
+SplitCurrentWindow()10271
+WINDOW *SplitWin();10294
+DeleteWindow()10379
+TopWindow()10570
+NextWindow()10657
+PreviousWindow()10855
+ShrinkWindow()11175
+EnlargeWindow()11292
+ChangeWindowSize(delta)11406
+WindowMove(w, down, lots, dottop)11951
+ScrollOneLineUp()12478
+ScrollOneLineDown()12563
+NextPage()12650
+PreviousPage()12728
+LineToTopOfWindow()12810
+PageNextWindow()12925
+ReSize()13311
+CreateWindow(height, width, prev)15222
+AssocBuffAndWindow(w, b, dot, start)15721
+LinkTwoWindows(w1, w2)15901
+InitWin()16100
+WINDOW *CreateWindow();16138
+extern WINDOW *SplitWin();16163
+/usr/emacs/master/src/window.c
+SetWin(w)4977
+SplitWin(w)5621
+WINDOW *CreateWindow();5708
+SplitLargestWindow()6198
+extern WINDOW *SplitWin();6278
+DelWin(w)6552
+TieWin(w, b)7504
+ChgWHeight(w, delta, dir)8011
+LRUwin()8514
+WindowOn(bf)9403
+DeleteOtherWindows()9935
+SplitCurrentWindow()10271
+WINDOW *SplitWin();10294
+DeleteWindow()10379
+TopWindow()10570
+NextWindow()10657
+PreviousWindow()10855
+ShrinkWindow()11175
+EnlargeWindow()11292
+ChangeWindowSize(delta)11406
+WindowMove(w, down, lots, dottop)11951
+ScrollOneLineUp()12478
+ScrollOneLineDown()12563
+NextPage()12650
+PreviousPage()12728
+LineToTopOfWindow()12810
+PageNextWindow()12925
+ReSize()13304
+CreateWindow(height, width, prev)15215
+AssocBuffAndWindow(w, b, dot, start)15714
+LinkTwoWindows(w1, w2)15894
+InitWin()16093
+WINDOW *CreateWindow();16131
+extern WINDOW *SplitWin();16156
+/usr/emacs/master/src/version.c
+char version[]   = "Emacs V2.01 (13-Mar-85) Unix version";157
+char copyright[] = "Copyright(c) 1985  Unipress Software, Inc.";249
+/usr/emacs/master/src/useripc.c
+main()231
+FILE	*fopen();240
+/usr/emacs/master/src/undo.c
+NewUndo(kind, dot, len)1172
+RecordInsert(dot, n)1850
+RecordHelper(dot, n, undotype)2225
+UndoBoundary()2774
+Undo()2851
+UndoMore()3040
+InitUndo()4591
+/usr/emacs/master/src/ttylock.c
+LockTty()2222
+UnlockTty()3477
+/usr/emacs/master/src/syntax.c
+ListSyntaxTables()3516
+CurrentSyntaxTable()4068
+UseSyntaxTable()4515
+extern SYNTAXTABLE *locate();4534
+register SYNTAXTABLE *p = locate(getstr(TRUE, ": use-syntax-table "));4565
+DeleteSyntaxTable()4873
+locate(name)6060
+DumpSyntaxTable()7566
+ModifySyntaxEntry()9735
+GetSyntaxEntry()		/* {3} */11239
+ParenScan(StopAtNewline, forward)12764
+static ParenScan(StopAtNewline, forward)15113
+BackwardParenBL()19793
+BackwardParen()19956
+ForwardParenBL()20031
+ForwardParen()20170
+CommentString(str, p)20270
+BeginCommentString()21367
+ContCommentString()21488
+EndCommentString()21613
+DotInComment()21952
+ListOfPairedQuotes()23509
+InitSyntax()23891
+/usr/emacs/master/src/subproc.c
+ExecBf(buffer, display, input, erase, command)2465
+ExecBfp(buffer, display, input, erase, command)2624
+DECLSIGMASK(oldmask);2787
+ReadPipe(fd, display)3892
+FilterThrough(n, command)4721
+FilterThroughp(n, command)4823
+char	*mktemp();4875
+register BUFFER *kill = DelToBuf(n, 0, 1, "Kill buffer");4948
+FilterRegion()5361
+FastFilterRegion()5750
+ReturnToMonitor()6675
+int (*prevHUP)();6695
+int (*prevINT)();6713
+int (*prevQUIT)();6731
+PauseEmacs()7760
+ExecuteMonitorCommand()8106
+InitProc()8324
+/usr/emacs/master/src/sindex.c
+sindex(big,small)867
+/usr/emacs/master/src/simplecoms.c
+BeginningOfLine()1178
+BackwardCharacter()1257
+KillInput()1696
+ExitEmacs()1821
+DeleteNextCharacter()1861
+EndOfLine()1986
+register int ndot = ScanBf('\n', dot, 1);2000
+ForwardCharacter()2180
+IllegalOperation()2409
+DeletePreviousCharacter()2663
+NewlineAndIndent()2815
+register int DC = CurIndent();2836
+KillToEndOfLine()2938
+RedrawDisplay()3537
+Newline()3633
+NextLine()3768
+PreviousLine()3838
+LineMove(up)3906
+NewlineAndBackup()4816
+QuoteCharacter()4965
+TransposeCharacters()5219
+ArgumentPrefix()5419
+CopyRegionToBuffer()5603
+AppendRegionToBuffer()5844
+PrependRegionToBuffer()6094
+DeleteToKillbuffer()6342
+YankFromKillbuffer()6905
+Minus()6986
+Digit()7195
+MetaMinus()7553
+MetaDigit()7670
+DeleteWhiteSpace()8097
+SelfInsert(c)8456
+SetMarkCommand()10462
+ExchangeDotAndMark()10836
+PushMark()11131
+PopMark()11483
+EraseRegion()11900
+DelToBuf(n, where, doit, name)12579
+register BUFFER *kill = FindBf(name);12679
+InsertBuffer(name)13513
+register BUFFER *who = FindBf(name);13549
+MoveToCommentColumn()13912
+WidenRegion()14139
+NarrowRegion()14333
+SaveRestriction()14748
+register MARKER *ml = NewMark(), *mh = NewMark();14768
+InitSimp()15479
+/usr/emacs/master/src/search.c
+search(s, occur, Dot, RE)3465
+register int matl;	    /* length of found string (match-length) */3586
+SearchReverse()4982
+SearchForward()5231
+ReplaceString()5479
+QueryReplaceString()5554
+ReSearchReverse()5857
+ReSearchForward()6111
+ReReplaceString()6363
+ReQueryReplaceString()6440
+LookingAt()6629
+register char  *s = getstr(FALSE,": looking-at ");6643
+PerformReplace(query, RE)7111
+RegionAroundMatch()14061
+register int n = getnum(": region-around-match ");14083
+Quote()14501
+register char *p, *cp, *s = getstr(FALSE,": quote ");14511
+CharCompare()15304
+register int a = NumericArg(1);15358
+register int b = NumericArg(2);15390
+search_compile(strp, RE)15665
+execute(fflag, addr)20785
+advance(lp, ep)22130
+backref(i, lp)25871
+cclass(set, c, af)26120
+place(l1, l2)26353
+ScanBf(c, n, k)26717
+InitSrch()27254
+/usr/emacs/master/src/options.c
+ChangeDirectory()3518
+register char *nd = getstr(FALSE, ": change-directory ");3538
+KeyToStr(keys, len)4273
+ExecuteExtendedCommand()5164
+Autoload()5798
+DumpStackTrace()6802
+register int		 SetWindow = (wn_cur->w_buf == bf_cur);6912
+InitOpt()7907
+/usr/emacs/master/src/ndbm.c
+long	lseek();4152
+getlong (p) 4943
+putlong (p, val)5183
+open_db(file)5482
+register database *db = (database *) malloc(sizeof(*db));5512
+free_db(db)6361
+setup_db(db)6769
+forder(key, db)7804
+fetch(key, db)8141
+delete(key, db)8463
+store(key, db)9061
+loop: 	ndbm_access(calchash(key), db);9253
+split: 	if (key.dsize + 2*sizeof(long) + 2 * sizeof(short) >= PBLKSIZ)9706
+firsthash(hash, db)10473
+loop:	ndbm_access(hash, db);10565
+ndbm_access(hash, db)10889
+getbit(db)11435
+setbit(db)11958
+clrbuf(cp, n)12459
+makdatum(buf, n)12563
+cmpdatum(d1, d2)13086
+hashinc(hash, db)14505
+calchash(item)14761
+delitem(buf, n)15067
+bad: 	return(-1);15524
+additem(buf, item)15552
+chkblk(buf)16078
+bad: 	clrbuf(buf, PBLKSIZ);16337
+put_db(key, keylen, content, contentlen, db)16381
+DefaultSpacefunc(n)16839
+get_db(key, keylen, content, contentlen, spacefunc, db)17112
+char	*(*spacefunc)();17224
+firstkey(db)17721
+nextkey(key, db)17858
+/usr/emacs/master/src/mouse.c
+ReadFromKeyboard(buf, buflen)743
+ReadFromKeyboard(buf, buflen)1377
+int     MouseDot;	/* The char pos tied to (MouseX,MouseY) */2065
+WINDOW *MouseWin;	/* The window tied to (MouseX,MouseY) */2126
+MoveDotToXY()2507
+SetMouseDot(x, y)2851
+InitMouse()3324
+ReadFromKeyboard(buf, buflen)3498
+/usr/emacs/master/src/mlvars.c
+ListVariables()2293
+StuffVarValue(b, lbuf)2816
+DeclareGlobal()3946
+DeclareBufferSpecific()4113
+Declare(v, BufferSpecific)4817
+PerformDeclare(BufferSpecific)6294
+IsBound()6574
+Lookup(name)7289
+Define(name,desc)8814
+ResolveBufferSpecific(b)10348
+ResolveBufferSpecificAssignment(b, v)11312
+SetQ()12079
+SetQDefault()12130
+DoSetQ(Default)12280
+SetDefault()12805
+Set()12859
+DoSet(Default)13373
+PerformSet(v, arg, svalue, SettingDefault)15146
+Print()18492
+PrintValue(v, system)19428
+PrintValue(v)19467
+InitMLvars()20391
+/usr/emacs/master/src/mlprims.c
+ProgN()1523
+ErrorOccurred()2382
+PrefixArgumentLoop()2974
+SaveWindowExcursion()3196
+WINDOW		*SplitLargestWindow();3220
+SaveExcursion()4599
+register MARKER	*olddot = NewMark();4617
+If()5344
+While()5562
+InsertString()5858
+Message()6208
+SendStringToTerminal()6459
+register char *s = getstr(FALSE,": send-string-to-terminal ");6484
+ErrorMessage()6713
+DefineFunction()7123
+ProvidePrefixArgument()8270
+ReturnPrefixArgument()8400
+VoidResult()8645
+InitMLprims()8715
+/usr/emacs/master/src/mlexec.c
+ExecCode(pc, hi)1708
+ResolveV(l)7528
+ResolveB(l)8109
+extern int ExecuteBound();8187
+DoRelease(e)8762
+/usr/emacs/master/src/mldebug.c
+StepThroughArg1()830
+StepThrough()1158
+register BOUNDNAME *b = ProcArg(": step-through function ");1174
+DontStepThrough()1351
+register BOUNDNAME *b = ProcArg(": don't-step-through function ");1371
+BreakFileName()1555
+BreakCharacterPosition()1791
+InitDebug()1902
+/usr/emacs/master/src/mlcompile.c
+isxdigit (c)2088
+yylex ()8328
+compile (InhibitDebug)14337
+HashSlot (s, len)17807
+HashSlot (s)18438
+dumpcode (op, tag, len)19901
+dumpcode (op, tag)19931
+dumpbytes (p, n)23819
+DoExecCode (start, end)24633
+ExecuteMLispString (str, len)25233
+IsMLObject (fd, st)28735
+ExecuteMLispFile (fn, MissingOK)29215
+ExecuteMLispFile (fn, MissingOK)32393
+ExecuteMLispLine ()35846
+Load ()36591
+ExecuteMLispBuffer ()37064
+InsertLibName (s)37568
+FindLib (s)38400
+IsLibNewer (s)39156
+GetLibOfFunction ()39606
+InitCompile ()39854
+/usr/emacs/master/src/mlarith.c
+plusplus()3417
+minusminus()3722
+OPNAME()\4149
+AsgOp(plusequal,+=);4396
+AsgOp(minusequal,-=);4417
+AsgOp(timesequal,*=);4439
+AsgOp(divequal,/=);4461
+AsgOp(modequal,%=);4481
+AsgOp(andequal,&=);4501
+AsgOp(orequal,|=);4521
+AsgOp(xorequal,^=);4540
+AsgOp(lshiftequal,<<=);4560
+AsgOp(rshiftequal,>>=);4584
+bitnot()4697
+bitand()4890
+register int result = NumericArg(1);4901
+bitor()5195
+register int	result = NumericArg(1);5205
+max()5451
+register int	maxval = NumericArg(1), n;5459
+min()5747
+register int	minval = NumericArg(1), n;5755
+questcolon()6082
+register int result = NumericArg(1);6097
+plus()6252
+register int result = NumericArg(1);6261
+not()6428
+minus()6508
+register int result = NumericArg(1);6518
+times()6754
+register int result = NumericArg(1);6764
+divide()6917
+register int result = NumericArg(1);6928
+mod()7227
+register int result = NumericArg(1);7235
+shiftleft()7529
+register int result = NumericArg(1);7543
+shiftright()7697
+register int result = NumericArg(1);7712
+and()8116
+register int result = NumericArg(1);8124
+or()8540
+register int result = NumericArg(1);8547
+xor()8736
+register int result = NumericArg(1);8744
+CompareSetup() {9180
+CompareReturn(val)11180
+equal()11425
+notequal()11503
+less()11588
+lessequal()11659
+greater()11736
+GreaterEqual()11810
+InitArith()11892
+/usr/emacs/master/src/mlargs.c
+GetArg1()1553
+EvalArg(n)3178
+VnameArg(n)4131
+HasArg(n)4976
+ProcArg(prompt)5429
+NumericArg(n)6333
+StringArg(n)7361
+InitMLArgs()8227
+/usr/emacs/master/src/minibuf.c
+ReviewMessage()6726
+error(n)7078
+message(extend, msg)8538
+int i = extend ? strlen(buf) : 0;8586
+getnum(s)9076
+char *shrink();9113
+StrToInt(answer)9834
+getstr(breakonspace, prompt)11069
+getword(table, s)11636
+print_table(table, word, len)15831
+BrGetstr(breaksp, prefix, prompt)17137
+getkey(map, prompt)21300
+SelfInsertAndExit()24286
+ErrorAndExit()24425
+GetCStr(len, prompt)24717
+yes(Default, prompt)25276
+int numwords = sizeof(words)/sizeof(words[0]) - 2;		/* {5} */25463
+shrink(str)25986
+InitMiniBuf()26195
+/usr/emacs/master/src/metacoms.c
+DeleteRegionToBuffer()2070
+register char *fn = getstr(TRUE, "Move region to buffer: ");2095
+YankBuffer()2325
+register int fn = getword(BufNames, "Insert contents of buffer: ");2340
+BeginningOfFile()2472
+EndOfFile()2537
+EndOfWindow()2599
+BeginningOfWindow()2727
+SkipOver(punct, incr, dot)3023
+WordOperation(direction, delete)3506
+ForwardWord()4031
+BackwardWord()4112
+DeleteNextWord()4183
+DeletePreviousWord()4249
+AproposHelper(b, keys, len, range)4472
+Apropos()5171
+InitMeta()7132
+/usr/emacs/master/src/messages.c
+char *Msg_commandreturn  = ": (%.50s)  => ";12819
+char *Msg_marker         = "Marker (\"%.40s\", %d)";12937
+/usr/emacs/master/src/mchan4.2.c
+create_process(command)6084
+extern char *shell();6295
+child_sig()9276
+extern CHANNEL_BLK *get_next_process();9322
+find_process(buf_name)10724
+get_next_process()11151
+StuffBuffer(channel)11802
+register CHANNEL_BLK *chan = find_channel(channel);11843
+FillKeyboard()13270
+change_msgs()14920
+send_chan(process, buf, count)16145
+count_processes()17257
+flush_process(process)17551
+close_channel(process)18614
+kill_processes()19024
+start_process(com, buf, proc, eproc)19384
+extern CHANNEL_BLK  *get_next_process();19485
+StartProcess()20551
+StartFilteredProcess()21290
+InsertFilter()22164
+register char  *proc_name = getstr(FALSE,"Process: ");22181
+InsertShareFilter()22516
+ResetFilter()22767
+register char  *proc_name = getstr(FALSE,"Process: ");22783
+ProcessFilterName()23106
+register char  *proc_name = getstr(FALSE,"Process: ");23128
+ListProcesses()23687
+RegionToProcess()25127
+register char	*proc_name = getstr(FALSE,"To process: ");25173
+StringToProcess()25778
+register char  *proc_name = getstr(FALSE,"To process: ");25798
+ProcessOutput()26409
+sig_process(signal)26716
+register char  *buf = getstr(FALSE,"Process in buffer: ");26769
+IntProcess()27369
+QuitProcess()27430
+KillProcess()27493
+StopProcess()27556
+ContProcess()27619
+EOTProcess()27682
+register char  *buf = getstr(FALSE,"Process in buffer: ");27728
+CurrentProcess()27975
+SendingProcessReturn()28251
+ActiveProcess()28734
+ChangeCurrentProcess()29243
+register char  *p_name = getstr(FALSE, Msg_getprocname);29268
+ProcessStatus()29652
+register char  *p_name = getstr(FALSE, Msg_getprocname);29670
+ProcessID()30151
+InitMpx()30596
+/usr/emacs/master/src/mchan4.1.c
+create_process(command)2466
+extern char *shell();2560
+child_sig()4252
+extern PROCESS_BLK  *get_next_process();4331
+find_channel(index)5775
+index_to_process(index)6146
+find_process(buf_name)6500
+get_next_process()6911
+fill_chan(/* chan */)7594
+extern CHANNEL_BLK *find_channel();7695
+Take_msg(msg, index)10360
+change_msgs()13924
+send_chan(process)15228
+stuff_buffer(channel)15955
+count_processes()17658
+flush_process(process)17948
+kill_processes()18572
+start_process(com, buf, proc, eproc)19008
+extern PROCESS_BLK  *get_next_process();19106
+StartProcess()20117
+register char   *p = getstr(FALSE, "Command: ");20134
+StartFilteredProcess()20664
+register char *buf, *com, *p = getstr(FALSE,"Command: ");20689
+InsertFilter()21469
+register char  *proc_name = getstr(FALSE,"Process: ");21486
+InsertShareFilter()21905
+ResetFilter()22149
+register char  *proc_name = getstr(FALSE,"Process: ");22165
+ProcessFilterName()22497
+register char  *proc_name = getstr(FALSE,"Process: ");22519
+ListProcesses()23082
+RegionToProcess()24509
+register char  *proc_name = getstr(FALSE,"To process: ");24555
+StringToProcess()25457
+register char *proc_name = getstr(FALSE,"To process: ");25477
+ProcessOutput()26407
+sig_process(sig)26996
+register char  *buf = getstr(FALSE,"Process in buffer: ");27046
+IntProcess()27525
+QuitProcess()27573
+KillProcess()27623
+StopProcess()27673
+ContProcess()27723
+EOTProcess()27797
+register char  *buf = getstr(FALSE,"Process in buffer: ");27843
+CurrentProcess()28435
+ActiveProcess()28853
+ChangeCurrentProcess()29399
+register char  *p_name = getstr(FALSE,"Process name: ");29424
+ProcessStatus()29780
+register char  *p_name = getstr(FALSE,"Process name: ");29798
+ProcessID()30158
+register char  *p_name = getstr(FALSE,"Process name: ");30172
+InitMpx()30630
+char	*EIPCname();30661
+FILE	*fopen();30759
+/usr/emacs/master/src/mchan.c
+FlushBufferProcess(b)1736
+/usr/emacs/master/src/marker.c
+NewMark()331
+register MARKER *m = (MARKER *) malloc(sizeof(MARKER));343
+DestMark(m)614
+LinkMark(m, b)787
+DelinkMark(m)1276
+SetMark(m, b, p)1632
+CopyMark(dst, src)2598
+/usr/emacs/master/src/malloc.c
+morecore(nu)1868
+char *sbrk();1940
+malloc(nbytes)    /* get a block */2900
+free(ap)3845
+realloc(p, nbytes)4539
+copymem(n, from, to)5161
+/usr/emacs/master/src/macros.c
+Find(nametable, s, num_of_entries)4027
+DefMac(macname, body, MacroType, macrolength)4704
+EditMacro()8885
+register BOUNDNAME  *p = ProcArg(": edit-macro ");8899
+DefineBufferMacro()9800
+RenameMacro()10519
+ScanMacroMap (map)12814
+QSortN (l, h)13752
+QSortA (l, h)14627
+DefineKeyboardMacro()15089
+DefineStringMacro()15686
+ListAutoloadFunctions()16364
+InitMacros()16909
+/usr/emacs/master/src/macors.c
+/usr/emacs/master/src/lispfuncs.c
+name() \2474
+name() \2613
+return(NULL); \2801
+IntToHex()3512
+register int	n = getnum(": int-to-hex ");3525
+FromLogin(what)3992
+IntFunc(BaudRate,             baud_rate);4323
+IntFunc(bobp,                 dot<=FirstCharacter);4365
+IntFunc(bolp,                 dot<=FirstCharacter || CharAt(dot-1)=='\n');4417
+StrFunc(CurrentBufferName,    bf_cur->b_name);4492
+StrFunc(CurrentFileName,      bf_cur->b_fname ? bf_cur->b_fname : "");4539
+IntFunc(CurrentNumericTime,   (time_t)time((time_t *)0));4610
+IntFunc(eobp,                 dot>NumCharacters);4668
+IntFunc(eolp,                 dot>NumCharacters || CharAt(dot)=='\n');4718
+IntFunc(FetchLastKeyStruck,   LastKeyStruck);4789
+IntFunc(FetchPreviousCommand, PreviousCommand);4835
+IntFunc(FollChar,             dot>NumCharacters ? 0 : CharAt(dot));4883
+IntFunc(Interactive,          ExecutionRoot.EI.FuncName==0);4951
+IntFunc(PrevChar,             dot<=FirstCharacter ? 0 : CharAt(dot-1));5012
+IntFunc(RecursionDepth,       RecurseDepth);5084
+StrFunc(ReturnSystemName,     ConvertedSystemName);5129
+IntFunc(ThisIndent,           CurIndent());5181
+StrFunc(UsersFullName,        FromLogin(FullName));5225
+StrFunc(UsersLoginName,       FromLogin(LoginId));5277
+IntFunc(WindowHeight,         wn_cur->w_height -(wn_cur->w_next ? 1 : 0));5328
+IntFunc(WindowWidth,          ScreenWidth);5403
+IntFunc(BufSize,              NumCharacters + 1 - FirstCharacter);5447
+IntFunc(CurColFunc,           CalcCol());5514
+StrFunc(EmacsVersion,         version);5556
+DotVal()5609
+MarkVal()5808
+BufSize()6210
+CurColFunc()6360
+EmacsVersion()6487
+LineNumber()6650
+GotoLine()7354
+Nargs()7566
+Arg()7966
+register int	i = NumericArg(1);7974
+ExpandFileName()8423
+register char *fn = getstr(FALSE, ": expand-file-name ");8442
+CurrentTime()8978
+time_t	now = time((time_t *)0);8994
+DotIsVisible()9508
+register int windowtop = ToMark(wn_cur->w_start);9525
+Substr()9789
+register int    pos = NumericArg(2);9800
+register int    n = NumericArg(3);9837
+if (StringArg(1) == SUCCEED) {9892
+ToColCommand()10514
+register int n = getnum(": to-col ");10531
+CharToString()10645
+register int n = getnum(": char-to-string ");10662
+StringToChar()10963
+register char  *s = getstr(FALSE, ": string-to-char ");10980
+InsertCharacter()11240
+int	c = getnum(": insert-character ");	/* was "char" [SJF] */11260
+GetTtySomething(something)11505
+GetTtyString()13015
+GetTtyCommand()13140
+GetTtyVariable()13276
+GetTtyBuffer()13396
+GetTtyFile()13508
+GetTtyKeys()13629
+GetTtyCharacter()13755
+Concat()14004
+RegionToString()15023
+Length()15620
+GotoCharacter()15747
+register int n = getnum(": goto-character ");15765
+NoValue()16232
+Nothing()16401
+Getenv()16456
+char   *vname = getstr(TRUE, ": getenv ");16467
+ProcArg(prompt)17133
+register int i = getword(MacNames, prompt);17169
+InitFunc()17272
+/usr/emacs/master/src/keymap.c
+ListKeymaps()2339
+DefineKeymap()3359
+UseLocalMap()3815
+RemoveLocalMap()4494
+UseGlobalMap()4606
+register BOUNDNAME *b = ProcArg(": use-global-map ");4623
+GetLocalKeymap()5020
+GetGlobalKeymap()5445
+ScanMap(map, proc, FoldCase)5774
+int             (*proc)(), FoldCase;5825
+ScanMapInner(map, proc, history, keys, len, FoldCase)6485
+int		(*proc)();6561
+PerformBind(tbl, name)7288
+LookupKeys(map, keys, len)8276
+defaultbind(name, map, key)8778
+DeleteKeymap()9263
+InitKymap()11668
+/usr/emacs/master/src/keyboard.c
+int ThisCommand;		/* The value returned for (previous-command)4206
+GetTerminalType()5414
+ProcessKeys()6433
+GetChar()8528
+KeystrokeHistory ()10671
+ExecuteString()11083
+StartRemembering()11355
+StopRemembering()11608
+ExecStr(s, len)11902
+ExecuteKeyboardMacro()12464
+PushBack(c)13162
+PushBackString()13321
+register char  *s = getstr(FALSE, ": push-back-string ");13340
+PushBackCharacter()13596
+generate(m)14167
+StartGenerating()14339
+StopGenerating()14436
+GenStrC(s)14578
+GenFunc(s)15040
+GenClose()16233
+RecursiveEdit()16646
+LoadMiniPro()17442
+load_mini_pro(fname)19205
+FILE	*fp, *fopen();19308
+load_mini_pro(fname)21222
+doexec(str)22326
+chkterm(str)23387
+InitKey()24532
+/usr/emacs/master/src/keybind.c
+BindToKey()832
+register BOUNDNAME *b = ProcArg(": bind-to-key name: ");846
+ExtendedBindToKey()1844
+register BOUNDNAME *b = ProcArg(": extended-bind-to-key name: ");1866
+LocalBindToKey()2529
+register BOUNDNAME *b = ProcArg(": local-bind-to-key name: ");2548
+InitializeLocalMap()4011
+RebindRun(thing, keys, keylen, count)5991
+Rebind(oldmap, newmap)6682
+GlobalRebind()7356
+LocalRebind()7460
+RemoveBinding()7582
+RemoveLocalBinding()7872
+RemoveAllLocalBindings()8164
+DescribeKey()8520
+register char	   *key = getkey(CurrentGlobalMap, ": describe-key ");8560
+LocalBindingOf()10003
+register char       *key = getkey(CurrentGlobalMap, ": local-binding-of ");10046
+GlobalBindingOf()10546
+register char	    *key = getkey(CurrentGlobalMap, ": global-binding-of ");10590
+Describe1(b, keys, len, range)11180
+register char *s = KeyToStr(keys, len);11291
+DescribeBindings()11897
+InitKeyBind()12339
+/usr/emacs/master/src/hook.c
+SetAmbiguousHook()912
+SetIncompleteHook()1283
+SetInvalidHook()1653
+SetErrorHook()1976
+SetAutoFillHook()2288
+SetBufferCreationHook()2650
+SetCheckpointHook()3030
+SetWriteFileHook()3370
+InitHook()3561
+/usr/emacs/master/src/font.c
+CurrentEmacsFont()389
+ChangeEmacsFont()693
+InitFont()1751
+char  *p, lbuf[PATHLEN], *efont, *getenv();1764
+/usr/emacs/master/src/filename.c
+abspath(nm, buf)2752
+getwd(dir)5362
+FILE *popen();5414
+CHDIR(dirname)5746
+SaveAbs(fn)6423
+RelativeFN(ofn)6749
+WorkingDirectory()7064
+ConcoctName(fn, extension)7547
+fopenp(path, fn, fnb, mode)8719
+findfile(fn, fullname)9797
+int	     NotAbs = (*fn != '/');10077
+int          AddML = strcmp(".ml", fn + strlen(fn) - 3);10160
+PathOf()11902
+char *s = getstr(TRUE, ": path-of ");11913
+GetFileName(prompt)12623
+DoAuto(filename)13364
+AutoExecute()14016
+register BOUNDNAME *b = ProcArg(": auto-execute ");14055
+InitFName()14815
+/usr/emacs/master/src/filecomp.c
+GetFileName(prompt)2736
+ReadDir(dir)7121
+MarkDir(string)11739
+DirCompare(p1, p2)12778
+ShowChoices(msg)13063
+SplitPath(path, dir, file)14522
+/usr/emacs/master/src/filecmds.c
+time_t	time();			/* time of day function */4199
+char	*ConcoctName();4243
+MLModExist()4866
+ModExist()5046
+ModWrite()5292
+WriteThis()5900
+WriteFileExit()6282
+WriteModifiedFiles()6394
+ReadFile()6520
+InsertFile()7067
+UnlinkFile()7642
+FileExists()8630
+FileModtime()9052
+register char *fn = SaveAbs(GetFileName(": file-modtime "));9068
+WriteCurrentFile()9360
+WriteNamedFile()9921
+register char  *fn = GetFileName(": write-named-file ");9940
+AppendToFile()10500
+register char  *fn = GetFileName(": append-to-file ");10517
+CheckpointEverything()10937
+VisitFileCommand()12277
+InitFileCmds()12417
+/usr/emacs/master/src/errlog.c
+char	*strcpy(), *malloc();1499
+DelErl()1571
+MakeErrTemplate(s, t)2376
+ParseErb(pos, limit)3396
+ParseErrorMessagesInRegion()5626
+NextErr()5990
+NextError()6427
+InitErrlog()6521
+/usr/emacs/master/src/emacs.c
+int  DesScreenLength;              /* desired screen length (friedl)*/5412
+int  StartLine;	                   /* starting line number (friedl) */5516
+AbnormalTerminate()5694
+TimeLimit()5953
+Argc()6514
+Argv()6747
+main(argc, argv)7136
+FILE	*fopen();7179
+char	*malloc(), *ttyname(), *getenv(), *home, *term;7194
+ConfirmExit()25576
+quit(code, message)26040
+/usr/emacs/master/src/eipcname.c
+EIPCname(buf)563
+/usr/emacs/master/src/dsp.c
+int (*sigset()) ();1540
+StopHandler(sig)2021
+SetDsp()2183
+InitDsp()3612
+RstDsp()4043
+/usr/emacs/master/src/display.c
+newline()8941
+ReleaseLine(p)10131
+static LINE *PhysScreen[MScreenLength + 1];  /* the current (physical) 10383
+static LINE *DesiredScreen[MScreenLength + 1];	/* the desired (virtual)10472
+setpos(row, col)10804
+clearline(row)11615
+HighLine()11765
+hashline(p)12194
+calcM()14091
+CalcID(i, j, InsertsDesired)16322
+UpdateLine(old, new, ln)20020
+UpdateScreen(SlowUpdate)24641
+Ding()26904
+SitFor()27078
+InitTermType()28042
+putstring(str)30576
+blanks(n)30657
+writechars(start, end)30738
+DoDsp(SaveMiniBuf)30961
+DisplayStatistics()34215
+FullUpd()34622
+DumpMode(w, l)37793
+DumpMode(w, l)42179
+DumpStr(s, n, l, highlight)43238
+DumpBfl(n, l, w)44631
+DumpWin(Window, Line, CanMove)47932
+register int n = ToMark(Window->w_start);48100
+/usr/emacs/master/src/dbmanager.c
+FindSL(name)1532
+ExtendDatabaseSearchList()1778
+InsertionFunc(n)3154
+FetchDatabaseEntry()3474
+char *msg = ": fetch-database-entry (database) ";3601
+PutDatabaseEntry()4341
+char *key, *dbname = getstr(TRUE,": put-database-entry (database) ");4413
+RemoveDatabaseEntry()5659
+char *dbname = getstr(TRUE,": remove-database-entry (database) ");5728
+ListDatabases()6686
+InitDb()7338
+/usr/emacs/master/src/config.c
+/usr/emacs/master/src/compat.c
+IndentCProcedure()1420
+register int pos = search("^}", 1, dot - 3, 1);1441
+CompileIt()1984
+char *shell();2054
+InitCompat()2934
+/usr/emacs/master/src/common.c
+savestr(s)574
+shell()901
+/usr/emacs/master/src/columns.c
+CalcCol()926
+register int p = ScanBf('\n', dot, -1);938
+ToCol(n)1503
+CurIndent()2020
+register int p = ScanBf('\n', dot, -1);2034
+/usr/emacs/master/src/casefiddle.c
+CaseFiddle(first, last, mode)705
+CaseWord(mode)1235
+CaseRegion(mode)1536
+CaseWordInvert()1806
+CaseWordUpper()1870
+CaseWordLower()1933
+CaseWordCapitalize()1996
+CaseRegionInvert()2064
+CaseRegionUpper()2132
+CaseRegionLower()2199
+CaseRegionCapitalize()2266
+InitCase()2327
+/usr/emacs/master/src/buffer.c
+InsertAt(n, c)3633
+InsCStr(s, n)4091
+DelFrwd(n, k)4697
+DelBack(n, k)5248
+GapTo(n)5855
+GapRoom(k)7517
+NewBf(name)8599
+register BUFFER *b = (BUFFER *) malloc(sizeof(*b));8628
+DelBuf(b)11292
+FindBf(name)12679
+SetBfp(p)12934
+SetBfn(name)14202
+EraseBf(b)14532
+AdjustMarkers()14840
+ToMark(m)15299
+SwitchToBuffer()15726
+PopToBuffer()15999
+TempUseBuffer()16204
+EraseBuffer()16370
+UseOldBuffer()16566
+DeleteBuffer()16798
+register int    bfn = getword(BufNames, ": delete-buffer ");16815
+ListBuffers()17791
+Initbf()			/* (DJH) allocate buffer list */19102
+/usr/emacs/master/src/boundname.c
+ExecuteBound(p)1200
+InitBoundName()4032
+/usr/emacs/master/src/bindings.c
+InitBind()290
+/usr/emacs/master/src/autoload.c
+DefAutoload(routine, file, map, key)242
+/usr/emacs/master/src/abspath.c
+abspath(nm, buf)2752
+getwd(dir)5362
+FILE *popen();5414
+CHDIR(dirname)5746
+SaveAbs(fn)6423
+RelativeFN(ofn)6749
+WorkingDirectory()7064
+ConcoctName(fn, extension)7547
+fopenp(path, fn, fnb, mode)8719
+findfile(fn, fullname)9797
+int	     NotAbs = (*fn != '/');10077
+int          AddML = strcmp(".ml", fn + strlen(fn) - 3);10160
+PathOf()11902
+char *s = getstr(TRUE, ": path-of ");11913
+GetFileName(prompt)12623
+DoAuto(filename)13364
+AutoExecute()14016
+register BOUNDNAME *b = ProcArg(": auto-execute ");14055
+InitFName()14815
+/usr/emacs/master/src/abbrev.c
+hash(s)3662
+lookup(table, name, h)3926
+define(table, abbrev, phrase, proc)4272
+register unsigned int  h = hash(abbrev);4413
+locate_abbrev(name)5176
+DefineGlobalAbbrev()6046
+DefineLocalAbbrev()6227
+DefineHookedGlobalAbbrev()6488
+DefineHookedLocalAbbrev()6594
+DefineAbbrev(table, s, EProc)6834
+TestAbbrevExpand()7647
+AbbrevExpand()8259
+UseAbbrevTable()10010
+register ABBREVTABLE *p = locate_abbrev(getstr(TRUE, ": use-abbrev-table "));10029
+WriteAbbrevs(f,table)10441
+ListAbbrevs()10745
+WriteAbbrevFile(fn)11678
+WriteAbbrevFileCommand()12041
+register char *fn = getstr(FALSE, ": write-abbrev-file ");12068
+ReadAbbrevs(s)12275
+ReadAbbrevFile()13063
+QuietlyReadAbbrevFile()13183
+CheckAbbrevWrite()13393
+AbbrevExpansion()13544
+CurrentLocalAbbrevTable()13804
+RemoveLocalAbbrevTable()14087
+InitAbbrev()14182
+/usr/emacs/master/src/Emacs_font.c
+ChangeEmacsFont()278
+InitFont()792
+/usr/emacs/master/src/Ed.c
+/usr/emacs/master/src/fileio.c
+extern long     lseek ();6196
+extern char    *RelativeFN ();	/* Convert file name to current directory6222
+extern char    *ConcoctName ();6344
+visible int     Umask;		/* the current umask() */6511
+SysIntVar       AskAboutBufferNames;	/* If true(the default) Emacs will6608
+VisitFile (fn, CreateNew, WindowFiddle)8188
+readfile (fn, erase, CreateNew)12939
+WriteFile (fn, AppendIt)15301
+em_mkdir (p)19295
+em_rmdir (p)19612
+InitFIO ()19930
+/usr/emacs/master/src/fileio.c
+extern time_t	time();		/* time of day function */4833
+extern long	lseek();4883
+char	*RelativeFN();		/* Convert file name to current directory4904
+char	*ConcoctName();5016
+static Umask;			/* the current umask() */5085
+int AskAboutBufferNames;	/* If true(the default) Emacs will ask5167
+VisitFile(fn, CreateNew, WindowFiddle)6412
+readfile(fn, erase, CreateNew)10471
+WriteFile(fn, AppendIt)12577
+InitFIO()16180

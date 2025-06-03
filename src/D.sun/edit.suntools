@@ -1,0 +1,34 @@
+ed /usr/suntool/src/suntools.c << OOOF
+/GFXTOOL_NAME/
+a
+#define EMACS_NAME	"emacstool"
+.
+/ROOT_REFRESH/
+a
+#define EMACS_ROOT_TTY	(caddr_t) 6
+.
+/New Graphics/
+a
+        MENU_IMAGESTRING,       "UniPress Emacs", EMACS_ROOT_TTY, 
+.
+/case ROOT_REFRESH/
+/break/
+a
+	case EMACS_ROOT_TTY:
+		wmgr_figureiconrect(rootfd, &recticon);
+		wmgr_figuretoolrect(rootfd, &rectnormal);
+		(void) wmgr_forktool(EMACS_NAME, (char *)0,
+		    &rectnormal, &recticon, 0/*!iconic*/);
+		break;
+.
+w /usr/suntool/src/suntools.c
+e /usr/suntool/src/toolmerge.c
+/exit/
+a
+	} else if (strcmp(filename, "emacstool") == 0) {
+		emacstool_main(argc, argv);
+		exit(0);
+.
+w /usr/suntool/src/toolmerge.c
+q
+OOOF

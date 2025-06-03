@@ -1,0 +1,766 @@
+/* ptychan.c	asynchronous process communication using ptys
+ *
+ *		Copyright(c) 1985,1987	Unipress Software, Inc.
+ *
+ * This module implements a channel mechanism using ptys.  It works on any
+ * system that has berkeley-style ptys, with or without select.
+ */
+
+#include "config.h"
+#include "defs.h"
+#include "messages.h"
+
+/*#define DEBUGLOG	TRUE	/* uncomment to enable debug logging */
+#include "debuglog.h"
+#if DEBUGLOG
+#include "buffer.h"
+#endif
+
+#include "SysTypes.h"
+#include "Chan.h"
+
+#if 	PTYcode && ASYNCPROCESSES   /* the entire file!!! */
+
+
+#include "portfile.h"
+#include "SysError.h"
+#include "SysSignal.h"
+
+#include "event.h"		/* EventCode etc. */
+
+#include "SysTty.h"		/* for StdInXxxEof, isundef */
+
+
+extern NoOperation ();
+
+/*********************  locally used variables  ************************/
+
+
+TERMIO pty_modes;
+
+/***********************************************************\
+* 							    *
+* 		    Tty driver functions		    *
+* 							    *
+\***********************************************************/
+
+/* This section actually depends on the tty driver, and should
+ * thus live in SysTty.c.
+ */
+
+/* GetSpecialChar returns the current setting of a special
+ * character for the tty open on the given fd.  The charcode
+ * value specifies which special character is desired, as one
+ * of the following constants:
+ *
+ *  CINTR	interrupt character	(^C)
+ *  CQUIT	quit character		(^\)
+ *  CSUSP	suspend character	(^Z)
+ *  CEOF	end-of-file character	(^D)
+ *
+ * Note that these are defined in sgtty.h (bsd) or termio.h (system
+ * V) as the default values of the special characters.  They
+ * are used here only as handy identifiers for the special
+ * characters; the actual values of the constants don't matter
+ * as long as they are distinct (which they must be, or the
+ * system tty driver would get confused).
+ */
+
+hidden int
+GetSpecialChar (fd, charcode)
+int fd, charcode;
+{
+    TERMIO mt;
+
+    SETINTRC (mt, -1);
+    SETQUITC (mt, -1);
+    SETSUSPC (mt, -1);
+    SETEOFC (mt, -1);
+    (void) GTTYMOD (fd, mt);
+
+    switch (charcode) {
+    	case CINTR:
+	    return (GETINTRC (mt));
+
+	case CQUIT:
+	    return (GETQUITC (mt));
+
+	case CEOF:
+	    return (GETEOFC (mt));
+
+#ifdef CSUSP
+	case CSUSP:
+	    return (GETSUSPC (mt));
+#endif
+    }
+    return (-1);
+}
+
+/* SetTtyNoPage disables anything that the tty driver might
+ * otherwise do based on its idea of the screen size, such as
+ * pausing output when the screen fills up, etc.
+ */
+SetTtyNoPage (fd)
+int fd;
+{
+#if defined(TIOCSWID) || defined(TIOCSLEN)
+	    int             len = 0;	/* set page features to 0 */
+
+#   ifdef	TIOCSWID	/* page width */
+	    (void) ioctl (fd, TIOCSWID, (char *) &len);
+#   endif
+#   ifdef	TIOCSLEN	/* page len (CCA uses TIOCSSCR) */
+	    (void) ioctl (fd, TIOCSLEN, (char *) &len);
+#   endif
+#endif
+#ifdef lint
+    fd = fd;
+#endif
+}
+
+/* SetTtyNBIO places the tty device open on the given file descriptor in
+ * non-blocking I/O mode.  ptychan uses this only on the master side of the
+ * pty device.
+ */
+SetTtyNBIO (fd)
+int	fd;
+{
+#   ifdef FIONBIO
+	int             on = 1;
+
+	(void) ioctl (fd, FIONBIO, (char *) &on);
+#   endif
+}
+
+hidden
+InitPtyModes ()
+{
+    /* Get the settings of the controlling terminal from which this Emacs
+     * session was started, so we can later copy them into the modes of newly
+     * created pty's.
+     */
+    pty_modes = controllingTty->td_prevModes;
+
+    SETPARITY (pty_modes, ANYP);
+
+    SETECHO (pty_modes, OFF);		/* enable the modes we want */
+    SETICRLF (pty_modes, OFF);		/* don't map input CR to NL */
+    SETONLCR (pty_modes, OFF);		/* don't map output NL to CR/NL */
+    SETXTABS (pty_modes, OFF);		/* expand tabs to spaces */
+
+}
+
+/* PtySetInputMode sets the pty to operate in either char-at-a-time mode (raw,
+ * no input editing nor signal chars) or line-at-a-time mode (cooked, input
+ * editing, signal chars).  Newly-created ptys are in line mode.
+ *
+ * mode is  CM_CHAR	character-at-a-time mode 
+ *	    CM_LINE	line-at-a-time mode 
+ */
+hidden
+PtySetInputMode (ch, mode)
+Channel *ch;
+int mode;
+{
+    int	    enable;
+
+    enable = mode == CM_CHAR;
+    /* LATER: store the input mode in the channel struct */
+#ifdef TIOCREMOTE
+    (void) ioctl (ch->ch_ChanIndex, TIOCREMOTE, (char *) &enable);
+#endif
+}
+
+/***********************************************************************\
+* 								        *
+* 			   pseudo-terminal allocation		        *
+* 								        *
+\***********************************************************************/
+
+#if MACH_SGI
+
+/* findPseudoTTY
+ *
+ * Find a pseudo tty to use.  Fill in "name" with the name of the tty.
+ * Return the open descriptor for the controlling side.  Caller is
+ * responsible for opening the slave side, if it wants to.
+ * A return value of -1 indicates no free ptys.
+ *
+ * We make the following assumptions:
+ *
+ *	1. Pty master is a "clone" device, /dev/ptc .
+ *	2. Pty slave names consist of the prefix "/dev/ttyq" suffixed by
+ *	   the decimal pty number generated by the ptc driver when /dev/ptc is
+ *	   opened.  This number is available as the minor of the device, as
+ *	   returned by stat on the file descriptor.
+ */
+hidden int
+findPseudoTTY (name, ptynum)
+char	*name;
+int	*ptynum;
+{
+	int fd;
+	struct stat sb;
+
+	fd = open ("/dev/ptc", O_RDWR|O_NDELAY);
+	if (fd >= 0) {
+		if (fstat (fd, &sb) < 0) {
+			(void) close (fd);
+			return (-1);
+		}
+		*ptynum = minor (sb.st_rdev);
+		Sprintf (name, "/dev/ttyq%d", *ptynum);
+	}
+	return (fd);
+}
+#else
+
+/* FindPseudoTTY
+ *
+ * Find a pseudo tty to use.  Fill in "name" with the name of the tty.
+ * Return the open descriptor for the controlling side.  Caller is
+ * responsible for opening the slave side, if it wants to.
+ * A return value of -1 indicates no free ptys.
+ *
+ * We make the following assumptions:
+ *
+ *	1. Pty masters are /dev/pty[pqr...][0-9a-f].
+ *	2. Pty slave names are the same as the master but with a 't' in
+ *	   place of the first 'p'.
+ *	3. Ptys stop as soon as a ``stat'' call fails on the master name
+ *	   (names are tried in alphabetical order).  (Actually, we cheat
+ *	   and stat only the first of each set of 16.)
+ */
+hidden int
+findPseudoTTY (name, ptynum)
+char	    *name;
+int         *ptynum;
+{
+    register int    fd;
+    register char  *p = name;
+    struct stat     stb;
+
+    /* Set things up so that *p is the last character of the master name (this
+     * makes p[-1] the second-to-last and p[-4] the master/slave indicator)
+     */
+    {
+	register char  *s = "/dev/ptyp";
+
+	while (*p++ = *s++)
+	    continue;
+	*p-- = 0;
+    }
+    /* For each block of ptys, try to open the master; if that works, make
+     * sure the slave is accessible, then return the name of the slave
+     */
+    *ptynum = 0;
+    for (;;) {
+	register int    i;
+
+	*p = '0';
+	if (stat (name, &stb) < 0)
+	    return (-1);
+	for (i = 0; i < 16;) {
+	    if ((fd = open (name, O_RDWR)) >= 0) {
+		int sfd;	    /* slave fd */
+
+		p[-4] = 't';
+
+		/* access lies (at least on SunOS); the only way we can see if
+		 * a file can be opened is to open it!
+		 */
+#if 0
+		if (access (name, (R_OK | W_OK)) == SUCCEED)
+		    return (fd);
+#else
+		if ((sfd = open (name, O_RDWR)) >=0) {
+		    close (sfd);
+		    return (fd);
+		}
+#endif
+		p[-4] = 'p';
+		(void) close (fd);
+	    }
+	    *p = "123456789abcdef"[i++];
+	    (*ptynum)++;
+	}
+	p[-1]++;
+    }
+}
+#endif
+
+/*******************************************************************\
+*								    *
+*		    Starting channels on arbitrary ptys		    *
+*								    *
+\*******************************************************************/
+
+/* PtyOpenActive opens the active side of a pty on the given streampair.  If
+ * given a non-null name, it is opened as a pty master (e.g., "ptyp2").  If
+ * given a pointer to a null name (NOT a null pointer!), it chooses a suitable
+ * master pty on its own, opens it, and returns the name of the corresponding
+ * slave device in the given string buffer.  That device may be opened on a
+ * StreamPair by giving it to PtyOpenPassive.  Returns SUCCEED if the device
+ * was opened successfully, or FAIL if it was not.
+ */
+hidden success
+PtyOpenActive (activesp, passivename)
+register StreamPair *activesp;
+char *passivename;
+{
+    int		    ptynum;	    /* number "   "   " */
+    int		    masterfd;	    /* fd of master side of pty */
+
+    /* Open the master side of the psuitable pseudo-terminal, leaving the name
+     * of the slave in passivename and setting the given streampair to the pty
+     * master's input and output streams.  Set masterfd to the file descriptor
+     * open on the master pty.
+     */
+    masterfd = *passivename ? open (passivename, O_RDWR)
+			    : findPseudoTTY (passivename, &ptynum);
+
+    if (masterfd == FAIL) {
+	error (Err_cantgetpty);
+	return (FAIL);
+    }
+    SetTtyNBIO (masterfd);	/* enable non-blocking I/O on master side */
+
+    activesp->sp_inStream	= masterfd;
+    activesp->sp_outStream	= masterfd;
+    activesp->sp_ChanIndex	= masterfd;
+
+    return (SUCCEED);
+}
+
+/* PtyOpenPassive opens the passive side (e.g., "ttyp2") of the pty on the
+ * given streampair.  This is normally called only in newly started child
+ * processes.
+ */
+hidden success
+PtyOpenPassive (passivesp, passivename)
+register StreamPair *passivesp;
+char *passivename;
+{
+    int fd, pgrp;
+
+    fd = open (passivename, O_RDWR);
+    if (fd < 0)
+	return (FAIL);
+
+    pgrp = getpid ();
+    SetTtyProcGroup (fd, &pgrp);
+
+    (void) STTYWAIT (fd, pty_modes);	/* set modes to new ones */
+
+    SetTtyNoPage (fd);
+
+    /* BEGIN BOGUS KERNEL-BUG-WORKAROUND */
+    SetTtyProcGroup (fd, &pgrp);
+    /* END BOGUS KERNEL-BUG-WORKAROUND */
+
+    passivesp->sp_inStream	= fd;
+    passivesp->sp_outStream	= fd;
+    passivesp->sp_ChanIndex	= fd;
+    return (SUCCEED);
+}
+
+
+
+/***************************************************************************\
+* 									    *
+* 			 Creating local Unix processes			    *
+* 									    *
+\***************************************************************************/
+
+
+/* PtyStartSysProc creates and starts a system subprocess running the given
+ * system command with its standard input and output connected to a channel on
+ * a pty.
+ */
+visible int
+PtyStartSysProc (sysprocp, activesp, command)
+register SysProc *sysprocp;
+register StreamPair *activesp;
+register char  *command;
+{
+    char            passivename[24]; /* name of pty opened by PtyOpenActive */
+    register int    pid;
+    sigsave	    ParentSIGINT, ParentSIGQUIT;
+    extern char    *IntShellName ();
+
+    passivename[0] = '\0';	    /* so OpenActive will choose one itself */
+    if (PtyOpenActive (activesp, passivename) < 0)
+	return (FAIL);
+
+    /* We have to execute ShellUsesNewLineDisc in the parent process, because
+     * the user-defined MLisp function shell-uses-new-line-discipline may try
+     * to do i/o to "/dev/tty".  It would hang if that were the pty...
+     */
+#ifdef NTTYDISC
+    SETLDISC (pty_modes, ShellUsesNewLineDisc (IntShellName ())
+				? NTTYDISC : OTTYDISC);
+#endif
+
+    /* More stuff that must be done in the parent.  Record values for
+     * signals that will be changed in the child, so that we can explicitly
+     * restore them in the parent.  This is necessary to compensate for an
+     * interaction between vfork and signal implementations that record
+     * state in process (as opposed to kernel) address space.  (Suns do it
+     * this way, for example.)  [Do we also need to save/restore sigsetmask?]
+     */
+    SaveSignalHandler (SIGINT, ParentSIGINT);
+    SaveSignalHandler (SIGQUIT, ParentSIGQUIT);
+
+    sighold (SIGCHLD);
+    if ((pid = vfork ()) < 0) {
+	error (Err_forkfailed);
+	(void) close (activesp->sp_ChanIndex);
+	return (-1);
+    }
+    if (pid == 0) {
+	/* Child code */
+	extern char    *NonIntShellName (), *NonIntShellOpts ();
+	StreamPair	passivesp;
+
+	(void) close (activesp->sp_ChanIndex);
+	sigrelse (SIGCHLD);
+
+	/* We don't want children to ignore SIGPIPE because it is the
+	 * mechanism used by chains of piped processes set up by the shell to
+	 * terminate the upstream processes when some downstream process
+	 * terminates.  (The processes further downstream get SIGCHILD signals
+	 * because the upstream processes are their descendants.)
+	 */
+	(void) sigset (SIGPIPE, SIG_DFL);
+	(void) sigset (SIGINT, SIG_DFL);
+	(void) sigset (SIGQUIT, SIG_DFL);
+	SIGALLOWALL ();
+
+	(void) setpgrp (0, getpid ());
+	{
+	    int fd = open ("/dev/tty", O_RDWR);
+
+	    if (fd >= 0) {
+		(void) ioctl (fd, TIOCNOTTY, (char *) NULL);
+		(void) close (fd);
+	    }
+	}
+	(void) close (2);	/* close stderr so pty will be opened on it */
+
+	if (PtyOpenPassive (&passivesp, passivename) < 0) {
+	    char buf[30];
+	    Sprintf (buf, "Can't open %12.12s\r\n", passivename);
+	    (void) write (1, buf, 25);
+	    _exit (1);
+	    /*NOTREACHED*/
+	}
+
+	(void) dup2 (passivesp.sp_inStream, 0);
+	(void) dup2 (passivesp.sp_outStream, 1);
+
+	{
+	    register char  *sh = NonIntShellName ();
+
+	    execlp (sh, sh, NonIntShellOpts (), command, (char *) NULL);
+	    (void) write (1, "Couldn't exec shell\"", 21);
+	    (void) write (1, sh, strlen (sh));
+	    (void) write (1, "\"\n", 2);
+	    _exit (1);
+	}
+	/*NOTREACHED*/
+    }
+
+    /* Force potentially altered signal handlers back to their old states. */
+    RestoreSignalHandler (SIGINT, ParentSIGINT);
+    RestoreSignalHandler (SIGQUIT, ParentSIGQUIT);
+
+    sysprocp->sp_pid		= pid;
+    sysprocp->sp_gid		= pid;
+
+    return (0);
+}
+
+/*******************************************************************\
+*								    *
+*			Sending signals on channels		    *
+*								    *
+\*******************************************************************/
+
+/* SIGINT, SIGQUIT, SIGTSTP, and EOT-indication are delivered by sending the
+ * corresponding special character to the process' pty.  Other signals are
+ * delivered via the kill(2) or killpg(2) function.
+ */
+
+/* SendSpecialChar sends a special tty character on a channel.  This is used
+ * by the method functions below to send out-of-band messages to Unix
+ * processes on the other side of pty channels.
+ */
+hidden
+SendSpecialChar (ch, charcode)
+register Channel *ch;
+int charcode;
+{
+    char c = GetSpecialChar (ch->ch_ChanIndex, charcode);
+
+    DEBUG3 ("sent special char %2x to %s\n", c, ChanName (ch));
+    if (!IsUndef (c))
+	ChanWrite (ch, &c, (bufpos) 1, NOFREE);
+}
+
+
+/* PtyEOT sends an EOT "signal" to the given channel, which causes the engine
+ * on the other side to see end-of-stream.  Returns the event code that should
+ * be raised on the channel, or EC_Deferred if no event should be raised.  If
+ * EC_Deferred is returned, an event may be raised later when a change in the
+ * channel's state is reported that resulted from the signal.  If the remote
+ * node is a system process, the EOT will most likely cause it to exit; when
+ * it does, the local node will receive a SIGCHLD, which will queue an
+ * EC_ChanClosed event.
+ */
+hidden EventCode
+PtyEOT (ch)
+register Channel *ch;
+{
+    /*(void) write (fd, "", 0);*/
+    SendSpecialChar (ch, CEOF);
+    return (EC_Deferred);
+}
+
+
+/* PtyKill sends an unconditional kill signal on the given channel, which
+ * causes the engine on the other side to exit abortively with no chance of
+ * recovery.  Returns the event code that should be raised on the channel, or
+ * EC_Deferred if no event should be raised.  If EC_Deferred is returned, an
+ * event may be raised later when a change in the channel's state is reported
+ * that resulted from the signal.  This happens when a SIGCHLD is delivered to
+ * Emacs after it has sent a SIGTERM, for instance.
+ */
+hidden EventCode
+PtyKill (ch)
+register Channel *ch;
+{
+    return (IsSysProcChan (ch) ? SysKillSysProc (ch) : PtyEOT (ch));
+}
+
+/* PtySignal sends an signal on the specified channel.  Goes to leader (main
+ * process on the other side) iff "leader".  Returns the event code that
+ * should be raised on the channel, or EC_Deferred if no event should be
+ * raised.  If EC_Deferred is returned, an event may be raised later when a
+ * change in the channel's state is reported that resulted from the signal.
+ * This happens when a SIGCHLD is delivered to Emacs after it has sent a
+ * SIGTERM, for instance.
+ */
+hidden EventCode
+PtySignal (ch, sig, leader)
+register Channel *ch;
+register int	sig;
+register int    leader;
+{
+    if (sig != SIGKILL && (!leader || !IsSysProcChan (ch))) {
+	switch (sig) {
+	    case SIGINT:    (void) SendSpecialChar (ch, CINTR); break;
+
+	    case SIGQUIT:   (void) SendSpecialChar (ch, CQUIT); break;
+
+#   ifdef CSUSP
+#	ifdef SIGTSTP
+	    case SIGTSTP:   (void) SendSpecialChar (ch, CSUSP); break;
+#	endif
+#   endif
+	}
+	if (IsSysProcChan (ch))	/* really, "if it's to be deferred" */
+	    return (EC_Deferred);
+	return (sig == SIGCONT ? EC_ChanResume 
+			       : sig == SIGTSTP ? EC_ChanSuspend
+						: EC_ChanSignaled);
+    }
+    if (IsSysProcChan (ch)) {
+	/* Send a system-level signal to our associated system process.  If
+	 * SysSigSysProc returns EC_Deferred, we don't queue a channel event
+	 * here; instead, we let the child_sig handler do it for us when the
+	 * process actually changes state.  child_sig will invoke
+	 * ChanMarkSignal, which will queue the proper event.
+	 */
+	SysChanCheckProc (ch);
+	return (SysSigSysProc (ch, sig, leader));
+    }
+    /* It's a SIGKILL on a non-sysproc channel */
+    return (EC_ChanClose);
+}
+
+/* PtyCheckProc is called before calling SysSigSysProc, SysKillSysProc, or
+ * SysDescSysProc on the sysproc associated with this channel.
+ */
+hidden
+PtyCheckProc (ch)
+register Channel *ch;
+{
+    GetTtyProcGroup (ch->ch_ChanIndex, &ch->ch_gid);
+}
+
+/* PtyDescribe returns a string describing this channel.
+ */
+char *
+PtyDescribe (ch, buf, leader)
+register Channel *ch;
+char *buf;
+boolean leader;
+{
+    if (IsSysProcChan (ch)) {
+	SysChanCheckProc (ch);	    /* set pgrp (tty and pty) */
+	SysDescSysProc (ch, buf, leader);
+    } else {
+	Strcpy (buf, ch->ch_action);
+    }
+    return (buf);
+}
+
+/***************************************************************************\
+* 									    *
+* 			      Process Channel I/O			    *
+* 									    *
+\***************************************************************************/
+
+
+/* With pty's, when the parent process of a pty exits we are notified by
+ * SIGCHLD (child_sig), just as we would be with any of our other children.
+ * After the process exits, select will indicate that we can read the channel
+ * (hence it will be set in the ichans mask).  When we do this, read returns 0.
+ * Upon receiving this, we close the channel.
+ *
+ * For bsd socket EIPC processes, when the peer closes the connection, select
+ * will indicate that we can read the channel.  When we do this, read returns
+ * -1 with errno = ECONNRESET.  Since we never get notified of this via wait3,
+ * we must explictly mark the process as having exited.  (This corresponds to
+ * the action performed under MPXcode when an M_CLOSE message is received --
+ * see mpxchan.c.)
+ *
+ * When a bsd socket EIPC connection closes, any write()s to it will cause a
+ * SIGPIPE to be given to us.  By ignoring the signal, write() will return
+ * FAIL after setting errno = EPIPE.  The relevant routines (PtyWrite)
+ * should test for this after a losing write().  In reality though, when the
+ * peer closes the connection, we'll find out via select() and an error
+ * read().  Hence, PtyRead will handle things for us.
+ */
+
+/* PtyRead reads input from the channel and sends it to the channel's
+ * associated Emacs buffer.  This will usually invoke a process-output-filter
+ * function installed in the buffer, or if the buffer has none, append the
+ * process output to the end of the buffer.
+ * 
+ * PtyRead is invoked by CheckProcEvent when the event mask indicates that
+ * this channel has input data available.
+ *
+ *  Returns:	EC_ChanClose	if the channel was closed
+ *		EC_ChanInDone	if it was open and the data was read
+ *				successfully
+ */
+hidden EventCode
+PtyRead (ch)
+Channel *ch;
+{
+    register int cc;
+
+    cc = read (ch->ch_ChanIndex, ch->ch_inputBuffer, CHANINBUFSIZE);
+
+    if (cc > 0) {
+	ch->ch_inputPointer = ch->ch_inputBuffer;
+	ch->ch_inputCount   = cc;
+	return (EC_ChanInDone);
+    }
+    return (EC_ChanClose);		/*  (cc <= 0) */
+}
+
+
+/* PtyWrite sends any output pending on the given channel.  This is
+ * invoked by CheckProcEvent when the event indicates that this channel is
+ * ready to accept more output.
+ *
+ *  Returns:	EC_ChanClose	  if the channel is closed
+ *		EC_ChanOutDone	  if all output has been sent
+ *		EC_ChanOutPending if some output sent, but more output remains
+ *
+ */
+hidden EventCode
+PtyWrite (ch)
+Channel *ch;
+{
+    register int    cc;
+
+    if (ch->ch_outputCount <= 0)
+	return (EC_ChanOutDone);	/* no output to be done */
+
+    /* file_write guarantees that it will not return until all the bytes have
+     * been written, whereas write may only write some of them.  The channel
+     * mechanism will handle the latter; ProcessEvent will discover via
+     * select when the descriptor is ready to accept more output, and will
+     * call us again to send the next batch out of the buffer.  There
+     * are some flaws in the implementation, however:
+     * 
+     *	1) The channel mechanism itself cannot guarantee that the source of
+     *	    characters will not have been free'ed between calls to write!
+     *
+     *  2) The code that queued the characters may have set a special mode,
+     *	    via set-channel-input-mode, before issuing the write, and will
+     *	    reset it after queueing the request.  Thus, the special mode
+     *	    will be in effect for the first write, but not for subsequent
+     *	    ones.
+     */
+#if 1
+    cc = file_write (ch->ch_ChanIndex, ch->ch_outputPtr,
+			(bufpos) ch->ch_outputCount);
+#else
+    cc = write (ch->ch_ChanIndex, ch->ch_outputPtr, (int) ch->ch_outputCount);
+#endif
+    DEBUG5 ("file_write (%d,\t%c,\t%d) =\t%d;\n",ch->ch_ChanIndex,
+			*ch->ch_outputPtr, ch->ch_outputCount, cc);
+
+    if (cc < 0)				/* maybe we should raise an error? */
+	return (EC_ChanClose);
+
+    ch->ch_outputPtr    += cc;
+    ch->ch_outputCount  -= cc;
+
+    return (ch->ch_outputCount >= 0 ? EC_ChanOutPending : EC_ChanOutDone);
+}
+
+/***************************************************************************\
+* 									    *
+* 		 Initialization, pause, resumption and shutdown		    *
+* 									    *
+\***************************************************************************/
+
+InitPtyChan ()
+{
+    InitPtyModes ();
+}
+
+PtyChanClass (ch)
+register Channel *ch;
+{
+    SetChanClass (ch, ch_Suspend,	NoOperation);
+    SetChanClass (ch, ch_Resume,	NoOperation);
+    SetChanClass (ch, ch_EOT,		PtyEOT);
+    SetChanClass (ch, ch_Signal,	PtySignal);
+    SetChanClass (ch, ch_Kill,		PtyKill);
+
+    SetChanClass (ch, ch_OpenActive,	PtyOpenActive);
+    SetChanClass (ch, ch_OpenPassive,	PtyOpenPassive);
+    SetChanClass (ch, ch_Read,		PtyRead);
+    SetChanClass (ch, ch_Write,		PtyWrite);
+    SetChanClass (ch, ch_CheckProc,	PtyCheckProc);
+    SetChanClass (ch, ch_Describe,	PtyDescribe);
+
+    SetChanClass (ch, ch_GetEvent,	NoOperation);
+    SetChanClass (ch, ch_CommandEventPending, NoOperation);
+    SetChanClass (ch, ch_BufEventPending, NoOperation);
+    SetChanClass (ch, ch_SetInputMode,	PtySetInputMode);
+}
+
+#else	/* PTYcode && ASYNCPROCESSES */
+
+#   ifndef lint
+int             PTYdummy;	/* to keep symbol table from being empty */
+#   endif
+
+#endif	/* PTYcode && ASYNCPROCESSES */

@@ -1,0 +1,69 @@
+vt100-4,
+ ht=^I,	    # ta  tab  Tab to next 8 space hardware tab stop
+ tbc=\E[3g, # ct  clear_all_tabs  Clear all tab stops (P)
+ hts=\EH,   # st  set_tab  Set a tab in all rows, current column
+ it#4,	    # it  init_tabs  Tabs initially every # spaces
+ mir,	    # mi  move_insert_mode  Safe to move while in insert mode
+ msgr,	    # ms  move_standout_mode  Safe to move in standout modes
+ cr=^M,	    # cr  carriage_return  Carriage return (P*)
+ cud1=^J,   # do  cursor_down  Down one line
+ ind=^J,    # sf  scroll_forward  Scroll text up (P)
+ bel=^G,    # bl  bell  Audible signal (bell) (P)
+ cols#80,   # co  columns  Number of columns in a line
+ lines#24,  # li  lines  Number of lines on screen or page
+ clear=\E[H\E[J$<50>, # cl  clear_screen  Clear screen and home cursor (P*)
+ cub1=^H,   # le  cursor_left  Move cursor left one space
+ am,	    # am  auto_right_margin  Terminal has automatic margins
+ cup=\E[%i%p1%d;%p2%dH$<5>, # cm  cursor_address  Screen rel. cursor motion row#1 col#2 (PG)
+ cuf1=\E[C$<2>, # nd  cursor_right  Non-destructive space (cursor right)
+ cuu1=\E[A$<2>, # up  cursor_up  Upline (cursor up)
+ el=\E[K$<3>, # ce  clr_eol  Clear to end of line (P)
+ el1=\E[1K$<3>, #  ed=\E[J$<50>,
+ cud=\E[%p1%dB, # DO  parm_down_cursor  Move cursor down #1 lines (PG*)
+ cuu=\E[%p1%dA, # UP  parm_up_cursor  Move cursor up #1 lines (PG*)
+ cub=\E[%p1%dD, # LE  parm_left_cursor  Move cursor left #1 spaces (PG)
+ cuf=\E[%p1%dC, # RI  parm_right_cursor  Move cursor right #1 spaces (PG*)
+ smso=\E[1;7m$<2>, # so  enter_standout_mode  Begin stand out mode
+ rmso=\E[m$<2>, # se  exit_standout_mode  End stand out mode
+ smul=\E[4m$<2>, # us  enter_underline_mode  Start underscore mode
+ rmul=\E[m$<2>, # ue  exit_underline_mode  End underscore mode
+ bold=\E[1m$<2>, # md  enter_bold_mode  Turn on bold (extra bright) mode
+ rev=\E[7m$<2>, # mr  enter_reverse_mode  Turn on reverse video mode
+ blink=\E[5m$<2>, # mb  enter_blink_mode  Turn on blinking
+ sgr0=\E[m^O$<2>, # me  exit_attribute_mode  Turn off all attributes
+ sgr=\E[0%?%p1%p6%|%t;1%;%?%p2%t;4%;%?%p1%p3%|%t;7%;%?%p4%t;5%;m%?%p9%t^N%e^O%;, # sa  set_attributes  Define the video attributes (PG9)
+ rs2=\E>\E[?3l\E[?4l\E[?5l\E[?7h\E[?8h, # r2  reset_2string  Reset terminal completely to sane modes.
+ smkx=\E[?1h\E=, # ks  keypad_xmit  Put terminal in "keypad transmit" mode
+ rmkx=\E[?1l\E>, # ke  keypad_local  Out of "keypad transmit" mode
+ enacs=\E(B\E)0, #  smacs=^N, rmacs=^O,
+ acsc=``aaffggjjkkllmmnnooppqqrrssttuuvvwwxxyyzz{{||}}~~, # 
+ home=\E[H, # ho  cursor_home  Home cursor (if no cup)
+ ri=\EM$<5>, # sr  scroll_reverse  Scroll text down (P)
+ vt#3,	    # vt  virtual_terminal  Virtual terminal number (UNIX system)
+ xenl,	    # xn  eat_newline_glitch  newline ignored after 80 cols (Concept)
+ xon,	    # xo  xon_xoff  Terminal uses xon/xoff handshaking
+ sc=\E7,    # sc  save_cursor  Save cursor position (P)
+ rc=\E8,    # rc  restore_cursor  Restore cursor to position of last sc
+ csr=\E[%i%p1%d;%p2%dr, # cs  change_scroll_region  change to lines #1 through #2 (vt100)(PG)
+ kcuu1=\EOA, # ku  key_up  Sent by terminal up arrow key
+ kcud1=\EOB, # kd  key_down  Sent by terminal down arrow key
+ kcuf1=\EOC, # kr  key_right  Sent by terminal right arrow key
+ kcub1=\EOD, # kl  key_left  Sent by terminal left arrow key
+ kbs=^H,    # kb  key_backspace  Sent by backspace key
+ kf1=\EOP,  # k1  key_f1  Sent by function key f1
+ kf2=\EOQ,  # k2  key_f2  Sent by function key f2
+ kf3=\EOR,  # k3  key_f3  Sent by function key f3
+ kf4=\EOS,  # k4  key_f4  Sent by function key f4
+ kf9=\EOw,  # k9  key_f9  Sent by function key f9
+ kf10=\EOx, # k   key_f10  Sent by function key f10
+ kf0=\EOy,  # k0  key_f0  Sent by function key f0
+ kf5=\EOt,  # k5  key_f5  Sent by function key f5
+ kf6=\EOu,  # k6  key_f6  Sent by function key f6
+ kf7=\EOv,  # k7  key_f7  Sent by function key f7
+ kf8=\EOl,  # k8  key_f8  Sent by function key f8
+ ka1=\EOq,  # K1  key_a1  Upper left of keypad
+ kb2=\EOr,  # K2  key_b2  Center of keypad
+ ka3=\EOs,  # K3  key_a3  Upper right of keypad
+ kc1=\EOp,  # K4  key_c1  Lower left of keypad
+ kc3=\EOn,  # K5  key_c3  Lower right of keypad
+ kent=\EOM,

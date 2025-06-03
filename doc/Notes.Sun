@@ -1,0 +1,333 @@
+Notes on using Emacs on the Sun			V2.10	(30-Sep-86)
+---------------------------------------------------------------------
+
+The first section of this document describes things of interest to those
+who are installing Emacs on a Sun.  The rest of this document gives general
+information for all users of Emacs on Suns.
+
+======================================================================
+INSTALLATION NOTES FOR THE SUN
+----------------------------------------------------------------------
+
+The installation procedure (see doc/Installation) automatically installs
+two Sun-specific items:  the sample 8-bit font and the keyboard beep
+device.  You do not need to do anything special unless you do not want
+either or both of these installed.  Unless you have some reason that
+you don't want to install either or both of them, you can skip the rest of
+this section.
+
+On some releases of Sun Unix, Emacs can use a special device to beep the
+keyboard bell even from inside of SunWindows.  Most systems do not already
+have this device installed, so it is installed automatically when you
+invoke 'make install'.  If you don't want to install the device, comment
+out the INSTALLMACH line in the src/Makefile (note this willl also disable
+the installation of special fonts; see below).  If you have done this but
+decide you want to create the device after all, you can do so by running
+the following command as superuser (assuming you are in the Emacs
+distribution directory):
+
+	cd src/D.sun; make /dev/kbdzs
+
+Nothing bad will happen if you do not create the device; Emacs will just
+not be able to use it and will have to flash the screen instead (see
+visible-bell).  The only thing to beware is that the device must be
+accessible to the user who is running Emacs on the console, which means
+that they must own it or that its permissions are set so that anyone can
+write it.  If it is world-writable, anyone can turn on the keyboard bell by
+writing a control sequence to that device.  It can be stopped simply by
+beeping the keyboard bell (e.g., typing ^G in Emacs), so this does not
+really cause a problem even if there are some practical jokers around.
+
+
+There is a special font provided for eight-bit European character set
+support.  It is normally automatically installed by 'make install'
+(actually, 'make installmach', which is invoked by 'make install').  If you
+don't want to install this font, comment out the INSTALLMACH line in the
+src/Makefile (note this will also disable the installation of /dev/kbdzs,
+above).  If you have done so but decide that you want to install the font
+after all, you can do so by the following command (assuming you are in the
+Emacs distribution directory):
+
+	cd src/D.sun; make installfont
+
+======================================================================
+SPECIAL FEATURES OF EMACS ON THE SUN
+----------------------------------------------------------------------
+
+Emacs has a built-in terminal driver that allows it to use the SunWindows
+bitmap and mouse interface when run in a SunWindows graphics window, as
+well as the Sun terminal emulator.  It runs either type of display with or
+without the SunTools window manager.
+
+	Terminal emulator (full-screen) outside of Suntools
+ 
+	Terminal emulator window under Suntools
+ 
+	Graphics window (full-screen) outside of Suntools
+ 
+	Graphics window under Suntools
+
+In this document, "window manager" refers to the SunTools window manager.
+Depending on context, a "window" can either be a bitmap window maintained
+by the SunWindows library or an Emacs window, which Emacs draws inside of
+the SunWindows window.  Emacs windows may be thought of as subwindows of
+the latter.  A "graphics window" is a SunWindows window on which characters
+can be drawn using graphics library calls.  A program must have been
+specially written, as Emacs is, in order to use a graphics window.  A
+"terminal emulator window" is a SunWindows window that displays characters
+sent to it as an ascii stream, such as a tty subwindow of a SunWindows
+window, or the default full-screen terminal emulator normally offered to
+freshly logged-in users.  Any program that can use an ascii terminal (i.e.,
+virtually any program on Sun Unix) can use a terminal emulator window.
+
+The terminal specific file sun.ml is invoked automatically.  See that file
+for more information on how the special features are implemented and for
+examples of how to bind keys to the mouse buttons.  The following MLisp
+packages contain more general information on these facilities.
+
+    font.ml
+    menu.ml
+    mouse.ml
+
+
+Graphics windows ("bitmap") versus terminal emulator windows
+------------------------------------------------------------
+
+Emacs tries to run in a graphics window whenever possible, even if you
+invoke it from a terminal emulator window.  Usually, it can use a graphics
+window whenever it is run on a bitmap terminal (e.g., /dev/console).  When
+run in a graphics window, Emacs can use the mouse, selectable font, and
+adjusts itself to changes in window size.  When invoked from inside of
+SunTools, Emacs takes over the current window.  When invoked outside of
+SunTools, Emacs takes over the entire screen.
+
+Emacs will normally use a terminal emulator window only if you run it on a
+remote machine to which you are connected via telnet or tip.  In this case,
+the local machine maintains the terminal emulator window in which you
+started telnet or tip, and the Emacs running on the remote machine sends
+text and control codes to it just as it would do for an ordinary terminal
+(such as a vt100).  In a terminal emulator window, you can only use
+whatever fonts are provided by the emulator, and the mouse has no effect.
+
+You can for Emacs to use whatever terminal emulator window you are already
+using, instead of creating a new graphics window and using that.
+To do so, variable EMACS_BITMAP to "NONE", as is done by the shell command
+
+	    setenv EMACS_BITMAP NONE			# csh
+	    'EMACS_BITMAP=NONE;export EMACS_BITMAP'	# sh
+
+Emacs will normally try to use the entire window.  If you want to use fewer
+lines, for instance, 15, you can either set the environment variable LINES
+to 15 (be sure to export it if you are running sh), or invoke Emacs with
+the flag '-L15'.  (See the man page emacs(1) for the full list of command
+line options.)  The LINES variable is becoming the "standard" way to
+declare your screen height to any program that uses the curses library
+(which Emacs doesn't use, by the way, except for very basic operations).
+
+Sun-specific source code files
+------------------------------
+
+The terminal driver file src/D.sun/TrmSun.c is the interface to the tools
+library.  It is the only C source file that has sun-specific code.  You
+will often see this file referred to as the "bitmap driver".
+
+The only other file in Emacs that has sun-specific code is
+maclib/D.term/sun.ml.  This file is executed by Emacs when it is started.
+sun.ml loads the MLisp files that implement the special features usable on
+the sun, such as mouse.ml, font.ml, and menu.ml.  It sets up special key
+bindings for the keypad keys and the mouse buttons.  If you want to make
+other default bindings for these special keys, sun.ml is the place to do
+it.
+
+SPECIAL FEATURES OF THE BITMAP DRIVER
+
+Mouse
+-----
+
+Functions may be bound to a mouse key just as they can to any other key.
+When such a function is invoked by a button-press, it can read the position
+of the mouse cursor from the MLisp variables mouse-x and mouse-y.  However,
+most functions that are intended to be bound to mouse keys use
+dot-to-mouse, which moves dot to the position of the mouse.  If it is given
+arguments, it moves dot to where the mouse is, executes its arguments, and
+restores dot to where it had been.  For instance, suppose the function
+mouse-describe-word is bound to the middle mouse button.  This function
+invokes describe-word-in-buffer on the moused word:  if you move the mouse
+cursor on top of a word in a buffer and hit mouse-middle, you will be shown
+the description of that word, if any, from the describe database in a
+typeout window.  Look at the file mouse.ml for more details how the mouse
+interface works and how to bind your own functions to mouse keys.
+
+Note that mouse buttons do different things when the mouse cursor lies in
+a modeline than when it does not.  The mouse cursor has a different shape
+when it lies in a modeline.  Mouse buttons may be modified by SHIFT,
+CTRL, and META.  Use list-mouse-keys to see what the mouse keys are bound
+to at any time.  (See mouse.ml for more details.)
+
+
+
+Fonts
+-----
+
+You can select the font for a given Emacs session by setting the
+environment variable EMACS_FONT to the name of a fixed-width font file.  If
+the name is not absolute, it will be taken to be relative to the directory
+/usr/lib/fonts/fixedwidthfonts.
+
+Once you are in an Emacs session, you can use session-font to set the font
+used by the session.  This sets the font used by all buffers in all
+windows; it is not yet possible to use different fonts in different
+windows.  list-fonts displays, in a typeout window, a list of the available
+fonts.  The buffer in which the font list is created is called *fonts*.  It
+is set up so that you can change the session font by pointing at the name
+of a font with the mouse and hitting mouse-left.  Due to a deficiency in
+the typeout window facility, this does not work if "*fonts*" is visible
+only in a typeout window as it is immediately after you invoke list-fonts,
+because at that point any keys you type (including mouse buttons) are
+grabbed by the typeout window.  (This deficiency will be corrected.)  You
+must first type ^R at the typeout window to enter a recursive edit on its
+contents and then mouse the font you want to use.  You can choose several
+different ones in a row to see what they look like.  After you get the one
+you want, type ^C to exit the recursive edit and SPACE to remove the
+typeout window.
+
+Only fixedwidth fonts make sense to emacs; while other fonts may work, they
+will not be spaced properly.
+
+
+8-bit European character set support
+------------------------------------
+
+To use the European character set your system must have a font that
+contains the special characters in /usr/suntool/fixedwidthfonts.  Such a
+font, named serif.r8.11, is provided in the Emacs distribution, and is
+automatically installed.  See the first section of this document,
+Installation Notes for the Sun, for more details on how it is installed.
+Set the value of the environment variable EMACS_FONT to the name of the
+font you want to use.  For example, to use the supplied font, (assuming you
+have installed it) set the default font used by Emacs sessions to
+serif.r8.11:
+
+	setenv EMACS_FONT serif.r8.11
+
+Note that this font does not have all the possible combinations of accented
+characters in it.  Trying to produce those missing characters will properly
+insert the 8-bit character code into the buffer, but it will be displayed
+as a three digit octal number (e.g.  \374) instead of the meaningful
+graphic character.  The failure of Emacs to display the character because
+it is missing from the font does not imply that the contents of the file is
+incorrect.  It is in fact no different, and will work with other
+utilities/displays as it normally would; you just can't see the graphic
+renditions of the missing characters from inside Emacs.
+
+The accent.ml package then sets up the right keypad to apply
+accents to characters.  To get an 'e' with an acute accent, just
+type 'e' followed by R1.
+
+R1	acute accent
+R2	grave accent
+R3	cedilla
+R4	umlaut (two dots)
+R5	circumflex
+R6	slash
+R7	'e' only applies to 'a': makes the compound ae character
+R8	Tilde
+R13	Little circle over A
+R15	special symbol
+	u=>mu
+	b=>beta
+	!=>upside-down !
+	?=>upside-down ?
+	p=>paragraph symbol
+	t=>thorn
+	s=>section symbol
+
+======================================================================
+Functions and variables
+----------------------------------------------------------------------
+
+Following are brief descriptions of functions and variables useful on the
+Sun.  Functions marked as "Sunwindows only" are available only when running
+under a graphics window -- they are not available when running on the
+full-screen terminal emulator or within a SunTools tty emulator subwindow.
+Functions marked as "Suntools only" are available only when running in a
+graphics window or terminal emulator window under Suntools.  (In the latter
+case, the operations are done by sending escape sequences that are
+interpreted by the terminal emulator.)
+
+FUNCTIONS
+
+    select-dot-to-mouse	grabs the text between dot and the position of the
+			mouse cursor into the SunWindows selection buffer.
+			This is used to cut-and-paste between other
+			(possibly non-Emacs) windows.  (Sunwindows only)
+
+    insert-selection-at-mouse	inserts the contents of the SunWindows
+				selection buffer at the current position of
+				the mouse.  (Sunwindows only)
+
+    make-iconic		shrinks to an icon the window in which Emacs is
+			running (Suntools only)
+
+    make-fullsize 	restores from icon to fullsize the window in which
+			Emacs is running (Suntools only)
+
+
+    dot-to-mouse 	move dot to position of mouse
+
+    mark-to-mouse 	set mark at position of mouse
+
+    drag-dot		forces Emacs cursor to follow the mouse cursor as
+			it moves around on the screen as long as the mouse
+			button that invoked it is held down (Sun 3.0 only).
+
+    drag-text		moves the text in the window up and down with the
+			mouse cursor as long as the mouse button that
+			invoked it is held down (Sun 3.0 only).
+
+    drag-modeline	works only when mouse lies in a modeline.  Resizes
+			the window so the modeline follows the mouse button
+			as long as it is held down.  (Sun 3.0 only)
+
+    describe-mouse-word	invoke describe-word-in-buffer on word under the
+			mouse (see desword.ml)
+
+    list-mouse-keys 	displays list of mouse key bindings.  See mouse.ml
+			for more details.  (SunWindows only)
+
+    list-fonts	    displays list of available fonts in a typeout window.
+		    You can recursive-edit the typeout window and hit
+		    mouse-left on a font name to change the font used by
+		    the Emacs session to that font.  (See font.ml for more
+		    details.)  (SunWindows only)
+
+    session-font	Changes the font used by the session to the font
+			whose name is given.
+
+VARIABLES
+
+    confirm-use-menu	if nonzero, confirm uses menus to ask for yes/no.
+			(see menu.ml).
+
+    track-mouse-window	if nonzero, Emacs cursor tries to move into the
+			window in which the mouse cursor lies as the mouse
+			is moved around.  The Emacs cursor will not move
+			around with the mouse; it just sits on the location
+			of dot in the window.  (See drag-dot in mouse.ml
+			for a way to make dot follow the mouse cursor.)
+
+======================================================================
+BUGS
+----------------------------------------------------------------------
+
+    SunWindows menus often appear in the wrong place if invoked by confirm
+    before any mouse buttons have been pushed.
+
+    Only the top window may be resized by dragging its modeline.
+
+    Dragging text is very jerky; the cursor flashes annoyingly when
+    dragging dot.  This will get better.
+
+    The meta qualifier key has no effect on mouse buttons under Sun Unix
+    2.0; they work correctly under 3.0.
+

@@ -1,0 +1,90 @@
+The material in this database is copyright 1987 by Unipress Software, Inc.
+int	blt(to, from, count) char *to, *from; int count;
+Fast copies count bytes of data starting at address "from" to address "to".
+
+SEE ALSO
+blt512
+int	blt512(to, from, count) char *to, *from; int count;
+Fast copies count number of consecutive 512 byte units from "from" to "to".
+
+SEE ALSO
+blt
+iaddr = rhost(name) long iaddr; char **aname;
+Returns 32 bit internet address of the Internet host specified by name.
+
+The address will be in network byte order suitable for direct use in
+a sockaddr_in internet address.  If the host name is known, *aname is
+changed to point to the standard name of the host, as given by the
+first name in its entry in /etc/hosts.  If the host name is not known, 
+-1 is returned.
+
+The return value will not be destroyed by subsequent calls.
+
+SEE ALSO
+raddr
+name = raddr(iaddr) long iaddr;
+Returns the name of the Internet host whose internet address is iaddr.
+
+	gethostname(hostname, sizeof(hostname)) char hostname[32];
+Returns standard host name for the current processor, as set by sethostname.
+
+SEE ALSO
+sethostname
+int	lockf(fildes, mode, size) int fildes, mode, size;
+Provides un/locking mechanism on size number of bytes of file given by fildes.
+
+Lockf allows a specified number of bytes of the file referenced by
+fildes to be accessed only the locking process.  Other processes
+attempting to lock, read, or write the locked area will sleep until
+the area is unlocked.
+
+MODE
+ 0  Unlock the area.
+ 1  Lock area - if already locked, sleep until entire area is  available.
+ 2  Lock area - if already locked, return error.
+
+SIZE
+ 0 Lock area from current offset to the end of the file.
+ x Lock area from current offset for x contiguous bytes.
+
+Close(2) automatically removes any locks that were associated with
+the closed file descriptor.
+
+For more information on locked areas and lockf, consult the lockf(2)
+entry in your manual.
+	phys(physnum, virtaddr, size, physaddr)
+int physnum; char *virtaddr; long size; char *physaddr;
+Maps arbitrary physical memory into a process's virtual address space.
+
+physnum:    A number (0-3) specifying which of 4 physical spaces to set up.
+	    Up to 4 phys calls can be active at one time.
+virtaddr:   The process's virtual address - must not otherwise be used.
+size:	    number of bytes to map in.
+physaddr:   physical address to map in.
+
+Valid virtaddr and physaddr values are constrained by hardware and
+must be at an address multiple of the resolution of the CPU's memory
+management scheme.  If size is 0, any previous phys mapping for that
+physnum segment is nullified.  If size is non-zero, it is rounded up
+to the next MMU resolution boundary.
+
+Only the super-user may use this function.
+
+Upon successful completion, phys returns 0, otherwise -1 is returned.
+	reboot()
+Causes the kernel to execute the initial bootstrap code, rebooting the system.
+
+int	select(nfds, readfds, writefds, milli) 
+int nfds, *readfds, *writefds, milli;
+Examines I/O descriptors to see which are ready for reading, writing.
+
+int	setpgrp()
+Sets process group ID of calling process to process ID of calling process.
+
+Returns the new process ID.
+	uvar(v) struct var *v;
+Returns system-specific configuration information contained in the kernel.
+#include <sys/var.h>
+
+The information returned contains table sizes, mask words, and other
+system-specific information for programs such as adb, ld, and ps.

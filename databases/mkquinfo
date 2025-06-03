@@ -1,0 +1,23 @@
+#!/bin/sh
+# Make shell file of dbadds to generate database from quickinfo
+sed <quickinfo\
+	-e 'h'\
+	-e '/^(\([^) ]*\).*/s//dbadd quickinfo \\\1 <<'"'End'/p"\
+	-e 't wr'\
+	-e '/^struct [a-zA-Z_][ a-zA-Z0-9_]*[ 	][ 	]*\**\([a-zA-Z_][a-zA-Z0-9_]*\)(.*$/s//dbadd quickinfo \\\1 <<'"'End'/p"\
+	-e 't wr'\
+	-e '/^[a-zA-Z_][ a-zA-Z0-9_]*[ 	][ 	]*\**\([a-zA-Z_][a-zA-Z0-9_]*\)(.*$/s//dbadd quickinfo \\\1 <<'"'End'/p"\
+	-e 't wr'\
+	-e '/^\([a-zA-Z_][a-zA-Z0-9_]*\).*$/s//dbadd quickinfo \\\1 <<'"'End'/p"\
+	-e 't wr'\
+	-e 'b'\
+	-e ':wr'\
+	-e 'g'\
+	-e 'a\
+End'
+
+# The above substitutes match the following cases:
+#	1. MLisp function declarations
+#	2. Declarations of C functions of the form 'struct rettype ... fun('
+#	3. Declarations of other C functions with explicit typing
+#	4. Everything else

@@ -1,0 +1,19 @@
+Viplus commands include the following that are not found in vi:
+
+::shell     -- Gives a 'shell window', while you are editing another file.
+
+^X-^V       -- Lets you edit a second file simultaneously in another window.
+
+^X-p        -- Move cursor to previous window. (Also ^X-n for next window.)
+
+^X-1        -- Deletes all other windows.
+
+^X-!        -- Lets you run a Unix command and get its output in a window.
+
+^X-^B       -- Lists all the buffers you are currently editing.
+
+::apropos  --  Key-word help.
+
+^X-_        -- Gives access to the general-purpose on-line help system.
+
+

@@ -1,0 +1,58 @@
+%%Page: 1
+@l{PSDRIVER.HELP}
+
+If you answer @i{TRUE} to this question you will customize your sources to
+include the PostScript(tm) NeWS(tm) driver.  Answer @i{TRUE} to this question
+if you want your Emacs to include special features for operation in the NeWS
+windowing system.  The default answer to this question in @i{TRUE}.  It is
+safe to answer @i{TRUE} to this question because the script that customizes
+the sources will check to see if your system really has the NeWS windowing
+system (by looking for the existence of the direcory /usr/NeWS.)  If the
+windowing system software is not installed, Emacs will not include the
+PostScript (NeWS) drivers.
+
+%%Page: 2
+@l{WATCH.HELP}
+
+If you answer @i{TRUE} to this question then the contents of 
+einstall.LOG will be printed onto your screen.  This is the equivalent
+of a 'tail -f einstall.LOG'.   If this is the first time that you are
+installing Emacs or you have made a change in the customization, it is
+reccommended that you do watch the output of this file.  You will see 
+the installation program setting Emacs variables according to your 
+preferences and system type.  The name of each file will be printed as 
+it is compiled so you will know exactly where the trouble is should a 
+problem arise.
+
+If you don't want to watch Emacs compile, then answer @i{FALSE} to 
+this question and Emacs will compile in the background.  If you decide
+later that you do want to see the results of the compilation, type
+'sh einstall watch'.  All of the output from the most recent installation 
+will be in the file einstall.LOG.   If you have a problem, have the 
+output of einstall.LOG available when you call UniPress at (201)985-8000.
+
+%%Page: 3
+@l{LIBMOVE.HELP}
+
+The answer to this question will be the command that Emacs will use to move
+the library files to the directory that you have specified.  A good answer to
+this question has already been determined by a script that attempts to make a
+hard link (ln) from the distribution directory to the destination directory
+that you have already specified.  If the hard link attempt succeeds then 'ln'
+is offered as a default.  If the hard link attempt fails, then you must use
+file copying and 'cp' is offered as a default.  You can also use symbolic
+links by typing the answer "ln -s" if your system supports this feature.
+However, "ln -s" is a two word command and must be surrounded by double quotes
+in order for both words to be recognized.
+
+%%Page: 4
+@l{X10DRIVER.HELP}
+
+If you answer @i{TRUE} to this question, you will customize your sources to
+support the X10 window system.  You will only be asked this question if your
+machine has a directory called /usr/include/X.  Emacs supports both X10 and
+X11, but you can only customize a version of Emacs for one of them.  If you
+customize for X10, you cannot customize for X11 also.  The default answer to
+this question is @i{FALSE}.  If you answer @i{TRUE} here, you will customize
+for X10 and you will not be asked if you would like to customize for X11.
+

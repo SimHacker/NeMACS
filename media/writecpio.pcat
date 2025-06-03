@@ -1,0 +1,1 @@
+media/dolist $* | cpio -ovdBc | media/to_flop

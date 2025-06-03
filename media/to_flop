@@ -1,0 +1,14 @@
+: "to_flop	quick way to write multiple floppies from an AT"
+#
+# This comes in handy for writing tar or cpio archives that span multiple
+# floppy disks.  This works at least on IBMPC/AT Xenix System V.
+
+dev=/dev/mt1		# floppy drive device name
+count=2399		# number of blocks per disk 2399 for 1.2MB
+bs=512			# number of bytes per block
+
+for i in 1 2 3 4 5 6 7 8 9 10
+    do  echo  "Insert floppy $i and press <RETURN>" 1>&2
+	(read q) <&2
+	dd of=$dev bs=$bs count=$count
+    done

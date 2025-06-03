@@ -1,0 +1,3113 @@
+Change Log for Emacs X2.20
+----------------------------------------------------------------------
+ 8-Sep-89   rehmi
+    D.term/TrmSun.c
+	slightly less lossage in SWGetEvent() -- the SWdamageRect is set to
+	the corresponding character cell rect with a slop of 1 added to the
+	width and height after the transformation, which prevents damage
+	loss around the edge of a rect.
+
+18-Aug-89   mg
+    TrmPS.cps
+	Fix for new version of news server:
+	font member name IsFixedPitch changed to isFixedPitch.
+
+    ChanCmd.c
+	Fixed bug in process-id that caused core dumps when invoked on a
+	channel that had a shell command string more than 50 characters long.
+    keyboard.c
+	Now the key update action will update the miniwindow of the most
+	recent frame when switching out of that frame.
+	
+16-Aug-89   mg
+    SUMMARY
+	Made changes to accommodate the binary distribution mechanism.
+	Fixed some bugs, which required the new function update-mini-window.
+
+    D.term/Trm.c config.c defs.h
+	Moved termtable from Trm.c to config.c.  Moved the definition of
+	struct termtype from Trm.c to defs.h.
+
+    Chan.h ChanDefs.h
+	Moved definitions of ASYNCPROCESSES and EIPC to ChanDefs.h, which
+	is included by Chan.h, so the config files (config.c and main.c)
+	need only include the short ChanDefs.h.
+
+    mlcompile.c
+	Fixed bug in call to status_message.
+
+    DspTextFrame.c minibuf.c
+	Status messages now update only the miniwindow without updating the
+	rest of the screen.  This fixes lots of display glitches.
+
+	Added update-mini-window:
+
+	update-mini-window causes the mini-string to appear in the miniwindow
+	of the current frame.  The mini-string is the string set by the most
+	recent call to set-mini-string or message, or the most recent Emacs
+	error message.  update-mini-window does not affect the rest of the
+	frame.
+
+    D.helpers/dbbuild.c D.helpers/dblist.c
+	Now these database utilities do not try to lock the database.  This
+	turns out to cause more problems than it solves when the database
+	files are accessed via NFS.
+
+15-Aug-89   rehmi
+    D.term/TrmPS.cps
+	Added frame class BorderlessEmacsWindow.
+
+15-Aug-89   mg
+    D.helpers/D.indent/indent.c
+	Fixed set_options so indent doesn't core dump!
+    emacs.c main.c
+	Moved InitSession and SymsOfSession from emacs.c to main.c.
+	Renamed emacs.c$main to emacs, now called from main.c$main.
+	Only main.c need be modified and recompiled to add modules to
+	the Emacs image.
+
+    Makefile
+	The Emacs module objects are now linked into a library libemacs.a,
+	which is linked against all the other libraries.  The "seed" modules
+	that call main and pull in the other modules are version.c,
+	messages.c, and main.c.  All the other modules are in libraries.
+
+    D.unix/syncproc.c
+	Fixed bug that sometimes caused filter-region to append system error
+	messages to its output: removed InsStr (SysErrorMessage) from
+	ReadPipe.
+
+14-Aug-89   rehmi
+    mlprims.c
+	in-callers-environment no longer suspends generation when simulating
+	an interactive environment.
+
+25-Jul-89   mg
+    wordlist.c typein.c
+	Functions that read buffer names now allow you to type a new name,
+	or to type ? for help and SPACE for completion.
+
+	Added option variable defaults-simulate-typein:
+
+	If defaults-simulate-typein is nonzero, then functions that read
+	typein from the user will offer their default by acting as if the user
+	had just typed the default; the user can accept it by typing RETURN,
+	or they can edit it, or even remove it completely with ^U.
+
+	If defaults-simulate-typein is zero, then functions that read typein
+	will offer their default by displaying it in square brackets after the
+	prompt.  The user can accept it by typing RETURN, or SPACE to fill in
+	the default as if they had typed it, so they can then edit it.
+
+	get-tty-buffer and get-tty-file now accept a second string argument
+	that gives the default typein string.
+
+24-Jul-89   rehmi
+    D.term/TrmPS.cps
+	made a first pass at uniformizing default frame values, which are
+	now kept in the EmacsTrm object (except for EmacsDefaultWindow and
+	EmacsDefaultFrameIsMapped or whatever it's called). these are
+	currently:
+
+		    dflFrameX			dflIconX
+		    dflFrameY			dflIconY
+		    dflFrameLabel		dflIconLabel
+		    dflFrameFont		dflIconImage
+		    dflFrameW			dflIconic?
+		    dflFrameH
+
+    mlprims.c
+	funcall and in-callers-environment now DTRT with prefix args.
+
+21-Jul-89   mg
+    typein.c
+	get-tty-keys now uses the current global keymap	map, rather than
+	the default global keymap.
+
+    wordlist.c typein.c bufcmd.c syntax.c buffer.c mlvars.c mlargs.c
+	New documentation for get-tty-word:
+
+  get-tty-word <prompt> <buffer> [<default>] [<allow-new>] [<allow-spaces>]
+
+	Reads a word from the tty, constraining it to be one of the words
+	listed in the given <buffer>.  The buffer is expected to contain a
+	list of words, each terminated by a newline or by a NULL character.
+	If <default> is given, then that string is offered as the default that
+	may be taken by typing RETURN.  If <allow-new> is nonzero, then the
+	user will be allowed to type words that are not in the list.  If
+	<allow-spaces> is nonzero, then typing SPACE will insert a space in
+	the name; if it is zero, then typing SPACE will attempt to complete
+	the word typed so far.
+
+	Fixed problems with getword; now it accepts new words properly.
+
+    fileio.c
+	WriteFile now makes the buffer writable when it manages to
+	successfully write the file.  This allows you to visit a read-only
+	file and make the buffer writable by writing it out to a temp file.
+
+20-Jul-89   mg
+    window.c
+	Added variable consider-other-frames:
+
+	If consider-other-frames is true, then a buffer will be considered to
+	be visible if any window in any frame is viewing it.  If
+	consider-other-frames is false, then the buffer will be considered to
+	be visible only if any window in the current frame is viewing it.  The
+	functions affected include pop-to-buffer, visit-file, and
+	buffer-is-visible.
+
+19-Jul-89   mg
+    minibuf.c
+	Emacs now displays messages when it is doing something that might
+	take a while, like reading or writing a file, or loading a library
+	over a network.
+
+	Added wired option variable status-message-threshold:
+
+	status-message-mask is an integer that determines how verbose Emacs
+	will be in reporting what it is doing.  The bits in the mask determine
+	which classes of things Emacs will tell you about as it does them.
+
+	       Bit	Decimal
+		0	   1	    file reading, writing
+		1	   2	    library loading
+
+
+	Added internal function status_message, which displays a status
+	message if its bit is on in the status-message-mask.
+
+18-Jul-89   rehmi
+    emacs.c winsave.c
+	moved memory file routines and declarations from emacs.c to
+	winsave.c to avoid overloading cpp on some small machines.
+
+    exobexec.c hook.c
+	moved ExecuteHook() from hook.c to exobexec.c and altered its
+	behavior -- it now creates a new MLisp stack frame before executing
+	the hook and initializes EI properly.
+
+    fileio.c
+	VisitFile() now uses ExecuteHook().
+
+    mlprims.c
+	Added type, a wired MLisp function which returns a string
+	naming the type of its first argument.
+
+	Fixed problems with funcall.
+
+18-Jul-89   mg
+    mlvars.c buffer.c exobname.c minimacs.c mlargs.c mlvars.c syntax.c
+    typein.c wordlist.c
+	getword now accepts default-input, allow-spaces, and
+	allow-new arguments.
+    
+    Chan.c DspFrame.c bufcmd.c buffer.c typein.c
+	getbufname now accepts default-buffer and allow-new arguments
+	so that it can use getword more effectively.
+
+    buffer.c buffer.h bufcmd.c
+	Added bf_recent, which is set to the most recently current buffer
+	when a command is read.  This is used as the default
+	buffer by some things that call getbufname.
+
+17-Jul-89   mg
+    mlvars.c
+	SynonymVariable now uses getvarname, rather than calling
+	getword directly.
+    mlvars.c mlvars.h
+	Conditionalized the MLisp ring-valued-variable code under
+	MLISPRINGS, which is now turned off by default.
+
+    exobname.c
+	Use ProcArg instead of getword in WFunctionType.
+
+    syntax.c
+	Created getsyntaxtable, use it instead of getword.
+
+    Makefile D.term/Makefile
+	Added missing dependencies on mlvars.h/exob.h.
+
+11-Jul-89   mg
+    minibuf.c
+	Errors that occur when loading files are now displayed
+	in the buffer *errors*, not *startup-errors*.
+    fileio.c
+	VisitFile now reports out of memory errors without creating
+	a window nor executing the auto-execute action.  Previously,
+	it had created an empty buffer and the out of memory message
+	was overwritten by the "Turning on <major-mode>" message.
+	
+
+    bindings.c
+	Removed wired synonym default-global-keymap for @normal-mode-keymap.
+	It is now a synonym in compat.ml.
+
+    keymap.c
+	Renamed 
+	    set-keymap-hook	->	set-local-keymap-hook
+
+	set-local-keymap-hook now does nothing if the current buffer
+	has no local keymap, instead of dumping core.
+
+	list-keymaps no longer truncates the keymap names to 25 chars.
+
+10-Jul-89   rehmi
+    mlprims.c
+	fixed WPassMLispArgs() to work interactively.
+	added WFuncall().
+
+    mlargs.c
+	modified ProcArg() to accept a NULL prompt and behave properly
+	when invoked in this non-interactive mode.
+
+
+7-Jul-89    mg
+    automode.c
+	DoLstAutoMode now does return(0); at the end, so it no longer causes
+	the list-automode-actions typeout window to be aborted before it
+	appears!
+	
+6-Jul-89    broderic
+    dbcmd.c
+	Renamed list-databases to &list-databases.
+	Renamed list-database-keys to &list-database-keys.
+
+3-Jul-89    mg
+    exobname.c
+	Renamed list-autoloaded-functions to &list-autoloaded-functions.
+    automode.c
+	Renamed list-automode-actions to &list-automode-actions.
+    mlcompile.c
+    	Renamed list-loaded-libraries to &list-loaded-libraries.
+    keymap.c
+    	Renamed list-keymaps to &list-keymaps.
+    syntax.c
+	Renamed list-syntax-tables to &list-syntax-tables.
+
+30-Jun-89   mg	broderic
+    abbrev.c
+	Fixed DoListAbbrevs. Shows abbrevs currently in effect.
+	All tables are shown if an MLisp arg or prefix arg is given.  
+
+	Renamed list-abbrevs to &list-abbrevs
+
+29-Jun-89   broderic
+    SUMMARY
+	Renamed internal list-xxx functions to &list-xxx, so that
+	list-xxx may be defined as MLisp functions.
+    ChanCmd.c  
+	Renamed list-channels to  &list-channels
+	Renamed list-processes to  &list-processes
+    bufcmd.c  
+	Renamed list-buffer-names to  &list-buffer-names
+    keybind.c
+	Renamed list-all-bindings to  &list-all-bindings
+	Renamed list-local-bindings to  &list-local-bindings
+
+29-Jun-89   mg
+    searchcmd.c
+	query-replace now uses a recursive edit to read the keyboard commands.
+	This allows it to work properly inside of keyboard macros and when
+	invoked non-interactively.
+
+    buffer.h minibuf.c
+	Added internal macros SaveLocalMap, RestoreLocalMap, PushLocalMap, and 
+	PopLocalMap, which are used in minibuf.c and searchcmd.c.  Replaced
+	uses of local TotalCharacters macro in minibuf.c with NumAbsChars.
+
+    D.unix/syncproc.c
+	Fixed ReadPipe so it will exit the read loop if an error occurs
+	when reading.
+
+22-Jun-89   broderic
+    Makefile
+	now knows about a HP 9000/800.
+
+20-Jun-89   mg
+    undo.c
+	Installed fix from glenn for the bug that caused deletions to be
+	restored to the wrong place.
+
+19-Jun-89   mg
+    hook.c
+	Turned off obsolete hooks by enclosing in #if OLDHOOKS:
+	set-ambiguous-hook, set-invalid-hook, set-incomplete-hook.
+    
+14-Jun-89   mg
+    ndbm.c dbcmds.c
+	Added don't-lock-databases:
+
+	If nonzero, Emacs will not place advisory locks on databases to which
+	it is writing or reading, *and will ignore advisory locks set by other
+	programs*.  If this variable is set, the database will be corrupted if
+	more than one Emacs session updates it.  Even if there is only one
+	session writing to the database, others who read from the database may
+	read corrupted nodes.  In that case, the database may not actually be
+	corrupted.
+
+	Do not set don't-lock-databases unless there is no other way to avoid
+	problems with systems that do not support locks properly, such as
+	masscomp, SGI, and early Sun 4.0 installations.
+	
+12-Jun-89   mg
+    mlargs.c mlargs.h
+	Fixed bug in ProcArg that caused it to call getword needlessly:  when
+	invoked non-interactively, it now evaluates its argument and looks up
+	the exob directly, instead of calling getword.  This makes
+	execute-extended-command much faster when it is called with a
+	variable name argument.
+
+	Changed ProcArg and FunCallArg to use ArgsAreLeft instead of
+	MoreArgsAreLeft.  Eliminated MoreArgsAreLeft from mlargs.h.
+
+    mlprims.c
+	Removed the disabled code for WPassExecutionEnvironment
+	and WEnterMinorMode.
+    DspVScreen.c
+	Turned VSHLmode into a macro for speed.
+	
+    D.unix/signal.c
+	fatal_handler now does not try to do the Checkpoint, etc.
+	when invoked recursively (ie., signal within signal).
+    window.c
+	DelWinAssocWithBuf now disables the frame update before deleting the
+	frame, so that DoDsp (via DeleteFrame/SuspendFrame) will not try to
+	do UpdateTextFrame.
+
+9-Jun-89    broderic
+    typein.c DspFrame.c
+	created getnumDefault() to fix a bug wherein open-frame, close-frame,
+	etc. defaulted to frame 0.  now they default to the current-frame
+	index which is passed as a parameter to getnumDefault().
+	open-frame, close-frame, frame-to-top, frame-to-bottom, show-frame
+	and hide-frame all use getnumDefault and pass the curFrameIndex
+	as a default value.
+
+8-Jun-89    mg
+    keyboard.c D.term/TrmX11.c
+	Implemented EC_FrameGeometry event, whereby a driver can report
+	a frame's position, size and the size of its client all at once.
+
+    Trm.h event.h DspTrm.c DspFrame.c DspTextFrame.c D.term/TrmPS.c
+	Added t_termAborted field to Trm structure, and EC_Abort event.
+	When the driver's TTGetEvent function detects that the terminal
+	connection (e.g., the display server) has gone away without warning,
+	it returns an EC_Abort event.  Emacs then sets t_termAborted, and
+	will thereafter refrain from trying to send anything further to
+	that terminal.
+
+6-Jun-89    mg
+    Chan.c TrmPS.c TrmX11.c
+	Now ChanCheckCmdPending calls TTFlushOutput when it notices that no
+	command input is pending.  Now the terminal drivers need not do so
+	many flushes.
+	
+    D.unix/SysTty.h
+	Changed SETxxxC macros to account for various SGI and Masscomp
+	extensions to the System V "standard" termio struct.
+
+    typein.c wordlist.c
+	get-tty-word no longer changes the word-list buffer, and doesn't
+	care if the buffer is changed while the input is being collected.
+	Previously, it had replaced newlines with nulls, and would coredump
+	if the buffer changed.
+
+5-Jun-89    broderic
+    DspFrame.c
+	open-frame, close-frame, show-frame, hide-frame, frame-to-bottom
+	and frame-to-top now all take a frame index as an argument.
+
+1-Jun-89    broderic
+    bufcmd.c
+	buffer-size now takes a buffer name as an argument
+    winview.c
+	buffer-is-visible now takes a buffer name as an argument
+
+26-May-89   mg
+    automode.c
+	auto-mode actions installed by auto-major-mode et al are now invoked
+	with a prefix argument of 1.  DoAuto now invokes the action via
+	ExecutHook instead of ExecuteBound.
+
+26-May-89   broderic
+    mlprims.c
+	Moved rehmi's new mlprims.c (to fix in-callers-environment)
+	from PINK into the master.
+
+25-May-89   mg
+    mouse.c mlcompile.c automode.c buffer.c mlarith.c fileio.c Kbd.c
+	Moved wired synonyms to compat.ml:
+	    auto-major-mode		auto-execute
+	    execute-mlisp-string	execute-mlisp-line
+	    mouse-to-frame-x-y		mouse-to-x-y
+	    bit&=			&=
+	    bit|=			|=
+	    checkpoint-permissions	umask-for-checkpoints
+	    displayed-tab-size		tab-size
+	    default-displayed-tab-size	default-tab-size
+	    map-meta-to-prefix		use-meta-bit
+
+    exobname.c
+	synonym-function will not try to define a synonym that has already
+	been defined.  Previously, defining a synonym more than once would
+	sometimes lead to garbage in the exob dictionary, yielding core dumps.
+
+    keymap.c
+	Fixed bug in UseMap that free'ed the MLisp result too often by
+	moving the FreeResult inside the if (!DidBody) conditional.
+
+    dbcmd.c
+	Added delete-search-list:
+
+	delete-search-list removes all databases from the given search list
+	and deletes the search list.
+
+	put-database-entry now always writes into the first database in the
+	search list.  If that database is read-only, it generates an error.
+	Formerly, this code had written into the first database that was not
+	read-only.  If there were an entry that matched the key in a higher
+	database, that entry would mask the new one, so the user would not see
+	the new entry when they read it back.
+
+	remove-from-search-list and delete-search-list now free the storage
+	associated with a database when the database is removed from
+	the last search list that had contained it.
+    
+23-May-89   mg
+    
+    DspTextFrame.c DspTextFrame.h emacs.c minimacs.c modeline.c mouse.c
+    wincmd.c window.c window.h winsave.c winview.c
+	Changed WINDOW to struct window.  This avoids conflicts with curses.h.
+
+    buffer.h buffer.c bufcmd.c DspTextFrame.h wordlist.c modeline.c
+	Changed TAILCLIP to MD_TAILCLIP, TABSIZE to MD_TABSIZE.
+	This is consistent with other members of the mode structure, and
+	avoids conflicts with curses.h.
+
+19-May-89   broderic
+    D.unix/SysFile.h
+	A customer called to notify us that compiles were failing on
+	his IBM PS/2 Model 80 running AIX.  He said that they failed
+	while compiling abbrev.c and the error message was: "Identifier
+	already defined" (or something like that.)  We narrowed it down
+	to one of the include files, D.unix/SysFile.h.  The problem was 
+	that AIX already defines pid_t in sys/types.h.  The customer
+	deleted the line in D.unix/SysFile.h that said "typedef ushort
+	pid_t."  That let him continue his compiles.
+	After talking to mg, I renamed pid_t to sysPid_t in the
+	four places it occurs in D.unix/SysFile.h.
+
+18-May-89   mg
+    Trm.h DspVScreen.h DspTextFrame.h defs.h buffer.h D.unix/SysTypes.h
+    Chan.c D.eipc/bsdEmacs.c D.eipc/eipcchan.c D.eipc/pipeEmacs.c
+    D.ip32/TrmIP32.c D.mac/SysTty.c D.term/TrmIRIS.c D.term/TrmPS.c
+    D.unix/SysKbd.c D.unix/SysProc.c D.unix/SysTty.c D.unix/pipechan.c
+    D.unix/ptychan.c D.unix/selectbsd.c D.unix/signal.c D.unix/syncproc.c
+    D.unix/system.c D.unix/unexec.c DspFrame.c DspTextFrame.c DspVScreen.c
+    KeyName.c abbrev.c apropos.c automode.c bindings.c buffer.c columns.c
+    compat.c editcmd.c emacs.c errlog.c event.c exobexec.c fileio.c font.c
+    kbdmac.c keybind.c keyboard.c keyecho.c keymap.c minibuf.c mlfuncs.c
+    modeline.c morse.c morsecmd.c mouse.c search.c searchcmd.c syntax.c
+    typein.c undo.c waitcmd.c wincmd.c window.c winsave.c wordlist.c
+
+	Trm.h need not be included in so many files.
+
+	The order of inclusion is now:
+
+			Trm.h
+
+		DspTextFrame.h window.h
+
+	    buffer.h	    DspVScreen.h
+	    
+	Trm.h:		Files that need to call terminal methods, such as
+			TTtone, TTSwitchFrame, TTtopos, etc.
+			Terminal drivers, views, not many other files.
+
+	DspVScreen.h:	Files that need to know about the optimized virtual
+			screen.  Text views, not many other files.
+
+	DspTextFrame.h:	Files that need to know about the text view, such as
+			how many columns a character takes up on the display,
+			how wide a tab is, whether a character is graphic,
+			what characters end text lines, etc.
+			Text views, editing commands.
+
+
+	typedefs of TrmIndex, FrameIndex, TrmFrameIndex, and FontIndex are now
+	in defs.h.  DspTextFrame.h now includes buffer.h, rather than the
+	other way around.
+
+	SMALLSCREEN, {Max,Min}TT{Lines,Cols} are now defined in DspVScreen.h
+	instead of in Trm.h.
+
+	COLOR is now defined in DspTextFrame instead of in Trm.h.
+	INVISLINES is now defined in buffer.h instead of in DspTextFrame.h.
+
+17-May-89   mg
+    TrmTERM.c
+	Added tgetstr and tigetstr.
+
+	tgetstr <field-name> returns as a string the value of the termcap
+	string field whose two-letter termcap name is given.  Returns the null
+	string if the field does not exist.  tgetstr is available only when
+	Emacs is actually using termcap or terminfo.
+
+16-May-89   rehmi
+    buffer.h buffer.c winsave.c
+	changed InsertScrSave() to use the new MarkPos() which returns
+	the position of its marker argument. as a result, save-window-layout
+	no longer saves values of markers which include the gap.
+
+16-May-89   mg
+    window.c DspFrame.c DspTextFrame.c
+	Deleting a buffer that is associated with some frame now deletes
+	that frame instantly.  Previously, it had redrawn the frame with new
+	windows and then deleted the frame.
+
+	Deleting a text-frame now deletes all its windows quickly and frees
+	their storage.  Previously, the window structures had been left
+	around.
+
+    typein.c
+	Added get-tty-word:
+
+	get-tty-word <prompt> <buffer>
+
+	Reads a word from the tty, constraining it to be one of the words
+	listed in the given buffer.  The buffer is expected to contain a list
+	of words, each terminated by a newline or by a NULL character.
+
+	At the moment, this replaces all the newlines in the list buffer with
+	NULL characters.  It also expects the buffer to remain unchanged while
+	the user is choosing the word -- if the user goes to that buffer and
+	changes it, and then chooses a word or asks for the list, it will
+	certainly cause havoc.
+
+
+    TrmPS.cps
+	Installed fixes from don for X11/NeWS.
+
+    DspTextFrame.c
+	Now the minibuffer of a deleted frame is deleted.  Previously,
+	it hadn't been because DelBuf specifically refuses to delete the
+	current frame's minibuffer.
+
+15-May-89   mg
+    emacs.c
+	Fixed bug that kept Globalpro from being loaded when it was not
+	found in the wired location.
+
+    emacs.c D.unix/filename.c D.unix/file.c D.unix/system.c
+	Added -u<username> command line flag, which executes the given
+	user's .emacs_pro.  When this flag is given, all file names that
+	have a ~ prefix (including ~/.emacs_pro) are sought in the given
+	user's home directory while the startup files are being loaded.
+	This allows the startup file to refer to other files in the same
+	directory as itself by using ~.
+	After the startup files are loaded, ~ reverts to being the real
+	user's home directory.
+
+	file.c$home_dir now accepts a user name as an argument and looks up
+	that user's home directory.
+
+	Simplified the code in filename.c$abspath that expands ~, and
+	eliminated the homeDirectory cache array.
+
+10-May-89   mg
+    filecmds.c fileio.c D.unix/file.c
+	Eliminated fileio.c$em_mkdir and em_rmdir.
+	create-directory and delete-directory now call file_mkdir and
+	file_rmdir directly.  Thanks to eric michelson.
+
+    keyecho.c
+	No longer includes SysTty.h.
+
+17-Apr-89   mg
+    D.term/TrmTERM.c
+	Fixed bug in insert/delete line on vt100.  (Applies to all
+	terminals with change_scroll_region and scroll_reverse
+	but without parm_insert_line or insert_line.)
+
+13-Apr-89   rehmi
+    mlprims.c
+	diked out &enter-minor-mode and pass-execution-environment.
+	these are both replaced by the in-callers-environment primitive
+	and judicious application of bits of MLisp code.
+
+    minibuf.c
+	fixed WSetMiniString() to copy away its argument (which ultimately
+	may come from a freeable ResultValue) into a local static buffer
+	before calling SetMiniString(). Aaaahhh....
+
+11-Apr-89   mg
+    event.h
+	Added event types FocusIn, FocusOut.  
+	Added event type FrameGeometry, as an experiment.
+
+    Chan.c
+	ChanBufPending now calls TTBufEventPending, and explicitly does NOT
+	set TTinputPending.
+    event.c
+	Now ProcessEvent calls ChanBufPending to see if the current terminal
+	has any input events pending, instead of merely checking
+	TTinputPending.  This calls the driver's TTBufEventPending function,
+	which wasn't ever called by anything before now!
+
+    keyboard.c 
+	Removed call to ChanBufPending just before the call to ProcessEvent
+	in ProcessKeys.
+
+ 5-Apr-89   rehmi
+    mlvars.c
+	expressions such as (setq foo (setq foo (concat "bar" "baz")),
+	i.e. those where the result value may be freed and a variable
+	is set to its own value would result in trashed values on systems
+	where free() overwrites the data in a freed chunk, not to mention
+	the incorrect free()ing of a variable's value. added a test for
+	this case in PerformSet() which avoids the incorrect intermediate
+	ReleaseExpr().
+
+    mlvars.h
+	macro def of ReleaseExpr had a dangling if() -- added "; else".
+
+    memcmd.c
+	SysV InsMStats() referenced extra struct mallinfo fields that we've
+	only seen in SunOS, so these have been #ifdef'd for MACH_SUN.
+
+30-Mar-89   rehmi
+    fileio.c
+	taught BackupFile() to complain and cause an error if it cannot
+	copy a file for backup.
+
+    exobexec.h
+	fixed InheritCallersPfxArg () macro. it called SetPfxArg() with
+	the arguments reversed.
+
+    mlprims.c
+	added in-callers-environment, which passes the prefix arg, the
+	interactiveness, and the funargs of its caller to its first arg.
+	not quite working at this time.
+
+28-Mar-89   rehmi
+    DspTextFrame.c
+	replaced goto's with breaks out of a do-while.
+
+    help.ml
+	the #help-typeout-hook now uses the key-update-hook instead of
+	the command-read-hook to work around the intermittent display
+	of bogus strings (usually "nothing") while in help typein.
+
+    keyboard.c
+	the command-read-hook was being invoked everytime that input
+	timed out -- changed StartCommand() to check for this.
+
+    keyecho.c
+	changed EchoThem() to not execute the key-timeout-hook when
+	called by EchoInit() which is called on every input read.
+
+2-Mar-89    mg
+    mlcompile.c
+	Fixed dumpbytes, dumpcode, and compile so they recover from errors
+	(especially running out of memory) more gracefully, i.e., without
+	coredumping.
+
+    mlprims.c
+	Added &enter-minor-mode, which did what #enter-minor-mode used to do
+	but which always turns on the minor mode when invoked
+	non-interactively with no argument, and which allows the minor-mode
+	function to be given an argument to specify whether to turn it on or
+	off.
+
+    mlargs.h exobexec.h
+	Moved environment-inquiry functions from mlargs.h to exobexec.h.
+	Renamed ParentInteractive to CallerIsInteractive.
+	Added CallersPfxArg, CallerHasPfxArg, InheritCallersPfxArg.
+	Renamed InheritMLispArgs to InheritCallersArgs.
+
+    emacs.c mlexec.c exobexec.c keyboard.c
+	Removed InitMLargs; what it had done is now done by NewCmdDispatcher.
+	Removed SymsOfMLargs; what it had done is now done by SymsOfExob.
+	Renamed InitMLexec to InitExobExec and moved it from mlexec.c to
+	exobexec.c.
+    mldebug.c
+	WStepThroughArg1 now uses InheritCallersEI.
+    minibuf.c
+	WErrorMessage now uses InheritCallersEI.
+    *.[ch]
+	Renamed the enum type BindKind member ProcBound to WiredBound.
+	
+1-Mar-89    mg
+    errlog.c
+	Fixed parse-error-messages-in-region so it won't stop when something
+	invoked by VisitFile (such as a visit-file-hook or an auto-mode
+	action) does a search.
+	
+
+27-Feb-89   mg
+    exobexec.c
+	synonym-function now defines the new synonym name even if the name
+	had previously been defined.  This is an attempt to allow synonyms
+	to be autoloaded, which doesn't quite work yet even with this change,
+	and to allow autoloaded functions to be given synonyms before their
+	files are loaded (which has not yet been tested).
+
+22-Feb-89   dmk broderic
+    D.helpers/D.indent/io.c
+	Customer compaint that ESC-j was coredumping on SGI.  dmk narrowed
+	it down to these lines. (around line 325...)
+
+	#if MACH_SGI	/* dmk's code */
+		for (;;) {
+		    *p++ = i = getc(f);
+		    if ((i == EOF) || (i == '\n')) break;
+		    }
+	#else		/* original */
+		while ((*p++ = i = getc(f)) != EOF && i != '\n');
+	#endif
+    
+14-Feb-89   dmk broderic
+    config.h
+	Configuration scripts were failing mysteriously.  dmk discovered
+	that the #define lines in config.h that need to be edited by the
+	config scripts were *outside* the +++ & --- delimiters.
+	We moved them between the +++ & --- lines.
+
+14-Feb-89   mg
+    D.helpers/uml.c D.helpers/Makefile
+	Changed #ifdef MEMORY to #if MEMORY, changed DISK to !MEMORY.
+
+9-Feb-89    mg
+    winview.c
+	Fixed bug in buffer-is-visible so it no longer switches the current
+	buffer!  Previously it had undone temp-use-buffer.
+
+    hook.c
+	Now the set-hook-xxx functions, when given body arguments,
+	return the value last evaluated in the body, rather than always
+	returning the name of the hook as they had done previously.
+
+06-Feb-89   mg & broderic
+    DspFrame.c
+      - Because compilation would fail if FRAMEMGR was set FALSE
+	TTSetFrameClientSize was included under #if FRAMEMGR
+      - TTSetColorScheme & TTSetColor surrounded by #if COLOR
+
+    DspVScreen.c
+      - Because TTSetColor is undefined if COLOR is set FALSE
+	it is surrounded by #if COLOR.
+      - DFcurColor, DFhighcolor, DFnormalcolor etc. are undefined
+	if COLOR is set false.  Surrounded by #if COLOR.
+
+    TrmPS.c
+      - DFcolorScheme undefined in GetEngineZString
+      - SetColorScheme undefined in PsSetFrameColorScheme
+	so I surrounded these with #if COLOR
+30-Jan-89   mg
+    TrmPS.cps
+	Added fix from don for periodic timer; icons now get 
+	progressively dimmer as they get older.
+
+26-Jan-89   mg
+    SUMMARY
+	Some minor reorganization to facilitate the VMS port.
+	Reworked filename-handling and database code for portability.
+
+    portfile.h D.unix/SysFile.h D.unix/file.c D.unix/filelock.c
+	Added the following to the portable file interface:
+	    file_fd_size
+	    file_fd_modtime
+	    file_fd_identical
+	    file_fd_lock
+	    file_fd_unlock
+
+	The file locking primitives are implemented in the new file
+	D.unix/filelock.c.
+
+    ndbm.c
+	Now uses the portable file interface for locking and checking
+	file identity.
+
+    D.unix/filename.c D.mac/filename.c filecmds.c
+	Added function GetWorkingDirectory, renamed CHDIR to
+	SetWorkingDirectory.  These are now part of the system-independent
+	file interface presented to the rest of Emacs by filename.c.
+
+	Renamed curwd to workingDirectory.
+	Moved wired functions to filecmds.c:
+	    change-working-directory
+	    working-directory
+	    path-of
+
+    D.unix/filename.c D.unix/system.c
+	Moved setting of user's home directory from 
+	system.c$ExamineEnvironment to filename.c$InitFName.
+	Renamed HomeDir to homeDirectory and made is hidden in filename.c.
+	
+    filecomp.c wordlist.c
+	Moved GetFileName from filecomp.c to wordlist.c.
+    filecomp.c D.unix/filename.c
+	Moved SplitPath and NormalizeDir from filecomp.c to filename.c.
+    emacs.c
+	Made LoadStartupFiles less system-dependent by
+	using file_leaf_name rather than looking for '/' directly.
+
+17-Jan-89   mg
+    ndbm.c ndbm.h dbcmd.c D.helpers/db*.c
+	Emacs database functions and helper utilities now check for
+	errors when updating a database.  In particular, they now
+	abort when a write error is detected by put_db.
+	dbadd now warns when it truncates an entry.
+
+    config/mach*.sh
+	Modified the mach*.sh scripts to use the CFLAGSxxx.sh
+	and LDFLAGS.sh scripts instead of doing the edits via
+	editor.sh.
+
+13-Jan-89   mg
+    ndbm.c ndbm.h
+	Added MULTIUSER code to lock the database file and to check file
+	modtimes to avoid contention problems when multiple processes are
+	using the same database, or when something replaces existing
+	database files with new ones of the same name.
+	
+12-Jan-89   mg
+    D.term/TrmHP.c config/HPDRIVER.sh
+	Re-instated TrmHP.c, because TrmTERM.c doesn't handle HP terminals
+	properly.  It should really be fixed so that it does, so we can
+	eliminate the special driver, which is now the only special driver.
+	
+4-Jan-89    mg
+    kbdmac.c
+	Added macro-to-string:
+
+	macro-to-string returns the body of the given keyboard
+	macro as a string.  You can modify the string and
+	use define-string-macro to install the new string as
+	the body of the macro.
+
+	define-buffer-macro now works even if the buffer is
+	not of type "Macro"; previously, only buffers that
+	had been created by edit-macro were usable with
+	define-buffer-macro.
+	Also, note that define-buffer-macro uses the buffer's
+	file name as the name of the macro, *not* the name
+	of the buffer itself, as some documentation suggests.
+
+1-Jan-89    mg
+    DspFrame.c
+	Added set-frame-buffer and get-frame-buffer.
+
+	set-frame-buffer <buffer-name> associates the given buffer with the
+	current frame, so the frame will be deleted when the buffer is.
+	Initially, a frame's associated buffer is the one that was current
+	when the frame was created.  Use set-frame-buffer to install a
+	different buffer.  get-frame-buffer returns the name last set by
+	set-frame-buffer.
+
+	get-frame-buffer returns the name of the buffer associated with the
+	current frame.  This frame will be deleted when this buffer is
+	deleted.  Initially, a frame's associated buffer is the one that was
+	current when the frame was created.  set-frame-buffer may be used to
+	associate a different buffer with the frame.
+
+30-Dec-88   mg
+    DspTextFrame.h
+	Each frame now has an associated buffer.
+	Added df_buffer field to DspFrame struct.
+    window.c
+	Fixed WindowLookingAt so it ignores DF_PS type frames.  This will
+	keep pop-to-buffer et al from considering these frames when deciding
+	whether a buffer is visible.
+
+13-Dec-88   mg
+    abbrev.h abbrev.c KeyName.c
+	Now keytop names are stored in a new wired abbrev table
+	KeyPadAbbrev, rather than in the global abbrev table.
+	The parameter KEYPADABBREV in abbrev.h enables this new abbrev
+	table; to revert to previous behavior, set it FALSE.
+
+    KeyName.c emacs.c
+	Renamed SymsOfOpt to SymsOfKeyName.
+    
+12-Dec-88   rehmi
+    D.term/TrmPS.cps
+	Moved PS code into the cps file so Emacs will always be able to load
+	it into the server without having to have a filesystem in common
+	with the server.
+
+01-Dec-88   broderic
+    config.h
+	The part that used to do boolean expression evaluation to set things
+	like HAS_BSD_DIR has been changed to only have TRUE and FALSE.  These
+	variables will be changed by the config scripts that have the same
+	name.
+
+30-Nov-88   mg
+    config.h SysProc.c
+	Moved definition of HAS_KILLPG from SysProc.c to config.h.
+    config/machiris.sh
+	Now edits Makefile instead of config.h to set PUTENVO.
+    D.unix/readdir.c
+	Include SysFile.h to define INO_T.
+
+22-Nov-88   mg
+    D.unix/system.c
+	Fixed putenv so it mallocs (via savestr) the string passed to
+	the putenv library function.
+
+ 2-Nov-88   rehmi
+    config.h memcmd.c Makefile D.unix/ptychan.c
+	added MACH_STRIDE and tweaked definitions to accommodate this new
+	machine type. seems ok.
+
+25-Oct-88
+    Makefile
+	Swapped TLIBS with WLIBS in the definitions of SYSLIBS.
+	The order is now $(WLIBS) $(TLIBS) $(MLIBS).
+	This is so that window-system libraries may override
+	definitions in curses.
+
+19-Oct-88
+    emacs.c
+	Made Gargc and Gargv visible so that TrmX11.c can see them.
+
+10-Oct-88
+    TapeMakefile install doc/D.install
+	The Emacs installation script has been renamed to "einstall".
+	In previous releases, it had been named "install", which caused
+	confusion with the bsd install(1) utility.
+
+8-Oct-88    mg
+    D.unix/SysTty.c
+	Removed wired function set-tty-modes pending redesign of tty mode
+	model using channels.
+
+    Chan.c D.eipc/bsdEmacs.c D.unix/SysEvent.h D.unix/SysKbd.c
+    D.unix/selectbsd.c event.c
+	Renamed EventMask to ChanEventMask to avoid conflict with X11
+	structure.
+    
+7-Oct-88    mg
+    D.term/TrmX11.c
+	Installed new X11 driver from DEC-WRL.
+    D.helpers/D.mdep/mdep.c
+	Defined MAXNAMLEN to 512 if it isn't defined already (System V fix).
+
+    D.unix/SysTty.c
+	TtyStopWorks always returns TRUE on MACH_SGI.
+
+23-Sep-88   mg
+    simil.c mlfuncs.c
+	Created simil.c from msk draft version; simil.o is placed into
+	libpost.a along with sindex, srindex, etc.
+	Added MLisp function simil:
+
+	simil <string-1> <string-2> computes the similarity
+	between the two strings, returning a number between zero (strings
+	are completely different) and one hundred (strings are exactly alike).
+	This is useful for choosing the best match from a list of words.
+
+    keyboard.c
+	NewCmdDispatcher now initializes the cd_nextGlobalMap and
+	cd_nextLocalMap fields.
+
+    D.term/TrmTERM.c
+	Now works with termcap entries that specify the multi-line
+	insert/delete cabability without specifying the single-line
+	insert/delete capability.
+
+22-Sep-88   mg
+    SUMMARY
+	Fixed two core leaks.  There are still more to go...
+
+    mlfuncs.c
+	Concat now does a FreeResult for each of its arguments, rather than
+	a single one for its last argument.  It had been leaking memory
+	when it had more than one of argument that did a concat itself.
+
+    mlprims.c
+	WInsertString now does a FreeResult for each of its arguments,
+	similarly to the way Concat now does, for the same reason.
+
+20-Sep-88   mg
+    dbcreate.sh
+	Added -u option to the dbcreate utility (update the man page!)
+	    	-u unlink files before clearing them
+	    		This protects databases that are linked
+	    		from being emptied.
+    
+19-Sep-88   mg
+    exobname.c exobexec.c exob.h
+
+	Added some profiling tools for tweaking Emacs performance; they are
+	not yet intended for users.  This code is available only when the
+	macro EXOBSTATS is set TRUE in exob.h.  The new function
+	function-exec-count function-exec-count returns the number of times
+	the given exob has been executed in the current session.
+
+17-Sep-88   mg
+    memcmd.c
+	memory-allocation-statistics now works on SunOS and System V.
+	This function is only available if Emacs was compiled with MSTATS
+	set to TRUE.
+	Now it uses the SunOS/system V mallinfo statistics if MSTATS if TRUE.
+	
+    mlcompile.c
+	Renamed execute-mlisp-line to execute-mlisp-string;
+	retained old name as obsolete synonym for compatibility.
+
+    columns.c
+	slide-to-column now returns novalue, so that it may be used in the
+	body of insert-string, which will ignore its value.
+
+    mlprims.c
+	insert-string now ignores arguments that return novalue.  This allows
+	formatting functions to be invoked in the body of insert-string, as in
+
+	    (insert-string
+		"This" (tab) "is before the tab" (newline)
+		"and " (slide-to-column 20) "this starts at column 20"
+		"Time:"	(align-right 20 (current-time))
+		"Name:" (align-right 20 (current-time))
+	    )
+
+    filecmds.c
+	Fixed Checkpoint so that it passes a prefix argument to the 
+	checkpoint hook (installed by set-checkpoint-hook in common.ml).
+
+	set-checkpoint-hook installs a function that is executed upon every
+	checkpoint.
+	The checkpoint-hook is invoked directly by the wired function
+	checkpoint.  It is also invoked upon asynchronous checkpoint events,
+	which are automatically signaled periodically (checkpoint-frequency).
+	Checkpoint events are also sent when the Emacs session is itself sent
+	a system signal (such as Unix INT, HUP, or QUIT).
+	
+	The wired function checkpoint normally invokes the set-checkpoint-hook
+	with a prefix of zero.  However if checkpoint is itself given a
+	prefix argument, it passes it on to the hook.
+
+	When the hook is invoked by an automatic periodic checkpoint, it is
+	given a prefix argument of zero.
+
+	When the hook is invoked because of a system signal, it is given a
+	prefix argument equal to the integer code associated with the system
+	signal (/usr/include/sys/signal.h on Unix), as follows:
+
+		1	SIGHUP	hangup 
+		2	SIGINT	interrupt (^C)
+		3	SIGQUIT	quit (^\)
+		4	SIGILL	illegal instruction (not reset when caught) 
+		5	SIGTRAP	trace trap (not reset when caught) 
+		6	SIGIOT	IOT instruction 
+		7	SIGEMT	EMT instruction 
+		8	SIGFPE	floating point exception 
+		9	SIGKILL	kill (cannot be caught or ignored)
+		10	SIGBUS	bus error
+		11	SIGSEGV	segmentation violation 
+		12	SIGSYS	bad argument to system call 
+		13	SIGPIPE	write on a pipe with no one to read it 
+		14	SIGALRM	alarm clock 
+		15	SIGTERM	software termination signal from kill 
+		16	SIGURG	urgent condition on IO channel 
+		17	SIGSTOP	sendable stop signal not from tty 
+		18	SIGTSTP	stop signal from tty 
+		19	SIGCONT	continue a stopped process 
+		21	SIGTTIN	to readers pgrp upon background tty read 
+		22	SIGTTOU	like TTIN for output if (tp->t_local&LTOSTOP) 
+		23	SIGIO	input/output possible signal 
+		24	SIGXCPU	exceeded CPU time limit 
+		25	SIGXFSZ	exceeded file size limit 
+		26	SIGVTALRM	virtual time alarm 
+		27	SIGPROF	profiling time alarm 
+		28	SIGWINCH	window changed 
+		29	SIGLOST	resource lost (eg, record-lock lost) 
+		30	SIGUSR1	user defined signal 1
+		31	SIGUSR2	user defined signal 2
+
+13-Sep-88   mg
+    hook.c
+	Fixed ExecuteHook to set the type of the GlobalValue expression 
+	to IsVoid before invoking the hook.  This keeps ExecuteBound from
+	freeing the expression, so it will not be freed again after the
+	expression is restored afterward.  This had been causing frequent
+	core dumps.
+	
+5-Sep-88    mg
+    messages.c
+	Increased the size of Msg_buf and Err_buf to prevent core dump when
+	Trm.c$PuntDumbTerminal generated a long message when TERM = dumb.
+	
+4-Sep-88    don
+    D.term/TrmPS.c
+	In PsFlushOutput, I changed "psio_error (PostScript)" to
+	"psio_error (PSpsinfile) || psio_error (PSpsoutfile)".
+	Added PsSendCPSString (), wired to "send-cps-string".
+
+2-Sep-88    mg
+
+    ChanCmd.c dbcmd.c editcmd.c kbdmac.c keymem.c mlcompile.c mlfuncs.c
+    mlprims.c
+	The following functions now accept string arguments that may
+	contain nulls.  Previously, they had treated null as string 
+	terminator, so they would only see the part of the string before the
+	first null.
+
+	    push-back-string
+	    execute-mlisp-line
+	    string-to-char
+	    insert-string
+	    define-string-macro
+	    put-database-entry	(key)
+	    fetch-database-entry (key)
+	    rename-database-entry (key)
+	    string-to-process
+	    string-to-char
+
+    mlvars.c mlexec.c
+	Changed things that had used strncpy to use bcopy instead.
+	PerformSet now accepts the length of the string (svalue)
+	passed by DoSet (others don't use this argument).
+
+	Modified array and sub-array to copy counted strings rather than
+	zero-terminated string.
+
+    mlfuncs.c
+	string-to-char no longer returns negative integers.
+
+29-Aug-88   mg
+    buffer.c
+	ask-about-buffer-names may now be negative to specify that the
+	name be generated automatically when the user types <CR>.  This
+	behavior is experimental and should not be documented.  (Soon the
+	user will be given the string to edit right in the typein buffer.)
+
+25-Aug-88   mg
+    DspTextFrame.c buffer.[ch] keyboard.c D.term/TrmSun.c
+	Added NSE support from Sun.  This will be merged into things a
+	bit better than it is now.
+
+    filebig.c
+	Now pty channels will handle large blocks of data sent by
+	string-to-process et al if placed in input-mode 1 (TIOCREMOTE).
+
+24-Aug-88   mg
+    mlvars.c
+	view-array no longer core dumps if you type ^G at it.
+
+    mlfuncs.c
+	concat no longer core dumps when one of its arguments evaluates
+	to a non-string type (probably void):  it now checks to see if the
+	value is a string.
+
+20-Aug-88   don
+    Trm.h TrmPS.c TrmPScodes.h
+	Changed MAXFRAMES to 256.  The PS emacs/server protocol can now
+	handle that many frames.
+
+18-Aug-88   mg
+    window.c minibuf.c
+	When a text frame is resized to contain only one line of text, all
+	windows, including the miniwindow, are deleted except the current
+	window, which is shrunk to one line.  When typein is requested from a
+	frame that has no miniwindow, the current window becomes the
+	miniwindow while the typein is collected, and then reverts to viewing
+	the buffer it was looking at before.  Thus, in single-line frames, the
+	miniwindow
+
+	BUG: although this trick allows typein in frames with no miniwindow,
+	such frames will still never display messages.  To fix this, look in
+	DspTextFrame.c$UpdateTextFrame.
+
+    D.term/TrmTERM.c
+
+	Added variable terminal-auto-margin, terminal-tab-width, and
+	terminal-standout-glitch.
+	[These should go in release notes under "terminal support".
+	 Both Release notes and User Guide should get the documentation
+	 header out of TrmTERM.c.]
+
+	terminal-auto-margin may be set to TRUE if the terminal automatically
+	wraps the cursor to the next line after writing a character to the
+	last column of the screen.  This variable is initially set from the
+	terminfo auto_right_margin (termcap 'am') capability.
+	terminal-auto-margin is usually set by terminal-support such as
+	vt100.ml.  It need only be changed when the terminfo/termcap
+	description of the terminal does not match the settings of the
+	terminal (or is just plain wrong).
+
+
+	terminal-tab-width gives the width in columns of the hardware tabs set
+	in the terminal.  This is initially set from the terminfo init_tabs
+	(termcap 'it') capability.  terminal-tab-width is usually set by
+	terminal-support libraries such as vt100.ml.  It need only be changed
+	when the terminfo/termcap description of the terminal does not match
+	the settings of the terminal (or is just plain wrong).
+
+	The setting of terminal-standout-glitch informs Emacs whether the
+	terminal handles highlighting (also called "standout") properly so
+	it will move with the text, or whether the highlighting stays in
+	place while the text moves around it, and whether there are unusable
+	blank spaces at points where the highlighting changes.
+	
+	If terminal-standout-glitch < 0, then standout works properly.
+
+	If terminal-standout-glitch is = 0, standout mode behaves strangely.
+	Attributes consume no screen spaces, but they are position dependent;
+	sending an attribute on sequence immediately turns on that attribute
+	from the current cursor position to the end of the line, and it does
+	not move with inserted characters or lines.  This is typical of
+	HP2392A terminals.
+
+	If terminal-standout-glitch > 0, attributes consume that number of
+	spaces (usually 1) on the screen, and are likewise position dependent.
+
+	terminal-standout-glitch is initially set from the terminfo
+	magic_cookie_glitch (termcap 'sg') capability.  terminal-tab-width is
+	usually set by terminal-support libraries such as vt100.ml.  It need
+	only be changed when the terminfo/termcap description of the terminal
+	does not match the settings of the terminal (or is just plain wrong).
+
+16-Aug-88   don
+    D.term/TrmPS.c
+    	Added SetTT of PsFlushOutput. Put in PsWriteCStr and a 
+	corresponding SetTT. Now send-string-to-terminal works again
+	on the Iris!
+
+15-Aug-88   don
+    D.eipc/eipc.c
+	Fixed ResolveSessionAddress: if emacs's stdin or stdout were 
+	/dev/null (like when it was run with NeWS forkunix), ttyname
+	would return NULL, and Emacs would core dump. Put in checking
+	that would return FAIL if there was a problem, and SUCCESS
+	if it worked.
+
+14-Aug-88   mg
+    Chan.c
+	Fixed bug: async processes (e.g. shell windows) are no longer
+	rendered inoperable when Emacs is paused and resumed.  They do, 
+	however, continue to run while Emacs is paused.  The info and refman
+	entries for pause-emacs should mention that asynchronous processes
+	continue to run while Emacs is paused.
+
+    DspTextFrame.c
+	Added get-dot-x, get-dot-y, and update-dot-x-y.
+
+	get-dot-x and get-dot-y return the physical frame column and row in
+	which dot in the current window lay when the frame was last updated.
+	These values are not valid if dot has moved since the last frame
+	update; in that case, call update-dot-x-y to recompute the position of
+	dot.
+
+	update-dot-x-y recomputes the values returned by get-dot-x and
+	get-dot-y to guarantee that they will be valid in case dot has changed
+	since the last frame update.  These will both return -1 if dot is
+	not visible in the current window.
+
+	
+13-Aug-88   mg
+    Chan.c
+	Fixed bug in ChanInvokeInputHandler that caused it to trim
+	characters from the wrong buffer if the input filter deleted the
+	buffer.
+    DspVScreen.c DspTextFrame.c
+
+	Added window-line-widths.  This is not intended for human consumption,
+	being of interest only to terminal driver implementors.  It will
+	probably not survive in its current form, but will be incorporated
+	into the terminal driver protocol someday.
+
+	window-line-widths returns a string describing the line widths in the
+	current window.  This gives the widths of the physical screen lines,
+	NOT the widths of the textual lines in the buffer.
+
+	The format is:
+
+		<top> [<width> ...]
+
+	Where <top> is the row of the window's top line (1 based), and the
+	<width> list gives the number of character in each line plus one, with
+	0 for lines past the end of the buffer.  This is intended for use by
+	terminal support modules, for example, to support NeWS selection
+	efficiently,
+
+	
+12-Aug-88   mg
+    D.eipc/eipc.h D.eipc/bsdClient.c D.eipc/bsdTcpAddr.c
+	Now the client library uses the host address INADDR_LOOPBACK to
+	refer to an Emacs server (session) on the same machine.
+
+    Chan.c ChanCmd.c ptychan.c
+	Fixed bugs in output of large blocks from Emacs to pty channels.
+	Pty channels have an inherent limitation on the number of bytes that
+	may be sent on them while they are in cooked mode.
+
+	Added set-channel-input-mode:
+
+	set-channel-input-mode <channel> <mode> [<statement> ... ]
+
+	specifies how the given channel will treat the input sent to it by
+	Emacs.  Each class of channel (pty, pipe, EIPC, term, tty) may have a
+	different set of input modes, but most of them have a set of common
+	modes that mean roughly the same thing for all types of channels.  If
+	you set a channel's input mode to a value that is not meaningful for
+	that class of channel, it will be ignored.  Newly created channels
+	are usually in cooked mode.
+
+	mode is an integer that specifies the input mode as follows:
+
+	    1	"raw mode" -- the channel will read the input one character
+		at a time, and will typically treat all characters as data.
+
+	    2	"cooked mode" -- the channel will stash the input characters
+		in a buffer until a full line has accumulated, whereupon it
+		will process the whole line's worth of characters at once.
+		The channel will typically interpret certain characters as
+		editing characters (erase last char, kill this line, etc.)
+		and as interrupt characters (interrupt, quit, etc.).
+
+	Note that set-channel-input-mode does not accept progn-style body
+	arguments, as do many other set-xxx functions.  The reason for this
+	is that the data may be sent to the channel asynchronously, so the
+	mode might not be as expected.
+
+	CAVEAT: Unpredictable results may occur when writing large blocks of
+	data to a pty, especially in cooked mode.
+
+10-Aug-88   mg
+    editcmd.c bufcmd.c
+	Moved erase-buffer from editcmd.c to bufcmd.c.
+
+ 8-Aug-88   mg
+    mlcompile.c
+	Added compile-library:
+
+	compile-library compiles the given .ml file into a .mo file without
+	executing the library.  The library is compiled even if the .mo file
+	already exists and is newer than the .ml file.  You can specify the
+	library name with or without the .ml extension.  This is useful for
+	pre-compiling a set of libraries when installing Emacs.
+
+    emacs.c config.c
+	Fixed bug wherein errors incurred by startup files were reported to
+	have occurred in the file that called the errant file, rather than
+	the errant file itself.
+
+	The name of the user's profile is now given by the global character
+	array UserProfile defined in config.c rather than by macro 
+	EMACS_PROFILE in emacs.c.
+
+    minibuf.c emacs.c mlcompile.c
+	Moved ReportStartupErrors from emacs.c to minibuf.c$StartupErrors.
+	Eliminated ReportMLispErrors completely.  Instead, ExecuteMLispFile
+	now calls ReportError when the file just loaded incurs an error.
+	LoadStartupFiles no longer tries to report on erroneous startup files
+	itself, because ExecuteMLisp file does so.
+    
+ 6-Aug-88   mg
+    minibuf.c
+	Fixed bug in mini-window-get-typein that made it core dump when
+	^G was typed at it.
+
+ 5-Aug-88   mg
+    D.unix/system.c
+	Renamed
+	    emacs-helper-bin-dir    =>	emacs-library-directory
+
+    searchcmd.c
+	Renamed WiredFunctions to start with W.
+
+	quote now quotes + characters, as these may now appear in regular
+	expressions.  quote now reads its arg with GetCStr.
+
+ 3-Aug-88   rehmi
+    Trm.c
+	changed Trm initializations for t_OpenFont and t_CloseFont to be
+	Succeedor rather than NoOperation, due to an interaction with
+	NewFont () which thought that NoOperation for OpenFont meant
+	failure and so freed the zombie font and later would try to use it.
+
+26-Jul-88   mg
+    wordlist.c
+	Reworked getword.  It now prints the help when you type '?' at
+	otherwise null input.  We still need to make it accept defaults and
+	accept words not in the list ("write-ins").
+
+    minibuf.c
+	Fixed bug: if you hit the mouse button to invoke something that
+	asked for typein (in the minibuffer), dot would jump to the position
+	of the mouse instead of staying in the minibuffer as it should have.
+
+	Modified MBtypein to use InputContext structures (keyboard.h) to
+	preserve the input context before and after the typein, and to save
+	and restore the command dispatcher's "next key" context as well.
+	
+
+    window.c
+
+	SwitchWindow now tries harder to get to the window you specify, but it
+	will resist moving into the minibuffer.  It will pop up a window, if
+	necessary, to guarantee that the current buffer is visible in some
+	window, and leaves dot there.  This implies that:
+
+	goto-window now will not move into the minibuffer.
+
+    buffer.h
+	Added BufModified macro.
+
+    bufcmd.c
+
+	WDeleteBuffer would now delete the current buffer if you type RETURN
+	at it, but getword will not let you type RETURN (we need to make it
+	accept a default argument).  It also now uses the yes function to
+	confirm the deletion if the buffer is modified, rather than getstr.
+
+25-Jul-88   rehmi
+    D.term/TrmPS.cps
+	Did something with ColorScheme.
+
+25-Jul-88   mg
+    D.term/TrmPS.cps
+	PaintClient is now a class var of EmacsDsp, rather than an instance
+	var.  Beware NeWS 1.0!
+
+
+24-Jul-88   mg
+    keyboard.c keyboard.h
+
+	Fixed bug in the assignment of input focus to frames:
+
+	Now the input focus hook (which for now is actually the
+	key-update-hook invoked with a nonzero prefix argument) is called
+	only upon a key event from a new frame.  No other type of event will
+	cause an input focus change, especially repaint events.
+
+	Added CMDgrabInputFocus, which may be set by any event handler (e.g.,
+	a command bound to a key) that wants to force the input focus to its
+	own context (frame).
+
+    D.term/TrmPS.c D.term/TrmPS.cps
+	Cleaned up some dead code:
+
+	Removed cps functions ps_geticonlabel, ps_getframelabel,
+	ps_geticonimage, and PsGetIconLabel et al.  These frame attributes are
+	reported in the event stream, so separate inquiry functions are not
+	necessary.
+
+	Defined BUCKY in the EmacsTrm object, because the handlers for events
+	SendEmacsFrame and SendEmacsTrm use it.
+
+	Fixed handler for InsertValue and SendEmacs (the latter is not used
+	by anyone, by the way) so that it turns off bucky bits in the string
+	it sends.
+
+17-Jul-88   mg
+    keyboard.c keyboard.h
+
+	Moved the experimental command-context stuff from MLisp code
+	(common.ml) to C code in keyboard.c.  This is replacing the horrid
+	"point facility".  These may change in the final release of 2.20, so
+	don't document them just yet.
+
+	save-command-context notes the current frame, window, and dot as the
+	command context that will be restored just before reading the next
+	command.  This is used by keymap hooks and point actions that change
+	the context so that it may be restored afterward.
+
+	restore-command-context reverts to the frame, window, and dot saved by
+	the most recent save-command-context.
+
+	in-command-context temporarily restores the context most recently
+	saved by save-command-context, progns its args, and reverts to the
+	previous context.  This is used by point actions that want to execute
+	something in the context where dot was when they were invoked, rather
+	than where the pointing device was pointing.
+ 
+    bufcmd.c
+	Reworked save-restriction to correct a stubborn bug that caused the
+	ending marker to be misplaced.  The problem was that the body of the
+	save restriction could insert characters after the ending marker.  Now
+	the marker is set to one character past the end of the buffer
+	(NumAbsChars + 2), so that nothing in the body can possibly touch it.
+	However, this led to cases where dot would be set to zero, causing
+	later "Bogus setmark to 0" errors, so this condition is now
+	corrected as a special case.
+
+16-Jul-88   mg
+	keymap.c
+
+	use-local-map and use-global-map now return the value returned by
+	their last argument when given "body" (progn-style) arguments.
+	
+	If given no arguments, returns the name of the currently installed
+	keymap.
+
+	If given only one argument, installs that map and returns the name of
+	the map that was installed before it.
+
+	If given more arguments, evaluates them via ProgN with that map
+	installed, re-installs the previous map, and returns the MLisp value
+	returned by the last MLisp argument.
+
+15-Jul-88   rehmi, don
+    DspVscreen.c D.term/TrmPS.c{,ps}
+	TrmPS driver now sends damage boxes to emacs for repair.
+	There are two problems remaining:
+	  1)  the damage boxes should not be stored in static variables,
+	  but should be stored in the fcdam event that gets posted.
+	  2)  the repair doesn't work properly on highlighted lines.
+
+	
+13-Jul-88   rehmi
+    DspVScreen.c D.term/TrmSun.c
+	VSRepairScreen had fencepost errors (as did SWGetEvent) that
+	prevented partial screen redraws to be botched. This is no
+	longer the case.
+
+11-Jul-88   rehmi
+    D.term/TrmSun.c D.unix/selectbsd.c event.c
+	Fixed bug that caused Emacs to hang under SunOS 4.0.
+	select was being interrupted by SIGWINCH, but it was returning
+	garbage in the masks.
+
+    bufcmd.c
+	pop-to-buffer now saves and restores the current frame, in case
+	the buffer was visible in some other frame.
+
+10-Jul-88   mg
+    buffer.h apropos.c window.c DspTextFrame.h editcmd.c
+	Revised and renamed the buffer information macros.
+	    NumCharacters	    ->	NumVisChars or LastVisChar
+	    FirstCharacter	    ->	FirstVisChar
+	    InBufferBounds	    ->  InBufBounds
+	    BBufVisChars	    ->	BNumVisChars
+
+    bufcmd.c
+	Renamed hidden WiredFunctions to be prefixed by W.  The externally
+	visible WiredFunctions renamed are:
+	    WidenRegion		    ->  WWidenRegion
+	    EraseRegion		    ->  WEraseRegion
+	    SetMarkCommand	    ->	WSetMark
+	    PushMark		    ->	WPushMark
+
+	Revised WSaveRestriction to correct a problem wherein it may have set
+	headclip and tailclip in the wrong buffer when the body of the
+	save-restriction switched buffers.  Changed '2' to '1' in the tailclip
+	marker computations.
+
+	switch-to-buffer and pop-to-buffer now progn their body args, if
+	any, and restore the current buffer to be the one that was current
+	when they were invoked.  Note that this merely makes that buffer
+	current, and does not restore its window association that may have
+	been changed by the switch-to-buffer or pop-to-buffer.  Thus,
+
+		(switch-to-buffer "main")
+		(switch-to-buffer "new"
+		    (end-of-file)
+		    (insert-string "This will be appended to new.\n")
+		)
+		(insert-string "This will go into main\n")
+		(message "But new is now visible in the current window.")
+		
+29-Jun-88   mg
+    mldebug.c
+	The *stack-trace* buffer is no longer checkpointed, unless you
+	explicitly set needs-checkpointing to 1 within it.
+
+16-Jun-88   mg
+    SUMMARY
+	Fixes for masscomp.
+
+    bindings.c
+	Code around Masscomp compiler bug in the CopyGlobalBinding macro.
+
+    emacsdump.h
+	DUMPABLE is FALSE on masscomp.  (We should really make it FALSE
+	everywhere, since it's not useful even where it works.)
+
+    config.h
+	Set HAS_SELECT TRUE on masscomp.
+
+    D.unix/SysProc.c
+	Set HAS_KILLPG	TRUE on masscomp.
+
+    D.unix/SysSignal.h
+	Set both HAS_SIGVEC TRUE and USE_BSDSIG_EMULATOR TRUE, which makes
+	zero sense but seems to be the only way that works.
+
+    D.term/TrmXTERM.c D.term/TrmPS.c D.term/TrmIP32.c D.term/TrmIRIS.c
+    font.c
+	 The Trm TTOpenFont method now returns the index of the font opened,
+	 or FAIL if the given font couldn't be opened.  OpenFont now checks
+	 to see if TTOpenFont fails, and discards the newly created font
+	 when it does.
+
+11-Jun-88   mg
+    D.term/TrmTERM.c
+
+	Fixed bug in using scrolling regions with scroll forward/reverse when
+	insert/delete line is not available.  There was confusion about
+	whether TTcurScrRegSize was 0-origin or 1-origin, so setwindow was
+	being given the wrong arguments.
+
+	Changed dellines to use cursor_down at the end of the scroll region
+	instead of scroll_forward.  Not many termcap/terminfo entries have
+	scroll_forward.  It might be fun to use scroll_forward (if defined)
+	instead of the present move-to-bottom-of-scroll-region-and-move-down
+	scheme.
+    Chan.c
+	Now DispatchEvent does ExpressInInterest when resuming the channel.
+	This is a first attempt to fix the "processes reamed by pausing
+	session" bug.
+	
+    Trm.h DspVScreen.h TrmADM3A.c TrmApollo.c TrmBG.c TrmC100.c TrmCIT500.c
+    TrmCLNZ.c TrmFr200.c TrmOpus.c TrmSun.c TrmTERM.c TrmVT100.c TrmXTERM.c
+	Renamed the variable TTcurScrRegSize to TTcurScrRegBottom, as the
+	quantity it names is the last line in the scrolling region, not the
+	number of lines in it.
+
+8-Jun-88    mg
+    exobname.c
+	Fixed WSynFunc to use ProcArg instead of getword; this is somewhat
+	faster.
+
+    window.c
+	Fixed bug wherein popping up a window on a buffer that was already
+	visible in the current frame would always use the first window in
+	the frame even if the buffer was visible in some other window.  The
+	fix was to switch to the window that was found to be looking at the
+	buffer before calling the hook, so the hook may leave it as the
+	current window.
+
+6-Jun-88    mg
+    TrmPS.cps
+	Now the FRAMERESUMED string is prefixed by the code that turns off
+	the bucky bits.  This allows the FRAMERESUMED string to be properly
+	interpreted even if one of the modifiers is held down while the frame
+	is being created.
+
+	Now the EmacsTrm's focusFrameID is set using store rather than def.
+	This fixes a bug wherein the focus frame id was being sent for each
+	and every keystroke.
+
+1-Jun-88    mg
+    KeyName.c
+	The ASCII character RETURN (0x0d or '\r') is now shown as RETURN
+	by keys-to-string, or anything else that displays keystroke
+	sequences.  NEWLINE (0x0a or '\n') is now shown as NEWLINE.
+
+    messages.c
+	Lengthened Err_buf to 400 characters to fit the message generated by
+	Quit_noterminal.
+
+    minibuf.c
+	Reworked the "error" function so that it avoids doing things to the
+	current frame (such as SetMiniString) if there is no current frame.
+	This is the case early in initialization.
+    
+27-May-88   mg
+    winsave.c
+	Fixed core dumper:
+	Now empty buffers will not be scanned for saved window layouts.
+
+25-May-88   dmk
+    wincmd.c
+	WSplitCurrentWindow now checks to see if SplitWin returns a valid
+	window pointer before calling SetWin on it.
+	
+    window.c
+	SplitWin now checks for a valid window pointer as returned from
+	TopUnFrozenWin. A null pointer will result from TopUnFrozenWin 
+	when no such window exists.
+	
+21-May-88   mg
+    Chan.c
+	SetupChan now initializes ch_inputPointer to point at ch_inputBuffer
+	instead of NULL.
+
+    keyboard.c
+	Fixed getkey, which reads keystroke sequences, to use the same logic
+	used by the command key reader.  Now local bindings can be made to
+	prefix keys that are defined in the global map -- for instance, if
+	^X has no local binding yet, you can still type
+
+	    ESC-x local-bind-to-key execute-psh-buffer ^X-^L
+
+	Up till now, this would have stopped when you typed ^X, and gone
+	ahead and bound the function to ^X.  Now, the key reader notices
+	that ^X has a global binding and walks down that map.
+
+    Kbd.c
+	Added simulate-keyboard-input:
+
+	simulate-keyboard-input stuffs the given string into the current
+	terminal exactly as if it had been typed by the user.  The string will
+	be recorded in the keystroke history referenced by last-keys-struck,
+	and in the keyboard macro if one is being recorded.  This differs from
+	push-back-string, which stuffs a string that is *not* remembered by
+	last-keys-struck, and is not recorded in the keyboard macro.
+
+
+
+17-May-88   mg
+    winsave.c
+	Fixed bug in restore-window-layout that ignored leading whitespace in
+	saved buffer names:  Changed the sscanf pattern to use %200[^\n]
+	instead of %200s.
+
+16-May-88   mg
+    D.term/TrmPScodes.h
+
+	Changed the engineIsCommands entries for ICONMOVED, FRAME, and FMMOV
+	events from FALSE to TRUE so these events will stall the update
+	cycle.
+
+----------------------------------------------------------------------
+13-May-88   X2.20 Pre-alpha test release
+----------------------------------------------------------------------
+
+12-May-88   mg
+    DspTextFrame.h DspTextFrame.c DspVScreen.c Trm.h
+
+	Added new function frame-grab-input-focus, which assigns the
+	input focus to the current frame so that user input events will
+	thereafter be directed to that frame.
+
+	Added generic color support, controlled by the parameter COLOR in
+	Trm.h.  New functions:
+
+	    max-color
+	    foreground-color
+	    background-color
+	    highlight-foreground-color
+	    highlight-background-color
+
+	Note for terminal driver writers: The terminal driver interface now
+	includes a method TTSetColor, which specifies that graphic images
+	drawn thereafter are to appear in the given color.  Colors are
+	specified by a small integer index into a color table maintained by
+	the driver, similar to the way cursor images are now maintained.
+	This makes the TTHLmode method redundant, but it will stay around
+	for awhile.
+	
+
+7-May-88    mg
+    TrmPS.cps TrmPS.c TrmPScodes.h Trm.c Trm.h DspFrame.c event.h keyboard.c
+	Added set-icon-location, get-icon-x, and get-icon-y.	
+
+5-May-88    mg
+    DspFrame.c
+	Added experimental with-update-inhibited, which progns its arguments
+	while the current frame is inhibited from updating itself.  If the
+	arguments try to update the display, the update will be deferred
+	until the with-update-inhibited exits.  This is a hack to reduce
+	flicker in the interactive process listener terminal emulator
+	(term.ml).
+
+4-May-88    mg
+    emacsdump.h
+	Turn off DUMPABLE on MACH_80386.
+	
+    DspTextFrame.c
+	Fixed tilde code so it displays the tilde on the line after the
+	last text line, which is the correct vi behavior.
+
+25-Apr-88   mg
+    filebuf.c
+	Cleaned up BufOpen a bit, added comments.
+    filecmds.c
+	Fix from toku@dit:  UnlinkFile had been leaving the result value set,
+	so the return value was not displayed when invoked interactively.
+	Fixed by doing VoidResult when interactive.
+    winsave.c
+	The window layout description stored in a buffer by
+	save-window-layout now consists of printable characters, so it may
+	be saved in a file and restored by a different session.
+
+21-Apr-88   mg
+    apropos.c
+	apropos-function now accepts as an argument the name of the buffer
+	in which local bindings will be sought.
+	apropos-variable now accepts as an argument the name of the buffer
+	in which local variable bindings will be sought.
+    
+	variable-apropos now displays a 'G' after the names of global
+	variables, as well as the 'B' after the names of buffer-specific
+	variables that it has always displayed.  This simplifies automatic
+	parsing of this list.
+
+21-Apr-88   TpB
+     filebuf.c
+	Affected routines: BufOpen,BufClose
+	Changed OpenBuf to dynamically allocate the file pointer structure
+        returned , rather than passing back a static one.  This solved a few
+	core dumpers, as if more than one file were opened at a time, the 
+	newer file structure would overwrite the old one.  This allocates
+	the BufFile * with the DoMalloc macro (from emalloc.h, which is
+	#included).  It also frees the malloc'd structure if any further 
+	errors in the file open are encountered. CloseBuf now releases
+	the DoMalloc'd memory with DoFree.
+	Problem:
+	 Unfortunately, with the (de)allocations, file opens (and
+	loads/compiles) will be even slower.
+
+20-Apr-88   mg
+    buffer.h buffer.c editcmd.c columns.c
+	The following variables are now buffer-specific:
+
+	    track-eol-on-^N-^P
+	    tabs-use-only-spaces
+	    delete-spaces-inside-tabs
+	    line-move-extends-column
+
+	If your .emacs_pro had done
+	    (setq track-eol-on-^N-^P 0)
+	you must now do
+	    (setq-default track-eol-on-^N-^P 0)
+
+    emacs.c
+	LoadStartupFiles no longer loads profile.ml if the user has no
+	.emacs_pro.  profile.ml has been eliminated.
+
+16-Apr-88   mg
+    ChanCmd.c
+	New documentation for active-process, current-process, and
+	change-current-process:
+	
+	current-process returns the name of the process that is currently
+	being considered by extension-langauge code.  This process is often
+	used as the implicit destination of signals or data.  The current
+	process is also returned by active-process when the current buffer has
+	no associated process.  When no processes are active, there is no
+	current process, so current-process returns a null string.  The first
+	process created becomes the current process until some other one is
+	made current by change-current-process.  When the current process
+	terminates, some other process, chosen at random, is made current.
+	Note that the notion of the "current process" is solely for the
+	benefit of extension-language code, and has no other significance to
+	the Emacs internals.
+
+	change-current-process makes the given process be the current process.
+	The "current process" is the one returned by current-process, or by
+	active-process if the current buffer is not a process buffer.
+
+	active-process returns the name of the currently active process.  It
+	is defined as the name of the current buffer if is attached to an
+	active process, or the last process that was made active by
+	change-current-process.  The active process is often used as the
+	implicit operand to extension-language functions; a function might be
+	defined as sending a signal to whatever the active process is, for
+	example.  When the active process terminates, the next process in the
+	process list becomes the active process.  If no process is active,
+	active-process returns the null string.
+
+15-Apr-88   mg
+    minibuf.c
+	The auto-fill-hook now will not be invoked in the minibuffer.
+	Minibuffers now have right-margin set to 9999, so the auto-fill-hook
+	will not be invoked in them, and have their auto-fill hook set to
+	"nothing", so that the built-in hook will be used should the user
+	set right-margin less than the width of the screen.
+
+    winsave.c
+	RestoreScreen had been tying the frame's miniwindow to the buffer
+	saved for it in the struct screensave.  If the screensave had been
+	saved in a different frame, this caused the frame to get another
+	frame's minibuffer.  RestoreScreen now ties the current frame's
+	minibuffer to the miniwindow instead of the one saved in the
+	screensave.
+
+    editcmd.c
+	self-insert (and insert-character) now invoke the auto-fill-hook at
+	any time when a word character is typed when dot lies past the right
+	margin, whether dot was at the end of a line or not.  Previously, it
+	had invoked the hook only if dot was at the end of a line.
+
+    mlarith.c
+	Fixed a bug that had incorrectly converted non-numeric strings into
+	zero, so that (= 0 "foo") would return nonzero.  Now integers will
+	never be considered equal to non-numeric strings.
+	Fixed a bug that caused core dumps when comparing expressions that had
+	ResultString == NULL.
+
+    Chan.c ChanCmd.c Chan.h
+	list-processes now shows only process channels, as it had in V2.15.
+	list-channels still shows all channels.
+
+14-Apr-88   mg
+    SUMMARY
+	Functions that had previously generated lists of things in special
+	buffers now insert the list into the current buffer at dot when
+	invoked non-interactively (i.e., from an MLisp program).  When
+	invoked interactively, these functions generate the output into a
+	special buffer and display it in a typeout window, as before.
+	This affects MLisp code that had invoked such a function and then
+	did something to the list in the special buffer.  For instance,
+	code that formerly did
+
+		(list-local-bindings)	; formerly put list in buffer *help*
+		(yank-buffer "*help*")	; insert list into current buffer
+
+	should now read simply
+
+		(list-local-bindings)	; insert list directly into current buffer
+ 
+	The functions that are affected by this change are shown below.  These
+	functions used to place their list in their special buffer whether
+	invoked interactively or from MLisp.  Now, when invoked when invoked
+	interactively, they clear the special buffer, insert their list into
+	it, and then display the buffer in a typeout window.  When invoked
+	non-interactively, they insert their list into the current buffer at
+	dot, leaving dot after the list, without otherwise affecting the
+	current buffer.  NOTE:  The names of the special buffers are subject
+	to change, and user code should not rely on them.  All these functions
+	should be documented as "placing the output in a scratch buffer for
+	typeout when invoked interactively".  The documentation should NOT
+	mention the special buffer name.
+
+
+	    Function name		Output generated in buffer
+	    --------------------------------------------------------------	    
+
+	    buffer-apropos		*help*
+	    function-apropos		*help*
+	    variable-apropos		*help*
+	    describe-local-bindings	*help*
+	    dump-syntax-table		*syntax-table*
+	    list-abbrevs		*help*
+	    list-all-bindings		*help*
+	    list-auto-modes		*auto-modes*
+	    list-autoloaded-functions	*autoloaded-functions*
+	    list-buffer-names		*buffer-name-list*
+	    list-buffers		Buffer list
+	    list-channels		*process-list*
+	    list-database-keys		*database-key-list*
+	    list-databases		*database-list*
+	    list-keymaps		*keymap-list*
+	    list-loaded-libraries	*loaded-libraries*
+	    list-local-bindings		*help*
+	    list-syntax-tables		*help*
+	    memory-allocation-statistics Memory Allocation Stats
+	    view-array			view-array
+
+	list-buffer-names used to accept an argument that specified the buffer into
+	which the list of buffers should be placed.  Now it inserts the list
+	into the current buffer if invoked non-interactively, or into a
+	scratch buffer for typeout if invoked interactively, as described
+	above.  (Actually, it still uses the argument for compatibility with
+	old code, but this is considered obsolete and should not be used for
+	new code.)
+
+	list-local-bindings and list-global-bindings now accept an
+	argument that specifies the name of the buffer whose bindings are to
+	be described.  They insert the list into the current buffer if
+	non-interactive, or into a scratch buffer for typeout if
+	interactive.
+
+    mldebug.c
+	dump-stack-trace dumps a trace of the extension-language execution
+	stack into the buffer *stack-trace* when invoked non-interactively
+	(i.e., by a program).  When invoked interactively, it displays in a
+	typeout window the stack trace generated most recently (either by a
+	non-interactive dump-stack-trace or by an error when
+	stack-trace-on-error is set to 1).  Thus, if you have
+	stack-trace-on-error set to 1, you can invoke dump-stack-trace
+	interactively after an error occurs to see the trace of 
+	that error.
+
+	Previously, dump-stack-trace had uselessly displayed a stack trace of
+	its own execution when invoked interactively.
+
+    winspecial.c
+	Changed UseTypeoutWindow so that it merely invokes its procedure
+	argument when not interactive, so that the typeout is generated
+	into the current buffer at dot rather than being placed in a special
+	buffer.  Also, the func argument may now be NULL to display the
+	existing contents of the buffer.
+
+    editcmd.c
+
+	Added wired function extend-to-column, which had formerly been an
+	MLisp function in common.ml (and columns.ml, now defunct, before
+	that).  extend-to-column is the same as move-to-column except it adds
+	spaces (and tabs, if tabs-use-only-spaces is zero) to the end of the
+	line or inside of a tab to guarantee that dot lies on the given
+	column.  By contrast, move-to-column moves to the nearest column
+	possible to the given column, but it will never modify the buffer.
+
+	Added variable line-move-extends-column.  If nonzero, next-line and
+	previous-line will add spaces (and tabs, if tabs-use-only-spaces is
+	zero) to force dot to lie in the proper column.  If
+	line-move-extends-column is zero, movement over lines will move to the
+	nearest column possible, and will not modify the buffer.  If
+	track-eol-on-^N-^P is zero and line-move-extends-column is nonzero,
+	whitespace will be added at the end of lines as necessary.
+
+	delete-white-space now accepts an optional numeric argument when
+	invoked non-interactively.  If the argument is zero, or is not given
+	at all, delete-white-space deletes blanks both before and after dot,
+	as it always has.  If the argument is negative, it deletes blanks
+	before dot only; if it is positive, it deletes blanks after dot only.
+
+13-Apr-88   mg
+    abbrev.c
+	Renamed fields in struct abbrevent:
+	    a_abbrev	=>	a_trigger
+	    a_phrase	=>	a_expansion
+
+8-Apr-88    mg
+    DspTrm.c
+	Added flush-terminal-output and reworked send-string-to-terminal.
+
+	flush-terminal-output sends  to the terminal device the characters
+	queued by recent calls to send-string-to-terminal.
+
+	send-string-to-terminal sends the given string to the terminal device
+	through its "raw" stream, which is distinct from the terminal's
+	channel (see string-to-process, region-to-process, etc.).  If the
+	output is buffered, it may be necessary to call flush-terminal-output
+	to send the character accumulated in the buffer to the terminal
+	device.  Note that send-string-to-terminal is redundant thanks to
+	terminal channels, so its days may be numbered.
+
+    editcmd.c
+	Fixed bug in LineMove that had been masked by the bug in MoveToCol.
+	LineMove now does SetDotCol to set dot instead of directly assigning
+	to dot.
+
+7-Apr-88    mg
+    DspTextFrame.h DspTextFrame.c columns.c
+	Turned NextColumn from a function in DspTextFrame.c into a macro in
+	DspTextFrame.h.  MoveToCol now uses it.  Fixed bug in MoveToCol
+	that had made it work only when dot started at beginning of line.
+	(This bug existed only in X2.20, *not* in V2.15.)
+
+6-Apr-88    mg
+    keymem.c
+	Fixed execute-string to accept arbitrarily long strings when ininvoked
+	non-interactively, and to read the string with GetCStr when invoked
+	interactively.
+
+5-Apr-88    mg
+    buffer.h marker.h
+	Moved contents of marker.h into buffer.h, eliminating marker.h.
+
+4-Apr-88    mg
+    config.h
+	Changed alignment for all machines to 4, except for the Cray, which
+	is 8.
+
+    mlcompile.h
+	Fixed bugs in alignment 4.
+	Changed MLisp object header magic number from 0743 to 0744.
+	Renamed the "str" member of struct i_remotestr to the more
+	descriptive name "linkoffset".
+
+    D.helpers/filesort.c D.helpers/loadst.c
+	#include "defs.h"
+    DspFrame.c DspTextFrame.h
+	Added DFframeResized and DFinhibitDisplay.
+
+    event.h
+	Added EC_InhibitDisplay and EC_EnableDisplay.
+
+    D.term/TrmPS.c D.term/TrmPScodes.h D.term/TrmPS.cps
+	Added FCPNT event type, sent by PaintClient of text frames.
+
+1-Apr-88    mg
+    TrmSun.c
+	Fixed insert/delete lines, conditionalized under INSDELLINES.
+	
+    mlvars.c
+	Added setq-option-default.
+
+	setq-option-default behaves exactly like setq-default, except that the
+	setting is made only if the variable is unbound.  If the variable is
+	already bound, setq-option-default does nothing -- its arguments are
+	not evaluated.  Be sure to use setq-option-default before declaring
+	the variable with declare-global or declare-buffer-specific, as those
+	functions create a binding for the variable.  setq-option-default is
+	used by libraries that want to set default values for variables only
+	if the user has not already set them in an init file.  Formerly,
+	libraries had to use is-bound to see if the variable was bound.  For
+	example,
+
+	    (if (! (is-bound pop-up-frames))
+		(setq-default pop-up-frames		    1)
+	    )
+
+	can now be coded as
+
+	    (setq-option-default    pop-up-frames	    1)
+
+    DspTrm.c
+	Added single-frame-terminal.
+	single-frame-terminal is nonzero if the current terminal supports
+	only one frame.  This is used to decide whether to pop up new
+	frames frequently, or to avoid using new frames.
+
+29-Mar-88   mg
+    font.c
+	Reworked to accommodate multiple fonts.  The V2.15 session-font
+	has been replaced by frame-font in font.ml.
+	The wired font manipulation functions are:
+
+	    open-font
+	    close-font
+	    current-font
+	    font-name
+	    number-of-fonts
+	    next-font
+	    switch-to-font
+	
+
+    window.c wincmd.c
+	Fixed places that called DelWin and then dereferenced the pointer
+	to the deleted window.  These were things that looped through the
+	window list and deleted selected windows and then used w->w_next.
+
+    DspTextFrame.c
+	LineIsInvisible now returns FALSE if given a position that lies
+	outside the buffer (> NumCharacters).
+
+    mlprims.c
+	pass-mlisp-args now behaves like pass-interactively if its caller is
+	interactive.
+
+    minibuf.c
+	set-mini-string arranges that the given string will be displayed in
+	the miniwindow on the next display update, so that it appears to be
+	prepended to the contents of the minibuffer.  This is useful by
+	announcement and error hooks.  This differs from the message function
+	in that the announcement hook is not called to display the message; it
+	is forced to appear in the miniwindow even if announcements are
+	displayed elsewhere.
+
+24-Mar-88   mg
+    mlprims.c
+	save-window-excursion now saves and restores the current frame as well
+	as the window state.  This is consistent with the behavior of
+	goto-window when the latter is given args to be progn'ed.
+
+21-Mar-88   mg
+    wincmd.c
+	goto-window makes the n'th window on the screen be the current window,
+	numbering the top window as one.  If n >= number-of-windows, goes to
+	last one.  If given args beyond the window number, progns them and
+	returns to the window and frame that was current upon entry.  In that
+	case, the previous frame is restored in case the arguments switched to
+	a different one; otherwise, the remembered window value wouldn't make
+	any sense in the new frame.
+
+    keyboard.c
+	RecursiveEdit now turns off singlestep during the recursive edit and
+	restores it to its previous value when the recursive edit exits.  This
+	keeps the MLisp hooks that are called during command reading (the key
+	timeout hook, the key update hook, the command read hook) from being
+	stepped through while the typein window (miniwindow) is active.
+
+18-Mar-88   mg
+    minibuf.c
+	mini-buffer returns the name of the current frame's minibuffer.  The
+	minibuffer is the buffer used by the built-in typein mechanism to
+	collect input strings from the user.  This complements mini-window,
+	which returns the window number of the typein window.
+
+17-Mar-88   mg
+    keyboard.c
+	If auto-undo-boundary is TRUE, undo boundaries are automatically set
+	down before reading each command.  If FALSE, no boundaries are laid
+	automatically; it is up to the command-read or key-timeout hook, or to
+	the commands themselves, to lay down the undo boundaries.
+
+16-Mar-88   mg
+    winview.c window.c
+	Moved code from WindowOn into WindowLookingAt, which optionally
+	searches other frames (open or closed) for a window looking at a given
+	buffer.  WBufferIsVisible now uses this, as well as WindowOn, so if
+	buffer-is-visible says that a buffer is visible in some window,
+	pop-to-buffer will just go to that window without creating a new one.
+
+15-Mar-88   mg
+    keyboard.c
+	ExecBinding is now a macro.
+    D.term/TrmPS.c D.term/TrmPS.cps
+	set-mouse-x-y now works under NeWS.
+    window.c
+	Experimented more with WindowOn window/frame popup policies.
+
+13-Mar-88   mg
+    D.unix/ptychan.c
+	Fixed bug that created unusable process pty channels because the child
+	couldn't open the slave side.  This turned out to happen because
+	findPsuedoTTY used access(2) to see if the slave was accessible, but
+	access was claiming that it was even when open(2) couldn't open it.
+	The fix is to try to open and close the slave side instead of using
+	access.  This is somewhat less efficient, but it is not done often
+	enough to matter.
+
+12-Mar-88   mg
+    SUMMARY
+	More internal optimizations.
+	freeze-window now toggles the frozen state if invoked with no MLisp
+	arg.
+
+    buffer.c
+	Turned on optimized InsCStr.  This had been turned off because of a
+	core-dumper (after running and exiting dired) on the SGI IRIS a while
+	ago.  That bug may have been caused by something else.
+
+10-Mar-88   mg
+    SUMMARY
+	Sped up some of the most often-executed code.
+
+    keyboard.c keymem.c keyboard.h
+	Made RememberCommandBoundary into a macro in keyboard.h.
+	Made StartCommand into a macro.
+	Changed KMxxx variables into km->km_ referenced off a pointer.
+
+    DspTextFrame.h DspVScreen.h DspTextFrame.c
+	Changed RenderCharacter, TFmove and TFclearline into macros.
+	They accept pointer arguments to textframe and vscreen, so they use
+	register variables allocated by their callers in most cases.
+
+    syntax.c
+	Sped up CommentString by using a register pointer and taking the
+	switch out of the loop.
+
+9-Mar-88    tp
+    search.c
+	Added + pattern matcher to regular expressions.
+
+9-Mar-88    mg
+    wordlist.c
+
+	Changed CountMatches to do the comparison of first characters first,
+	so the filter isn't called nearly as often.  Removed declared arg n
+	from YesP.  If necessary, we can define a NULL filter as being
+	equivalent to YesP to avoid the function call overhead of the filter.
+
+    search.c
+	advance: use a temp variable i instead of *ep in the while.
+	execute: make incr be register; precompute NumCharacters and
+	FirstCharacter into register variables.
+
+    KeyName.c
+	Changed kanji code from its old incarnation.  Now KeytoStr properly
+	renders characters with bit 7 on.
+
+    casefiddle.c
+	CaseFiddle now handles Kanji characters properly.
+    errlog.c
+	Added the variable filename-search-format to make the filename pattern
+	RE used by the errlog parser accessible to extension language code.
+	This is conditionally compiled under the parameter CONFIGFNSTRING,
+	which is TRUE only when KANJI is on.  This is for the benefit of kanji
+	implementations for now.
+
+    mlcompile.c
+	String constants may now contain Kanji characters.
+
+    keyecho.c keyboard.h keyboard.c
+	Made EchoXxx functions from keyecho.c into macros in keyboard.h to
+	avoid function call overhead in the dispatcher loop.
+
+6-Mar-88    mg
+    typein.c minibuf.c
+	set-typein-hook installs a hook function that will be called whenever
+	an internal function wants to read a string from the user.  The hook
+	may invoke the functions &typein-prompt, &typein-prefix, and
+	&typein-break-space.  The hook should return the string it read from
+	the user as its extension language result.  To read from the
+	miniwindow/minibuffer, the hook may call the function
+	mini-window-get-typein, which reads a string from the user by
+	prompting in the current frame's minibuffer.
+
+    window.c minibuf.c
+	Moved code to create the minibuffer into minibuf.c$CheckMiniBuffer,
+	which verifies that the given minibuffer exists and creates it if not.
+	It is called by make-mini-window and by MBtypein to ensure that the
+	frame's minibuffer exists.  Although the functions that delete and
+	rename buffers explicitly refuse to act on the frame's minibuffer, the
+	minibuffer could be deleted while another frame is current.  Rather
+	than change all those places to check all frames, it is better to
+	check just before doing something that requires the buffer to exist.
+
+    wincmd.c
+	number-of-windows now counts the miniwindow as a window; previously,
+	it had counted only "user" windows.
+
+    window.c
+	Added experimental variable grow-window-moves-text.  If zero,
+	enlarge-window and shrink-window and delete-window try to leave text
+	in the same place on the screen.
+    winview.c
+	MoveWindow now accepts the number of lines to move as an explicit
+	argument rather than using PrefixArgument implicitly.  This is so that
+	it may be used by window.c$GrowAnother.  WScrollOneLineUp and
+	WScrollOneLineDown are now visible for use by DelWin.
+
+	BumpWindows now accepts a newwidth argument; for now it sets all
+	windows to the same width.
+
+    DspTrm.c
+	create-terminal now checks to see a this session is already using the
+	given device for a terminal.  If so, does not generate an error but
+	doesn't try to create another terminal on it.
+
+    winsave.c
+	Modified SaveScreen so it saves the state of the miniwindow too.
+
+
+5-Mar-88    mg
+    mouse.c
+	Added experimental functions mouse-frame-x and mouse-frame-y to recall
+	the current frame's last mouse position.
+
+    window.c DspTextFrame.c
+	Windows may be one line high.  If such a window has a modeline, 
+	only the modeline will appear, and the cursor will appear at the
+	beginning of the modeline when that window is current.
+
+	split-current-window now allows windows that are two lines high to be
+	split into two one-line windows.  shrink-window will shrink a window
+	down to one line.
+
+	shrink-window gives and enlarge-window takes space from another window
+	to make up for the change in the current window's size.  This will be
+	done to the first unfrozen window that is not the miniwindow above or
+	below the current window.
+
+    DspTrm.c
+	If the terminal type name (second) argument to create-terminal is
+	omitted, the type of the current terminal will be used.
+
+    INTERNALS
+    window.c
+	Rewrote ChangeWindowSize and DelWin to accomodate floating
+	miniwindow.
+	
+4-Mar-88    mg
+    window.c wincmd.c window.h DspTextFrame.c
+	Added window flag WF_topmodeline; when TRUE, the window's modeline
+	will be shown on top (if WF_nomodeline is FALSE).  Frozen and guarded
+	status are now kept in the window flags field.
+
+    window.c wincmd.c DspTextFrame.c
+
+	Now any window can be turned into the miniwindow by make-mini-window,
+	which makes the current window be the miniwindow in which user typein
+	will be collected.  The current window will be forced to look at the
+	frame's minibuffer.  delete-mini-window deletes the frame's
+	miniwindow.  These are not intended to be called directly by the user;
+	they are intended for use by MLisp packages that want to change the
+	standard configuration of the text frame.  mini-window returns the
+	index of the current frame's miniwindow (top is 1), or zero if the
+	frame has no miniwindow.
+
+2-Mar-88    mg
+    fileio.c buffer.c
+	Moved code out of VisitFile to buffer.c$BufUniqueName.
+
+29-Feb-88   mg
+
+    D.unix/selectbsd.c D.unix/SysEvent.h
+	Added code from glenn to handle FD_SETSIZE > 32.
+
+    filebuf.c
+	Added check for name == NULL to BufOpen (dmk).
+
+    buffer.c
+	Now recovers more gracefully from out-of-memory when buffer is grown
+	too large.  Whereas the buffer was previously completely trashed when
+	memory ran out, now an error occurs but the buffer is left as it was.
+
+    emacs.c
+	Fix from glenn to report errors in visiting files given as command
+	line arguments.
+
+27-Feb-88   mg
+    hook.c
+
+	set-key-update-hook installs a hook function that is called each time
+	the display is updated just before reading a command.  Thus, if
+	several command keys are typed quickly in succession, the key-update
+	hook will not be called for each one, because the display update is
+	deferred until the last command has been processed.
+
+	The hook is given a nonzero prefix argument if this is the first key read
+	after the terminal has become current, so the hook can signal an input
+	focus change, for example.  If the hook succeeds by returning an
+	extension language value of zero, the screen will not be updated, on
+	the assumption that the hook has already updated it.
+
+	
+26-Feb-88   mg
+    Chan.c Chan.h ChanCmd.c DspFrame.c DspTrm.c Kbd.c asyncproc.h buffer.c
+    config.c emacs.c event.c keyecho.c sigport.h D.eipc/eipc.h
+    D.eipc/mpxClient.c D.eipc/pipeEmacs.c D.eipc/rawexample.c
+    D.eipc/svcexample.c D.mac/SysKbd.h D.mac/SysTty.c D.unix/SysKbd.c
+    D.unix/SysKbd.h D.unix/SysProc.c D.unix/SysSignal.h D.unix/SysTty.c
+    D.unix/mpxchan.c D.unix/pipechan.c D.unix/ptychan.c D.unix/sigchild.c
+    D.unix/signal.c D.unix/syncproc.c
+	Removed asyncproc.h.  Its former contents now reside in Chan.h.
+	Updated all the makefiles accordingly.
+
+    font.c
+	Renamed session-font to frame-font (and WSessionFont to WFrameFont).
+	Left synonym session-font around to avoid breaking old code, but it
+	should be noted as being obsolete.
+
+    window.c
+
+	set-window-popup-hook installs a function that will be invoked
+	whenever Emacs wants to display a buffer in a window somewhere and
+	discovers that there is no window already looking at the buffer.  The
+	hook is supposed to choose a window (or create a new one), which may
+	be in a different frame, and return an integer extension language
+	value of zero, leaving the chosen window and frame current.  If the
+	hook returns nonzero, then the window is chosen in the default way.
+
+	Now WindowOn looks in other frames for windows looking at the buffer.
+
+
+25-Feb-88   mg
+    TrmSun.c
+	Removed names iconic-p and make-iconic.  LATER: For compatibility,
+	define these as synonyms for frame-is-iconic and close-frame,
+	respectively.
+
+    TrmPS.cps
+
+	Setting the environment variable PRESENTATION in the environment of
+	the Emacs session will cause the NeWS server to try to load the file
+	that it names.  Emacs sends the value of the variable PRESENTATION in
+	its environment to the presentation engine, which for NeWS interprets
+	it as the name of a file to load to define the EmacsFrame class.
+
+    DspFrame.c
+
+	Created new file DspFrame.c to hold functions related to the
+	management of display frames.  They allow Emacs to move, reshape,
+	restack, and iconify the frames in which its windows are displayed.
+	This will allow high-level frame management commands, such as
+	save-frame-layout and restore-frame-layout, to be implemented (see
+	frame.ml).  The following new functions have been added:
+
+	    next-frame
+	    previous-frame
+	    open-frame
+	    close-frame
+	    frame-is-open
+	    show-frame
+	    hide-frame
+	    frame-to-bottom
+	    frame-to-top
+	    set-frame-shape
+	    get-frame-shape
+	    set-frame-label
+	    set-frame-icon
+
+    DspTrm.c DspTextFrame.c keyboard.c TrmPS.c
+
+	Detached sessions now work -- terminals on a session may be created
+	and destroyed freely.  If all the terminals are disconnected, the
+	session becomes detached.  A detached session has no source of direct
+	user input events and no display frames.  However, detached sessions
+	maintain an illusion of having an active command dispatcher for the
+	benefit of programs that push back characters into the user command
+	input stream.  They also appear to have a single display frame,
+	usually at least 24 by 80 characters.  This "frame" exists only to
+	provide a text view of the buffer contents for things that depend on
+	how the text is display, such as column-oriented text editing
+	commands.
+
+	A detached session may also have any number of listener sockets and
+	EIPC connections active at any time, so a detached session can still
+	provide EIPC services to clients.
+
+24-Feb-88   mg
+    buffer.c exobname.c minimacs.c mlargs.c mlvars.c syntax.c typein.c
+    wordlist.c
+	Fixed an intermittent coredumper.  getword had been given a pointer to
+	a table of "words" (char pointers).  In the course of collecting the
+	word from the user, however, getword itself sometimes changed the very
+	table that it was examining.  If the user typed '?', for instance, a
+	help buffer would be created, which might grow the buffer name table
+	and cause it to move.  Thereafter, the pointer that had been given to
+	getword no longer pointed at the right place.
+
+23-Feb-88   mg
+    bsdEmacs.c ChanCmd.c
+	Now a session can start listener channels on any TCP port (bsd only).
+	Listener channels wait for an EIPC connection request, and create an
+	EIPC channel open to the foreign client when a request is granted.
+	All Emacs sessions automatically start a listener on their own port.
+	(This session addressing scheme will change, probably by V2.20.)
+
+17-Feb-88   mg
+    SUMMARY
+	Internal changes: Now nothing uses stdout, stdin directly.
+
+    Trm.h D.term/*.c
+	Added TrmPrintf macros to Trm.h, modified terminal drivers to use them
+	instead of raw Printfs.  This allows the drivers to work properly with
+	terminal channels that use a FILE other than stdout.
+    unexec.c
+	Moved unexec.c to D.unix, where it belongs.
+
+16-Feb-88   brisco
+    columns.c
+	Changed MoveToCol () to search back to the beginning of line before
+	counting forward to the appropriate column.  This fixed a bug where
+	"move-to-column" would just move N columns forward instead of to the
+	N'th column.
+
+16-Dec-87   mg
+    TrmTERM.c
+	Changed "ds" ("don't send") capability to "DS" to avoid conflict with
+	the "display status" capability which has recently become standard.
+
+7-Nov-87    mg
+    dispbuf.h display.h dispctl.c dispbuf.c display.c
+    DspTextFrame.h DspVScreen.h DspTrm.c DspTextFrame.c DspVScreen.c
+	Renamed display-related files:
+	    dispbuf.h	->	DspTextFrame.h
+	    display.h	->	DspVScreen.h
+	    dispctl.c	->	DspTrm.c
+	    dispbuf.c	->	DspTextFrame.c
+	    display.c	->	DspVScreen.c
+
+
+28-Oct-87   mg
+    mchan.h Chan.h
+	Renamed:
+	    mchan.h	=>	Chan.h
+	    sigsys.h	=>	SysSignal.h
+	    syserror.h	=>	SysError.h
+	    ttymodes.c	=>	SysTty.c
+	    ttymodes.h	=>	SysTty.h
+	    systypes.h	=>	SysTypes.h
+	    sysfile.h	=>	SysFile.h
+
+    exob.h *.[ch] D.*/*.[ch]
+	Replaced references to "boundname" with "exob".
+
+23-Oct-87   mg
+    dispbuf.c
+	Fixed bug in computation of preferred dot position when
+	preferred-window-line is zero in a one-line buffer.
+	Thanks to quintus!zaki.
+    winspecial.c
+	Added SetTypeOutPromptString, rewrote ShowTypeOut to use it.
+
+    filecomp.c
+	Reorganized GetFileName into a general word-list reader.
+
+18-Oct-87   mg
+    SUMMARY
+
+	mouse-to-x-y moves the mouse cursor to some absolute screen character
+	position (X,Y) ([1,1] = upper left).
+
+	mouse-to-dot moves the mouse cursor so that it lies over the position
+	of the text cursor.  The text cursor, in turn, lies over the position
+	of dot (the text insertion point) immediately after a screen update;
+	however, extension-language programs may move dot so that it will not
+	coincide with the text cursor until the next time the screen is
+	updated (DoDsp).
+
+	Functions and variables that had previously been defined
+	in columns.ml have been implemented as "wired" functions and variables
+	in the Emacs kernel.  The exception is extend-to-column, which now
+	lives in common.ml.
+
+	slide-to-column	inserts enough whitespace before dot to move the
+ 			text now in the column where dot now lies to the
+ 			given column.  If dot is already past the given
+ 			column, it does nothing.  If tabs-use-only-spaces
+ 			is nonzero, inserts only spaces instead of a
+ 			combination of tabs and spaces.  If
+ 			delete-spaces-inside-tabs is also nonzero, spaces
+ 			that have no effect because they are followed by a
+ 			tab will be deleted.
+
+	move-to-column  moves dot as close as possible to the given
+			column.  It will not reach the exact position
+			if the given column lies past the end of the
+			line, or if the preceding character is a tab.
+
+	tabs-use-only-spaces	If nonzero, functions that move to specific
+ 				columns, such as tab-to-tab-stop, will do
+ 				so by inserting only spaces rather than
+ 				both tabs and spaces.  This actually
+ 				affects the primitive slide-to-column,
+ 				which is invoked by tab, etc.  The default
+ 				value is 0.
+ 
+	delete-spaces-inside-tabs If nonzero, functions that move to specific
+				columns, such as tab-to-tab-stop, will
+				delete spaces that have no effect because
+				they are followed by a tab.  This variable
+				actually affects the primitive
+				slide-to-column, which is invoked by tab,
+				etc.  The default value is 1.
+
+
+    mouse.c dispbuf.c
+	Moved code from MoveDotToXY into dispbuf.c, since it isn't really
+	specific to the mouse.  Now everything having to do with mapping
+	buffer positions onto screen character positions is in dispbuf.c.
+	
+17-Oct-87   mg
+    Trm.h Trm.c
+	Now there are default functions installed in most tt vectors, and
+	no code checks to see if a vector is zero before calling it.
+	Some vectors that could previously have been NULL now point either
+	at NoOperation or at a default function.
+	Renamed the tt.t_window function to tt.t_SetScrollRegion.
+	The SetScrollRegion function is now supposed to return FAIL if
+	the scroll region cannot be set.
+	
+
+16-Oct-87   mg
+    options.c KeyName.c keyboard.c minibuf.c
+	Moved ExecutExtendedCommand to keyboard.c, leaving only KeyToStr.
+	Renamed options.c to KeyName.c.
+	Moved getkey from minibuf.c to keyboard.c.
+    keymem.c
+	The function remembering-keystrokes returns nonzero if a keyboard
+	macro is being recorded.
+	The function replaying-keyboard-macro returns nonzero if a keyboad
+	macro is being played back.  This is useful in functions that want to
+	offer help, prompts, etc. when invoked interactively, but which want
+	to execute quickly when invoked by a keyboard macro.
+    Trm.h disp*.c Kbd*.c
+	Terminal driver functions are now invoked via new macros with
+	TT prefix.
+	The driver's TTwritechars function is now passed a third argument
+	that specifies the previous length of the line.
+
+14-Oct-87   mg
+    D.unix/ttymodes.c
+	Now tty special characters are initialized properly when KbdIsTty
+	is TRUE, i.e., when the keyboard input device is not the same as
+	the controlling terminal.  In StartTty, moved installation of
+	SIGTSTP handlers just before the STTYWAIT, on the assumption that that
+	is the statement that might generate a SIGTSTP, etc.  This will only
+	cause problems if the GTTYMOD ioctl also generates one, but I doubt
+	that it does.
+
+12-Oct-87   mg
+    Trm.h event.h
+	Moved KbdInFd, KbdOutFd, KbdIsTty, TtyInFd, TtyOutFd, KbdEventCode,
+	and the EC_Xxx definitions from Trm.h to event.h.
+
+    Trm.c Trm.h dispbuf.h font.h
+	Moved tt.t_exists from the struct TrmControl in Trm.h to a separate
+	array FontHasChar.  Created font.h, which defines IsGraphic.
+
+    iobuf.c iobuf.h SysKbd.c SysKbd.h
+	Renamed iobuf.[ch] to SysKbd.[ch].
+
+    Kbd.c
+	Created.
+
+    keyboard.c keymem.c
+	created new file keymem.c to hold the functions that record input
+	keys, such as Remember, PushBackChar, etc.
+
+    mlfuncs.c typein.c
+	Moved the get-tty-xxx functions from mlfuncs.c to typein.c.
+
+11-Oct-87   mg
+    keyboard.c minibuf.c options.c
+	Rewrote getkey to use KeyToStr, SetMiniBufMsg; it's much cleaner.
+
+5-Oct-87    mg
+    SUMMARY
+	set-attach-hook and set-detach-hook install hook functions that are
+	invoked when the session is attached to a display and detached from
+	it, respectively.  These may be used to initialize terminal settings.
+	A session is not attached to a display until it first requests input
+	from the user, and may be detached thereafter.  It may be re-attached
+	to the same display or to a different one, many times.
+
+    window.c winsave.c dispctl.c
+	Changed BumpWindows to accept the new screen height as an argument,
+	rather than the change in height.  The total window height is
+	remembered in SumOfPaneHeights, local to window.c.  This avoids
+	problems arising from differences in screen sizes implicit in window
+	layouts and actual screen sizes when reattaching to detached sessions.
+
+    hook.c emacs.c
+	Added set-attach-hook and set-detach-hook.
+
+3-Oct-87    mg
+    SUMMARY
+        get-display-name
+        change-display-name
+	change-terminal-type
+	detach-session
+	attach-session
+        session-is-detached
+
+        Utilities eipccat and eattach.
+
+    columns.c dispbuf.c
+        Moved CalcCol from columns.c to dispbuf.c so it can get at
+        the tabsize variable that is local to dispbuf.  It now does
+        "tabsize = GetDspTabSize ()" before calling NextCol, which uses
+        tabsize.  Previously, it had relied on the value being correct by
+        virtue of having been recently set; this was usually right but not
+        always, so that lines containing tabs botched the column calculation.
+
+    Trm.c Trm.h
+        Added TrmOutFd, TtyOutFd, DisableInput, and DisableOutput.
+        Added DisplayName, in which the driver may store the name of the
+        display it last used, or in which the session may suggest to the
+        driver that it use a particular display device other than the one it
+        would otherwise choose.
+
+    D.term/TrmSun.c D.term/TrmFSSun.c
+        Split up the TrmSun driver into two files: TrmFSSun.c, which operates
+        as a character terminal driver using the Sun tty-emulator, and
+        TrmSun.c, which uses the bitmap graphics display.  These two drivers
+        had been merged into one file, but now that the protocol for selecting
+        a terminal driver is well established it makes sense to split them.
+
+2-Oct-87    mg
+    SUMMARY
+	Completely reworked keyboard, async process, and EIPC
+	input mechanism.
+
+	Renamed
+	    mchan.c	->	mpxchan.c
+	    pchan.c	->	ptychan.c
+	    kchan.c	->	pipchan.c
+	    schan.c	->	proc.c proccmd.c
+
+    schan.c proc.c proccmd.c
+	Renamed schan.c to proc.c.  Moved wired functions from schan.c into
+	new file proccmd.c.
+
+    D.term/TrmPS.c
+	Added missing first argument of zero to setpgrp call.
+	Cast NULL args 3 and 4 of select.
+    D.term/TrmXTERM.c
+	Removed formal arg fd from Xinpend.
+
+1-Oct-87    mg
+    emacs.c version.c
+	session-program-name returns the program name with which the
+	current session was started.  The first character of the name
+	will be capitalized.  For instance, if the name of the
+	Emacs image is "/usr/local/bin/gosmacs", session-program-name
+	will return "Gosmacs".
+    *.c
+	Renamed RstDsp to SuspendDsp.
+	Renamed RstIObuf to SuspendIObuf.
+	Merged InitIObuf into ResumeIObuf.
+	Renamed CleanForExit to ShutDownSession.
+	Added SuspendSession, ResumeSession to emacs.c; these invoke
+	SuspendDsp, SuspendEIPC, SuspendChan, SuspendIObuf, etc.
+	PushToShell and PauseEmacs now call SuspendSession and ResumeSession
+	instead of SuspendDsp and ResumeDsp.
+
+2-Oct-87    brisco
+    D.helpers/dbbuild.c
+        Rewrote to accept script on stdin.
+
+    D.helpers/D.compress databases/Makefile man/db
+        The compress program is now supplied as a helper utility.
+        The scripts for building the databases are now kept in compressed
+        form.  The Makefiles build the databases by piping the uncompressed
+        scripts into the dbbuild program.
+
+30-Sep-87   mg
+    keyboard.c
+	command-read-hook functions may now invoke exit-emacs.
+	StartCommand now returns FAIL if the hook did invoke exit-emacs, and
+	ProcessKeys in turn exits if it does.
+
+29-Sep-87   mg
+    schan.c buffer.c [kmp]chan.c
+	Cleaned up schan.c:
+	    renamed MPX_chan to SendingChan
+	    renamed SendingProcessBlock to SendingProcessName
+	    removed SendingProcess; everything goes through SendingChan now
+	    Moved ForceFitBuffer to buffer.c.
+	send_chan now accepts a channel_blk argument rather than a process_blk
+	argument.
+
+    buffer.h
+	Added ToAbsEndOfBuffer to move to the absolute end of buffer.
+	Added BAbsBufSize to return absolute size of given buffer.
+
+    dispbuf.c
+	Fixed problem with left-offset by defining BVclearline, which takes
+	LeftOffset into account.  Also defined BVSetRestCursor.  LeftOffset is
+	now hidden in dispbuf.c, so that the left-offset is entirely an
+	artifact of the buffer view mechanism and has nothing to do with
+	display.c.
+
+    keyboard.c
+	Cleaned up, reorganized a bit.
+
+    window.c wincmd.c winsave.c winspecial.c winview.c
+	Split code out of window.c into new modules:
+	    wincmd.c	    window-management wired functions
+	    winsave.c	    save/restore window config
+	    winspecial.c    special presentation windows
+	    winview.c	    buffer-view-related things
+
+28-Sep-87   mg jag
+    SUMMARY
+	previous-error (^X-^P) moves to the error site previous to the one most
+	recently visited by next-error or previous-error.  It undoes the effect
+	of a next-error.  current-error moves to the error site most recently
+	visited by next-error or previous-error.
+
+    D.term/TrmPS.c D.term/TrmPS.cps D.term/TrmPS.h Makefile columns.c config.c
+    config.h defs.h dispbuf.c display.c editcmd.c iskanji.c
+	Kanji code now works properly due to fixes in editcmd.c.  Moved code
+	from iskanji.c to macros in defs.h.  display.c$PhysScreenAt now
+	accepts a pointer to a string, which it fills in with the byte
+	sequence that defines the character that appears at the given screen
+	position.  (Single kanji characters are encoded as two bytes.)
+	Changed code in TrmPS.cps to use fontascent, fontdescent, and
+	fontheight.
+
+    errlog.c
+	Added previous-error and current-error.
+
+    mchan.h iobuf.h schan.c D.unix/[kmp]chan.c
+	Cleaned up mchan.c to eliminate unnecessary references to stdin_chan
+	and mpxin.  All input buffering is now recorded by InputPointer and
+	InputCount, used by iobuf.c and [kmp]chan.c.
+
+18-Sep-87   mg
+    SUMMARY
+	If map-meta-to-prefix is nonzero, input characters with
+	bit 7 on (i.e., characters from 128 to 255) will be translated
+	to the two character sequence ESC-<c> where c is the character
+	with bit 7 stripped off.  For instance, character 0xe1 (META-a)
+	will be translated into ESC-a.  If map-meta-to-prefix is zero,
+	then the untranslated eight-bit character will be treated as
+	any other character; it will be interpreted as a command (which
+	will generate an error if it has not been bound to a function),
+	or inserted literally into the buffer if prefixed by ^Q.  To
+	arrange that a meta character is inserted into the buffer when
+	it is typed, bind it to self-insert.
+
+	If you want to use some character other than ESC as the meta-prefix, set
+	the variable meta-prefix-char to the ASCII value of that character.
+
+	For an alternate way of inserting meta characters that represent
+	characters with diacritical marks, see accent.ml for the
+	functions insert-circumflex, insert-umlaut, insert-cedilla,
+	and others.  These functions map a character that already has
+	been typed into the buffer into the meta character that represents
+	that character with some diacritical mark.  Note that this
+	translated character is not necessarily the "meta-ized" version
+	of the original character -- that is, umlaut-a is not necessarily
+	meta-a.
+
+	NOTE: Some systems do not support eight-bit input characters.
+	On such systems, map-meta-to-prefix has no effect.
+	This affects only how the character may be entered into the
+	buffer; the buffer will still hold all eight bits of the
+	character.  Although meta characters cannot be typed directly into
+	the buffer, they may be inserted by the insert-character
+	or insert-string functions (or by the diacritical functions
+	in accent.ml).  For example, the following both insert META-a
+	into the buffer at the current insertion point:
+
+		(insert-string "\341")
+		(insert-character 0341)
+
+
+	use-meta-bit is an obsolete synonym for map-meta-to-prefix.
+
+    keyboard.c dispctl.c
+	Moved DefIntVar of KbdHasMeta as use-meta-bit to keyboard.c.
+	Defined synonym map-meta-to-prefix for it, since that's what
+	it really does.
+    mchan.h D.unix/[kmp]chan.c D.unix/iobuf.c
+	Removed 'p' (channel) argument from mpx_getc.
+	Changed struct channel_blk "chan" argument to fill_chan to a boolean
+	CheckKbd, since that's what it was really being used for.
+
+17-Sep-87   mg
+    pchan.c D.eipc/sockconnect.c D.eipc/raddr.c D.eipc/rhost.c
+    D.eipc/tcpport.c D.eipc/eipcbsd.c D.eipc/eipctcp.c
+	Moved things around in the TCP code preparatory to generalizing the
+	EIPC channel mechanism:
+	
+	Moved all protocol-specific EIPC code out of pchan.c into new modules
+	eipcbsd.c and eipctcp.c.  The former contains code that applies to all
+	Berkeley network protocols, the latter to TCP.
+
+	Moved similar but equivalent code from pchan.c and sockconnect.c
+	into the new module tcpport.c.  This new function, EmacsPort, computes
+	the TCP port number on which Emacs should listen for EIPC requests.
+
+	Reorganized code in sockconnect.c into a new function TcpAddr, which
+	sets up a given struct sockaddr_in to designate the port corresponding
+	to a given host and tty.
+
+	Moved RAddr from pchan.c into raddr.c and rhost from sockconnect.c
+	into rhost.c.
+
+    D.unix/syserror.c
+	Created.  include this instead of errno.h to get externs for sys_nerr,
+	sys_errlist, etc.
+
+16-Sep-87   mg
+    SUMMARY
+	save-search saves the search context, executes its arguments, and
+	restores the search context.  This is similar to the way
+	save-excursion works, except that save-excursion also saves and
+	restores the position of dot.
+
+	query-replace and re-query-replace now use a keymap to look up the
+	commands in query-replace mode.  The new keymap, named
+	@query-replace-keymap, binds its keys to special wired functions that
+	do the replacements, etc. while in query-replace mode.  These special
+	functions are not useful in any other context; you shouldn't invoke
+	them yourself except while in query-replace mode.
+
+	You can change the bindings used by query-replace mode if you don't
+	like the defaults.  For instance, if you want to be able to type 'y'
+	to replace the target and move the the next occurrence, add the
+	following to your .emacs_pro:
+
+	    (use-local-map  "@query-replace-keymap"
+		(local-bind-to-key "#QR-replace-move"	"y" "Y")
+	    )
+
+	The functions that may be bound to keys in @query-replace-keymap are:
+
+	Function name		    default	action
+	----------------------------------------------------------------------
+
+	#QR-replace-move	    SPACE   Replace this and go to next
+	#QR-noreplace-move	    n DEL   Dont replace this, go to next
+	#QR-noreplace-revert-stop   q ^G    Exits query replace mode
+	#QR-noreplace-recurse	    r ^R    Enter recursive edit
+	#QR-replace-all		    !	    Replace all following occurrences
+					    without asking
+	#QR-replace-stay	    ,	    Replace this and stay here (type
+					    SPACE to go to next)
+	#QR-replace-revert-stop	    .	    Replace this, exit query-replace
+					    mode, leaving dot where it was
+					    when query-replace was entered
+	#QR-noreplace-stay-stop	    =	    Don't replace this, exit
+					    query-replace mode, leave dot here
+	#QR-noreplace-help	    ?	    Display help message without
+					    changing anything
+
+	The names of the special functions are composed of keywords that
+	reflect what action they perform in query-replace mode, as follows:
+
+	'replace'	Replaces the target with the replacement string
+			(unless this target has already been replaced by
+			#QR-replace-stay, ',' by default)
+	'noreplace'	Doesn't try to replace the target.
+	'revert'	Restores dot to where it was before query-replace.
+	'stay'		Leaves dot after the last target found.
+	'move'		Moves dot to the next target.
+	'stop'		Exits query-replace mode.
+
+	You can write your own functions for use in query-replace mode.  Such
+	functions may invoke any of the functions above, and should execute
+	the keymap @query-replace-keymap if query-replace mode is to continue,
+	or the function #QR-noreplace-revert-stop to exit query-replace mode.
+
+
+    searchcmd.c
+	Rewrote PerformReplace to use either a fast search-replace loop for
+	global replacements, or a query-replace mode that is driven by a
+	query-replace keymap.
+
+    bindings.c keymap.c keymap.h
+	Added definitions for @query-replace-keymap.
+
+
+    dbcmd.c dbcmds.c
+	Renamed dbcmds.c to dbcmd.c for consistency with other xxxcmd.c
+	modules.
+
+    display.c keybind.c minibuf.c search.h bindings.c editcmd.c keyboard.c
+    mlcompile.c syntax.c columns.c exobname.c keymap.c mlfuncs.c syntax.h
+    dispbuf.c iskanji.c keymap.h search.c version.c defs.h config.h
+
+	Installed EIGHT_BIT_CHARS, which makes syntax tables and keymaps have
+	256 entries instead of 128.  There is now a type DispChar and a
+	constant LAST_CHAR in defs.h, which are defined differently according
+	to the setting of EIGHT_BIT_CHARS.  The CharMask macro masks its
+	argument to remove unused high-order bits appropriately for either
+	setting.  CharMask produces a value that is guaranteed to be between
+	zero and LAST_CHAR, inclusive.  It is used on characters that must be
+	looked up in arrays such as keymaps and syntax tables, and to avoid
+	sign-extension problems in comparisons.
+
+	Installed KANJI support.  KANJI requires EIGHT_BIT_CHARS, and also
+	involves changes to the command dispatcher (keyboard.c) to allow input
+	codes to be composed of more than one byte, and to the display code
+	(dispbuf.c, display.c) and to the text-editing functions (columns.c,
+	editcmd.c) to allow for multiple-byte codes that occupy one screen
+	column.  The most complicated changes were to the search functions in
+	search.c.
+
+
+    mlprims.c
+	Installed save-search (SaveSearch) from sun!glenn, which saves and
+	restores the search context.  SaveExcursion is now implemented in
+	terms of it.
+
+15-Sep-87   mg
+    search.c searchcmd.c
+	Split wired functions and user variables out of search.c into
+	searchcmd.c, so that search.c now contains only the low-level
+	functions to find and replace characters in a text buffer.
+
+    config.h
+	Added ABBREVS, VIRTUAL_BUFFER_BOUNDS, BUFSPEC_VARIABLES, REGEXP,
+	and REPLACECASE, which will replace FULL_EMACS in appropriate
+	places.
+
+    messages.c messages.h search.c
+	Changed Err_notfound to a format string with a single-parameter and
+	added Err_nomatch.
+
+10-Sep-87   mg
+    keyboard.c keyecho.c
+	Created new file keyecho.c, moved the ECHOKEYS code from keyboard.c
+	into it.
+
+25-Aug-87   mg
+    display.h
+	Added HLmode and wipescreen macros.
+    *.c D.unix/*.c
+	Now none of the top-level modules include stdio.h.  Some of the
+	system-dependent .h files include stdio.h if necessary, such as
+	iobuf.h and mchan.h.  They include it only if it has not already been;
+	they tell by testing to see if stdin is #defined.
+
+    mlargs.h *.c D.*/*.c
+	To quell a historically prolific source of bugs, changed
+	SetResultString, SetResultCString, SetResultMarker to accept a second
+	argument that indicates whether the body of the result should be
+	free'ed when MLisp is through with it.  Thus it is no longer necessary
+	to follow calls to these macros with a separate SetResultFree.
+	Previously, the SetResultFree had often been overlooked, leading to
+	coredumps that were difficult to reproduce.  The value of the second
+	argument is either FREE (TRUE) or NOFREE (FALSE), so its purpose is
+	obvious by looking at the macro call.
+
+    dispbuf.c modeline.c
+	Moved the modeline-construction code from dispbuf.c into the new
+	module modeline.c.

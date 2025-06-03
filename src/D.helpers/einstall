@@ -1,0 +1,7 @@
+: 'einstall	install Emacs executables and utilities'
+# This script is only a placeholder at the moment; it does not do anything.
+
+: "${BINDIR=/usr/bin}"
+: "${dbindir=../../bin}"
+
+# here is where we would generate all the .mo files, if that worked...

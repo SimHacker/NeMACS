@@ -1,0 +1,11 @@
+
+If you answer TRUE to this question you will customize your sources to include
+the PostScript(tm) NeWS(tm) driver.  Answer TRUE to this question if you want
+your Emacs to include special features for operation in the NeWS windowing
+system.  The default answer to this question in TRUE.  It is safe to answer
+TRUE to this question because the script that customizes the sources will
+check to see if your system really has the NeWS windowing system (by looking
+for the existence of the directory /usr/NeWS.)  If the windowing system
+software is not installed, Emacs will not include the PostScript (NeWS)
+drivers.
+

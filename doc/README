@@ -1,0 +1,30 @@
+UniPress Emacs V2.20 (01-Feb-89)
+
+doc/README	documentation of interest to Emacs maintainers
+
+This directory contains documentation of interest to those who install and
+maintain Emacs.  The source for the release notes is in the directory
+doc/D.release.
+
+Installation	the Emacs Installation guide.  Read this if you need to
+		install Emacs on your system.
+
+BUGS*		known bugs in this release of Emacs
+
+Notes.*		Notes on installing and running Emacs on certain machines
+
+hints		tips that can make life easier for Emacs and MLisp users
+
+mlisp-std	conventions to follow when writing MLisp code
+
+source-std	coding conventions followed in the Emacs C sources
+
+symptoms	common Emacs failure modes on new systems
+
+termdriver.*	explanation of terminal drivers
+
+version		Emacs version number standard
+
+D.unix.fixes	This directory contains fixes that can be applied to Unix
+		itself (i.e., the kernel or utilities) to correct bugs in
+		various Unix implementations.

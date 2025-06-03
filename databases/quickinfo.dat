@@ -1,0 +1,1232 @@
+
+(copysymbol 's_arg 'g_pred)
+
+(putaccess 'a_array 's_func)
+
+(namestack)
+
+(fillarray 's_array 'l_itms)
+
+(eval-when l_time g_exp1 ...)
+
+(bindstack)
+
+(arraycall 's_type 'a_array 'x_ind1 ...)
+
+tgetflag(id)
+
+int setpwent();
+
+(setplist 's_atm 'l_plist)
+
+(putdelta 'a_array 'x_delta)
+
+(nreverse 'l_arg)
+
+(exploden 'g_val)
+
+clearerr(stream)
+
+(allocate 's_type 'x_pages)
+
+TIOCSETN: Set the parameters but do not delay or flush input.
+
+char *ttyname(fildes)	returns null-terminated device name
+
+(sstatus g_type g_val)
+
+(product ['n_arg1 ... ])
+
+mpxcall(cmd, vec)
+
+(implode 'l_arg)
+
+int	geteuid() { return(1); }
+
+(getdisc 't_func)
+
+FILE	*freopen(s, m, f) char *s, *m; FILE *f; { return(stdin); }
+
+extract(i, xd)
+
+(defprop s_atm g_val g_ind)
+
+(declare [g_arg ...])
+
+char	*asctime(t) struct tm *t; { return(); }
+
+SIGKILL 9    kill (cannot be caught or ignored)
+
+CRDELAY  0030000 Select carriage-return delays
+
+wdleng(){return(0); }
+
+char *valloc(size)
+
+(signal 'x_signum 's_name)
+
+setjmp(e) int e[3]; { return(0); }
+
+setbuf( f, b ) FILE *f; char *b; {;}
+
+(rplaca 'l_arg1 'g_arg2)
+
+profil(b, s, o, i) char *b; {;}
+
+printf(format, args) -- formatted print routine
+
+openpl( )
+
+(nwritn ['p_port])
+
+char	*mktemp(p) char *p; { return(p);}
+
+(mapcar 'u_func 'l_arg1 ...)
+
+int	getpid() { return(1); }
+
+(getenv 's_name)
+
+fscanf( f, s ) FILE *f; char *s; {return(1);}
+
+execve(name, argv, envp);
+
+(errset ???)
+
+SIGHUP  1    hangup
+
+CBREAK   0000002 Return each character as soon as it is tped
+
+vread(fildes, buffer, nbytes)
+
+tputs(cp, affcnt, outc)
+
+(times ['n_arg1 ... ])
+
+space(x0, y0, x1, y1)
+
+(progv 'l_locv 'l_initv g_exp1 ...)
+
+(prog2 g_exp1 g_exp2 [g_exp3 ...])
+
+pause() {;}
+
+(opval 's_arg ['g_newval])
+
+npgrp(i, xd, pgrp)
+
+(nconc 'l_arg1 'l_arg2)
+
+int	mount(s, n, f) char *s, *n; { return(0); }
+
+long	lseek(f, o, d) long o; { return(0); }
+
+double ldexp(value, exp)
+
+intss(){return(1); }
+
+long ftell(stream)
+
+int	fstat(f, b) struct stat *b; { return(0); }
+
+char	*fgets( s, l, f ) char *s; FILE *f; { return(s); }
+
+execv(s, v) char *s, *v[]; {;}
+
+execl(f, a) char *f, *a; {;}
+
+(equal 'g_arg1 'g_arg2)
+
+datum: typedef struct { char *dptr; int dsize; };
+
+(chdir 's_path)
+
+(boole 'x_key 'x_v1 'x_v2 ...)
+
+double atan2(x, y)
+
+(assoc 'g_arg1 'l_arg2)
+
+(ascii x_charnum)
+
+(array s_name s_type x_dim1 ... x_dimi)
+
+B1800   10   1800 baud
+
+B1200   9    1200 baud
+
+(type 'g_arg)
+
+long	time(t) long *t; { return(0);}
+
+double tanh(x)
+
+(sqrt 'fx_arg)
+
+(setq s_atm1 'g_val1 [ s_atm2 'g_val2 ... ... ])
+
+int	pipe(f) int f[2]; { return(0); }
+
+double modf(value, iptr)
+
+line(x1, y1, x2, y2)
+
+int getw(stream)
+
+char *gets(s)
+
+free(p) char *p; {;}
+
+double fabs(x)
+
+(exit ['x_code])
+
+dup2(fildes, fildes2)
+
+(dtpr 'g_arg)
+
+(diff ['n_arg1 ... ])
+
+(cons 'g_arg1 'g_arg2)
+
+(cond [l_clause1 ...])
+
+double cabs(z)
+
+(bigp 'g_arg)
+
+(bcdp 'g_arg)
+
+acct(file)
+
+TAB3     0006000
+
+TAB0     0
+
+ODDP     0000100 Odd parity allowed on input
+
+(sum ['n_arg1 ...])
+
+(not 'g_arg)
+
+mpx(name, access) char *name;
+
+(max 'n_arg1 ...)
+
+(map 'u_func 'l_arg1 ...)
+
+(log 'fx_arg)
+
+(get 's_name 'g_ind)
+
+(err ???)
+
+(arg ['x_numb])
+
+(abs 'n_arg)
+
+FF1      0040000
+
+     ve	    str		Sequence to end	open/visual mode
+
+     vb	    str		Visible	bell (may not move cursor)
+
+     ul	    bool	Terminal underlines even though	it doesn't overstrike
+
+     ti	    str		String to begin	programs that use cm
+
+     so	    str		Begin stand out	mode
+
+     sf	    str	  (P)	Scroll forwards
+
+     se	    str		End stand out mode
+
+     pt	    bool	Has hardware tabs (may need to be set with is)
+
+(or [g_arg1 ... ])
+
+     mu	    str		Memory unlock (turn off	memory lock).
+
+     ml	    str		Memory lock on above cursor.
+
+     kl	    str		Sent by	terminal left arrow key
+
+     k0-k9  str		Sent by	"other"	function keys 0-9
+
+     im	    bool	Insert mode (enter); give":im=:" if ic
+
+     hs	    bool	Has status line
+
+     hc	    bool	Hardcopy terminal
+
+(go g_labexp)
+
+     eo	    str		Can erase overstrikes with a blank
+
+     ei	    str		End insert mode; give":ei=:" if ic
+
+     ds	    str		Disable	status line
+
+     dl	    str	  (P*)	Delete line
+
+     db	    bool	Display	may be retained	below
+
+     dT	    num		Number of millisec of tab delay	needed
+
+     dN	    num		Number of millisec of nl delay needed
+
+     dF	    num		Number of millisec of ff delay needed
+
+     cr	    str	  (P*)	Carriage return, (default ^M)
+
+     cl	    str	  (P*)	Clear screen
+
+     cg	    num		Number of columns less in status line
+
+     bw	    bool	Backspace wraps	from column 0 to last column
+
+     as	    str	  (P)	Start alternate	character set
+
+     am	    bool	Terminal has automatic margins
+
+B0      0    (hang up dataphone)
+
+(1+ 'n_arg)
+
+(/ 'n_arg1 'n_arg2)
+
+(+ 'n_arg)
+
+(aexploden 's_arg)
+
+int setgrent();
+
+(flatsize 'g_form ['x_max])
+
+(explodec 'g_val)
+
+(arrayref 's_name 'x_ind)
+
+(aexplode 's_arg)
+
+TIOCEXCL: Set 'exclusive-use' mode: no further opens are permitted.
+
+(tyipeek ['p_port])
+
+(syscall)
+
+char *strcatn(s1, s2, n)
+
+char	*sprintf(string, format, args) -- generate a formatted string.
+
+(reverse 'l_arg)
+
+(remprop 's_name 'g_ind)
+
+(putprop 's_name 'g_val 'g_ind)
+
+(putdisc 'y_func 's_discipline)
+
+putchar(c)
+
+(outfile 's_filename)
+
+(maplist 'u_func 'l_arg1 ...)
+
+linemod(s) char s[ ];
+
+encrypt(s, i) char *s; {}
+
+connect(fd, cd, end)
+
+VTDELAY  0040000 Select form-feed and vertical-tab delays
+
+TBDELAY  0006000 Select tab delays
+
+SIGTERM 15   software termination signal
+
+SIGSEGV 11*  segmentation violation
+
+int	unlink(s) char *s; { return(0); }
+
+(substr str pos n)
+
+int	strlen(s) char *s; { return(1); }
+
+char	*strcpy(a, b) char *a, *b; { ; }
+
+s = socket(af,type,protocol) int s, af, type, protocol;
+
+char *rindex(s, c)
+
+(retbrk ['x_level])
+
+pclose(stream)
+
+(oblist)
+
+(mapcon 'u_func 'l_arg1 ...)
+
+(length 'l_arg)
+
+isatty(fildes)
+
+(infile 's_filename)
+
+(getaux 'a_array)
+
+(gensym 's_leader)
+
+int	fwrite( p, s, n, f ) char *p; FILE *f; {return(0);}
+
+(floatp 'g_arg)
+
+fileno(stream)
+
+fflush(f) FILE *f; {return(0);}
+
+fclose(f) FILE *f; {return(0);}
+
+execle(name, arg0, arg1, ..., argn, 0,
+
+double(x);
+
+detach(i, xd)
+
+(concat ['s_arg1 ... ])
+
+attach(i, xd)
+
+assert (expression)
+
+access(name, mode)
+
+(absval 'n_arg)
+
+SIGSYS  12*  bad argument to system call
+
+SIGIOT  6*   IOT instruction
+
+SIGINT  2    interrupt
+
+SIGILL  4*   illegal instruction (not reset when caught)
+
+(Divide 'i_dividend 'i_divisor)
+
+int	write(f, b, l) char *b; { return(l); }
+
+vfree(cp)
+
+(shell)
+
+scanf( f ) char *f; {return(1); }
+
+(sassq 'g_arg1 'l_arg2 'sl_func)
+
+(reset)
+
+(ratom ['p_port])
+
+(quote g_arg)
+
+qsort(base, nel, width, compar)
+
+(ptime)
+
+(princ 'g_arg ['p_port])
+
+(portp 'g_arg)
+
+point(x, y)
+
+(patom 'g_exp ['p_port])
+
+nlist(filename, nl)
+
+l3tol(lp, cp, n)
+
+double hypot(x, y)
+
+double gamma(x)
+
+fread( p, s, n, f ) char *p; FILE *f; {return(1);}
+
+fputs(s,f) char *s; FILE *f; {;}
+
+fputc(c, stream)
+
+FILE	*fopen(s,m) char *s, *m; { return(stdin); }
+
+erase( )
+
+(defun s_name [s_mtype] ls_argl g_exp1 ...)
+
+char	*ctime(c) time_t *c;{ return(); }
+
+int	creat(s, m) char *s; { return(0); }
+
+int	chown(s, u, g) char *s; { return(0); }
+
+(cfasl 'st_file 'st_entry 's_funcname ['st_library])
+
+_exit(status)
+
+CRMOD    0000020 Map CR into LF; echo LF or CR as CR-LF
+
+(what 'g_arg)
+
+long	tell(f) { return((long)0); }
+
+(sub1 'n_arg)
+
+char	*sbrk(i) { return((char *)0); }
+
+rand( )
+
+(onep 'g_arg)
+
+(null 'g_arg)
+
+move(x, y)
+
+(memq 'g_arg1 'l_arg2)
+
+(load 's_filename)
+
+(last 'l_arg)
+
+join(fd, xd)
+
+int	gtty(f, b) struct sgttyb *b; { return(0); }
+
+(fixp 'g_arg)
+
+char	*fcvt(v, n, d, s) double v; int *d, *s; { return(); }
+
+(eval 'g_val)
+
+char	*ecvt(v, n, d, s) double v; int *d, *s; { return(); }
+
+(delq 'g_val 'l_list ['x_count])
+
+(cpy1 'xvt_arg)
+
+chan(xd)
+
+(c..r 'l_arg)
+
+long atol(nptr)
+
+(acos 'fx_arg)
+
+TAB2     0004000
+
+TAB1     0002000
+
+EXTB    15   External B
+
+EXTA    14   External A
+
+ECHO     0000010 Echo (full duplex)
+
+B300    7    300 baud
+
+B134    4    134.5 baud
+
+(tyi ['p_port])
+
+double pow(x, y)
+
+(mod 'i_dividend 'i_divisor)
+
+(min 'n_arg1 ...)
+
+(fix 'n_arg)
+
+(exp 'fx_arg)
+
+int	dup(f) { return(f); }
+
+(cos 'fx_angle)
+
+char	*brk(a) char *a; { return(a); }
+
+NL2      0001000
+
+NL0      0
+
+CR2      0020000
+
+CR1      0010000
+
+CR0      0
+
+     xt	    bool	Tabs are destructive, magic so char (Teleray 1061)
+
+     up	    str		Upline (cursor up)
+
+     ue	    str		End underscore mode
+
+     ts	    str		Go to status line
+
+     te	    str		String to end programs that use	cm
+
+     pc	    str		Pad character (rather than null)
+
+     ns	    bool	Terminal is a CRT but doesn't scroll.
+
+     nd	    str		Non-destructive	space (cursor right)
+
+     ms	    bool	Safe to	move while in standout and underline mode
+
+     ma	    str		Arrow key map, used by vi version 2 only
+
+     ke	    str		Out of"keypad transmit" mode
+
+     is	    str		Terminal initialization	string
+
+     in	    bool	Insert mode distinguishes nulls	on display
+
+     i2	    str		Supplemental initialization string (for	status)
+
+     ho	    str		Home cursor (if	no cm)
+
+     es	    bool	OK to use escape codes on status line
+
+     ed	    str		End delete mode
+
+     dc	    str	  (P*)	Delete character
+
+     da	    bool	Display	may be retained	above
+
+     cv	    str	  (P)	Like ch	but vertical only.
+
+     bs	    bool	Terminal can backspace with ^H
+
+     al	    str	  (P*)	Add new	blank line
+
+     CC	    str		Command	character in prototype if terminal settable
+
+(< 'n_arg1 'n_arg2)
+
+GapTo(n)	Moves the gap to the character position n
+
+(- 'n_arg)
+
+(* 'n_arg)
+
+(makereadtable ['s_flag])
+
+(hashtabstat)
+
+(makunbound 's_arg)
+
+(difference ['n_arg1 ...])
+
+(setsyntax 's_symbol 'x_code)
+
+(getlength 'a_array)
+
+(getaccess 'a_array)
+
+char *timezone(zone, dst)
+
+(readlist 'l_arg)
+
+(greaterp ['n_arg1 ...])
+
+(getentry 'y_funchd)
+
+(getcharn 's_arg 'x_index)
+
+int endpwent();
+
+TIOCSETP: Set the parameters according to the pointed-to structure.
+
+(zapline)
+
+tgetnum(id)
+
+(symbolp 'g_arg)
+
+char *strcpyn(s1, s2, n)
+
+(segment 's_type 'x_size)
+
+(replace 'g_arg1 'g_arg2)
+
+char	*realloc(p, n) char *p; unsigned n; { static char c; return(&c);}
+
+(process s_pgrm [s_frompipe s_topipe])
+
+(nthelem 'n_arg1 'l_arg2)
+
+longjmp(env, val)
+
+(include s_filename)
+
+(haulong bx_number)
+
+(haipart bx_number x_bits)
+
+int	getegid() { return(1); }
+
+(getchar 's_arg 'x_index)
+
+(funcall 'u_func ['g_arg1 ...])
+
+(comment [g_arg ...])
+
+(append1 'l_arg1 'g_arg2)
+
+BSDELAY  0100000 Select backspace delays
+
+vwrite(filedes, buffer, nbytes)
+
+(valuep 'g_arg)
+
+(terpri ['p_port])
+
+int	system(s) char *s; { return(0); }
+
+struct	tm *gmtime(c) time_t *c; { return gmtime(c); }
+
+(status feature g_val)
+
+(sizeof 'g_arg)
+
+int	setuid(u) { return(0); }
+
+(setarg 'x_argnum 'g_val)
+
+(sassoc 'g_arg1 'l_arg2 'sl_func)
+
+(rplacd 'l_arg1 'g_arg2)
+
+(return ['g_val])
+
+(putaux 'a_array 'g_aux)
+
+(pntlen 'xfs_arg)
+
+perror(s) char *s; {}
+
+(minusp 'g_arg)
+
+(marray 'g_data 's_access 'g_aux 'x_length 'x_delta)
+
+char	*malloc(n) unsigned n; {static char c; return(&c);}
+
+(intern 's_arg)
+
+int	getuid() { return(1); }
+
+FILE	*fdopen(fd, m) char *m; { return(stdin);}
+
+(delete 'g_val 'l_list ['x_count])
+
+circle(x, y, r)
+
+(arrayp 'g_arg)
+
+(append 'l_arg1 'l_arg2)
+
+SIGEMT  7*   EMT instruction
+
+SIGBUS  10*  bus error
+
+(*break 'g_pred 'g_message)
+
+(*array 's_name 's_type 'x_dim1 ... x_dimn)
+
+(zerop 'g_arg)
+
+utime(file, timep)
+
+umask(complmode)
+
+(typep 'g_arg)
+
+store(key, content)
+
+sleep(i) unsigned i; {}
+
+(remob)
+
+(readc ['p_port])
+
+(progn g_exp1 [g_exp2 ...])
+
+(plusp 'n_arg)
+
+(numbp 'g_arg)
+
+(lessp ['n_arg1 ...])
+
+ftime(tp)
+
+datum fetch(key)
+
+(drain ['p_port])
+
+char	*crypt(k,s) char *k, *s; { return(); }
+
+(close 'p_port)
+
+int	chmod(s, m) char *s; { return(0); }
+
+(bcdad 's_funcname)
+
+LCASE    0000004 Map upper case to lower on input (e. g. M33)
+
+HUPCL    0000001 Hang up (remove 'data terminal ready') on last close
+
+EVENP    0000200 Even parity allowed on input (e. g. for M37s)
+
+sync( )
+
+int	stty(f, b) struct sgttyb *b; { return(0); }
+
+int	stat(s, b) char *s; struct stat *b; { return(0); }
+
+(read ['p_port])
+
+int putc(c, stream)
+
+(mapc 'u_func 'l_arg1 ...)
+
+int	link(a, b) char *a, *b; { return(0); }
+
+int	kill(p, s) { return(0); }
+
+(getd 's_arg)
+
+char	*gcvt(v, n, b) double v; char *b; { return(); }
+
+feof(stream)
+
+(fasl 'st_name ['st_mapf ['g_warn]])
+
+(fact 'x_arg)
+
+(expt 'n_base 'n_power)
+
+(exec)
+
+double cosh(x)
+
+(cont)
+
+double ceil(x)
+
+atoi(nptr)
+
+double	atof(s) char *s; { return(1.); }
+
+(atan 'fx_arg1 'fx_arg2)
+
+(asin 'fx_arg)
+
+(argv 'x_argnumb)
+
+(add1 'n-arg)
+
+B200    6    200 baud
+
+(sin 'fx_angle)
+
+(set 's_arg1 'g_arg2)
+
+int (*outc)();
+
+arc(x, y, x0, y0, x1, y1)
+
+(and [g_arg1 ...])
+
+(add ['n_arg1 ...])
+
+RAW      0000040 Raw mode: wake up on all characters
+
+B75     2    75 baud
+
+B50     1    50 baud
+
+     xr	    bool	Return acts like ce \r \n (Delta Data)
+
+     xb	    bool	Beehive	(f1=escape, f2=ctrl C)
+
+     ug	    num		Number of blank	chars left by us or ue
+
+     uc	    str		Underscore one char and	move past it
+
+     tc	    str		Entry of similar terminal - must be last
+
+     sr	    str	  (P)	Scroll reverse (backwards)
+
+     sg	    num		Number of blank	chars left by so or se
+
+     os	    bool	Terminal overstrikes
+
+     nc	    bool	No correctly working carriage return (DM2500,H2000)
+
+     mi	    bool	Safe to	move while in insert mode
+
+     ks	    str		Put terminal in	"keypad	transmit" mode
+
+     ko	    str		Termcap	entries	for other non-function keys
+
+     kn	    num		Number of"other" keys
+
+     kh	    str		Sent by	home key
+
+     kd	    str		Sent by	terminal down arrow key
+
+     kb	    str		Sent by	backspace key
+
+     ip	    str	  (P*)	Insert pad after character inserted
+
+     hu	    str		Half-line up (reverse 1/2 linefeed)
+
+     ff	    str	  (P*)	Hardcopy terminal page eject (default ^L)
+
+     dm	    str		Delete mode (enter)
+
+     cs	    str	  (P)	Change scrolling region	(vt100), like cm
+
+     cm	    str	  (P)	Cursor motion
+
+     dC	    num		Number of millisec of cr delay needed
+
+     ch	    str	  (P)	Like cm	but horizontal motion only, line stays same
+
+     bc	    str		Backspace if not ^H
+
+(1- 'n_arg)
+
+(alphalessp 's_arg1 's_arg2)
+
+(top-level)
+
+(showstack)
+
+(remainder 'i_dividend 'i_divisor)
+
+(putlength 'a_array 'x_length)
+
+(mfunction entry 's_disc)
+
+(get_pname 's_arg)
+
+(arraydims 's_name)
+
+(aexplodec 's_arg)
+
+TIOCFLUSH: All characters waiting in input or output queues are flushed.
+
+(quotient ['n_arg1 ...])
+
+char *getlogin();
+
+(getdelta 'a_array)
+
+(function u_func)
+
+datum firstkey();
+
+int endgrent();
+
+(dumplisp s_name)
+
+(baktrace)
+
+TIOCNXCL: Turn off 'exclusive-use' mode.
+
+TIOCHPCL: When the file is closed for the last time, hang up.
+
+TIOCGETP: Fetch the parameters associated with the terminal.
+
+ALLDELAY 0177400 Delay algorithm selection
+
+(uconcat ['s_arg1 ... ])
+
+ttyslot()
+
+tgetstr(id, area)
+
+tgetent(bp, name)
+
+(stringp 'g_arg)
+
+strcmpn(s1, s2, n)
+
+(resetio)
+
+(rematom 's_symb)
+
+(numberp 'g_arg)
+
+datum nextkey(key);
+
+monitor(l, h, b, s, n) int (*l)(), (*h)(); short *b; {}
+
+isalpha(c)
+
+char *getpass(prompt)
+
+(gcafter s_type)
+
+fprintf( f, s ) FILE *f; char *s; {;}
+
+(explode 'g_arg)
+
+dbminit(file)
+
+closepl( )
+
+SIGTRAP 5*   trace trap (not reset when caught)
+
+SIGQUIT 3*   quit
+
+SIGPIPE 13   write on a pipe with no one to read it
+
+SIGALRM 14   alarm clock
+
+NLDELAY  0001400 Select new-line delays
+
+(Emuldiv 'x_fact1 'x_fact2 'x_addn 'x_divisor)
+
+ungetc( c, f ) FILE *f; {  return(c); }
+
+umount(special)
+
+int	strcmp(a, b) char *a, *b; { return(1); }
+
+char	*strcat(a, b) char *a, *b; { ; }
+
+sscanf( s, f ) char *s, *f; { return(1); }
+
+setkey(k) char *k; {}
+
+int	setgid(g) { return(0); }
+
+rewind(f) FILE *f; {;}
+
+(random ['x_limit])
+
+int	ptrace(r, p, a, d) { return(0); }
+
+(member 'g_arg1 'l_arg2)
+
+(mapcan 'u_func 'l_arg1 ...)
+
+(maknam 'l_arg)
+
+int	getgid() { return(1); }
+
+ferror(stream)
+
+char	*calloc(n,s) unsigned n, s; { static char c[1]; return(c); }
+
+(boundp 's_name)
+
+SIGFPE  8*   floating point exception
+
+(*throw 's_tag 'g_val)
+
+(*catch 'ls_tag g_exp)
+
+vfork()
+
+(throw 'g_val [s_tag])
+
+tgoto(cm, destcol, destline)
+
+(terpr ['p_port])
+
+stime(tp)
+
+srand(seed)
+
+(print 'g_arg ['p_port])
+
+FILE *popen(command, type)
+
+(plist 's_name)
+
+(ncons 'g_arg)
+
+int	mknod(n, m, a) char *n; { return(0); }
+
+(minus 'n_arg)
+
+ltol3(cp, lp, n)
+
+double log10(x)
+
+label(s) char s[ ];
+
+ioctl(fildes, request, argp)
+
+char *index(s, c)
+
+iargc()
+
+getpw(uid, buf)
+
+(fseek 'p_port 'x_offset 'x_flag)
+
+double frexp(value, eptr)
+
+double floor(x)
+
+(float 'n_arg)
+
+(flatc 'g_form ['x_max])
+
+int fgetc(stream)
+
+(ffasl 'st_file 'st_entry 'st_funcname)
+
+ckill(i, xd, signal)
+
+(catch g_exp [ls_tag])
+
+(break [g_message ['g_pred]])
+
+(apply 'u_func 'l_args)
+
+int	alarm(s) unsigned s; { return(s); }
+
+abort() {}
+
+B9600   13   9600 baud
+
+B4800   12   4800 baud
+
+B2400   11   2400 baud
+
+int	wait(s) int *s; { return(1); }
+
+swab(from, to, nbytes)
+
+double sinh(x)
+
+int	seek(f, o, p) { return(0); }
+
+putw(w, stream)
+
+puts(s)
+
+(putd 's_name 'u_func)
+
+(prog l_vrbls g_exp1 ...)
+
+(plus ['n_arg ...])
+
+int	open(f, m) char *f; { return(0); }
+
+int	nice(p) { return(0); }
+
+(list ['g_arg1 ... ])
+
+int getc(stream)
+
+int	fork() { return(0); }
+
+(fake 'x_addr)
+
+(copy 'g_arg)
+
+(atom 'g_arg)
+
+(assq 'g_arg1 'l_arg2)
+
+B600    8    600 baud
+
+B150    5    150 baud
+
+B110    3    110 baud
+
+(tyo 'x_char ['p_port])
+
+(def s_name (s_type l_argl g_exp1 ...))
+
+baz
+
+NL3      0001400
+
+NL1      0000400
+
+FF0      0
+
+CR3      0030000
+
+BS1      0100000
+
+BS0      0
+
+double yn(n, x)
+
+double y1(x)
+
+double y0(x)
+
+     xs	    bool	Standout not erased by writing over it (HP 264?)
+
+     xn	    bool	A newline is ignored after a wrap (Concept)
+
+     vs	    str		Sequence to start open/visual mode
+
+     us	    str		Start underscore mode
+
+     ta	    str	  (P)	Tab (other than	^I or with padding)
+
+     nl	    str	  (P*)	Newline	character (default \n)
+
+     ll	    str		Last line, first column	(if no cm)
+
+     li	    num		Number of lines	on screen or page
+
+     l0-l9  str		Labels on"other" function keys
+
+     ku	    str		Sent by	terminal up arrow key
+
+     kr	    str		Sent by	terminal right arrow key
+
+double jn(n, x);
+
+double j1(x)
+
+double j0(x)
+
+     if	    str		Name of	file containing	is
+
+     ic	    str	  (P)	Insert character
+
+     hz	    str		Hazeltine; can't print ~'s
+
+     hd	    str		Half-line down (forward	1/2 linefeed)
+
+(gc)
+
+     fs	    str		Return from status line
+
+(eq 'g_arg1 'g_arg2)
+
+     do	    str		Down one line
+
+     dB	    num		Number of millisec of bs delay needed
+
+     co	    num		Number of columns in a line
+
+     ce	    str	  (P)	Clear to end of	line
+
+     cd	    str	  (P*)	Clear to end of	display
+
+     bt	    str	  (P)	Back tab
+
+     ae	    str	  (P)	End alternate character	set
+
+(> 'n_arg1 'n_arg2)
+
+(= 'g_arg1 'g_arg2)

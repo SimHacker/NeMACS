@@ -1,0 +1,11 @@
+: cpiotar
+#  Shell file for doing cpio tapes rather than tar.
+#
+#  cpiotar (files)
+#
+DEV=$1
+shift
+for i in $*
+do
+    find $i -print
+done | cpio -o$V > $DEV

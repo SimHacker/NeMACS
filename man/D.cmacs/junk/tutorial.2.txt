@@ -1,0 +1,264 @@
+
+
+
+
+
+
+_0._1.  _T_u_t_o_r_i_a_l _E_x_a_m_p_l_e_s
+
+     Following are some examples of the C-macs editing  com-
+mands  described  in  this  chapter.  If you are a beginning
+user of C-macs, you may want to  try  these  commands  on  a
+practice file.
+
+     The first example shows the text before the command  is
+issued; the position of the cursor is marked with a box, so:
+The command itself is printed in boldface as  it  should  be
+typed.   Beneath the command is its description, followed by
+an example of the text after the command is issued.
+
+
+^X-^Vmoose[RETURN]
+
+(or ESC-xvisit-file[SPACE]moose[RETURN])
+
+This will put the contents of  the  file  ``moose''  into  a
+buffer  of  the same name.  Since this is a new file, C-macs
+will inform you of this fact in the minibuffer by displaying
+``New file:'' and the complete file name.
+
+Now insert some text simply by typing it:
+
+Hey, Rocky, watch me pull a rabbit out of my hat![RETURN]
+
+The screen will now look like this:
+
+     Hey, Rocky, watch me pull a rabbit out of my hat!
+
+
+
+
+
+Try moving back to the previous  line  using  ^B.   Try  the
+other movement commands (^F, ^P, ^N) to move back and forth,
+up and down.  You won't get very far, because so  far  there
+are  only  two lines in the buffer, one of which is only one
+space long.
+
+Now move to the beginning of the line of text using ^A.
+
+     ey, Rocky, watch me pull a rabbit out of my hat!
+
+^O
+
+(or ESC-xnewline-and-backup[RETURN])
+
+This opens a line above the current line.
+
+
+     Hey, Rocky, watch me pull a rabbit out of my hat!
+
+
+
+
+                       July 25, 1989
+
+
+
+
+
+                           - 2 -
+
+
+
+
+
+     Hey, Rocky, watch me pull a rabbit out of my hat!
+
+Type some more text on this line, including a control  char-
+acter:
+
+But that trick never^Q^G works!
+
+You just inserted a control-G (^G) into the text  after  the
+word  ``never''  by  quoting it first using quote-character.
+Notice that if you move over it using ^B,  the  cursor  will
+skip over it as if the `^' and the `G' were one character.
+
+     But that trick never^G works!
+
+     Hey, Rocky, watch me pull a rabbit out of my hat!
+
+
+
+
+Start with the cursor at the beginning of the first line:
+
+     ut that trick never^G works!
+
+     Hey, Rocky, watch me pull a rabbit out of my hat!
+
+^K
+
+(or ESC-xkill-to-end-of-line[RETURN])
+
+This deletes the text from the cursor to the end of the line
+and places it in the Kill buffer.  Move down two lines using
+^N and type:
+
+^Y
+
+(or ESC-xyank-from-killbuffer[RETURN])
+
+This will place the contents of  the  Kill  buffer  on  this
+line.
+
+     Hey, Rocky, watch me pull a rabbit out of my hat!
+
+     But that trick never^G works
+
+
+
+
+     Hey, Rocky, watch me pull a rabbit out of my hat!
+
+     But that trick never^G works
+
+
+
+
+                       July 25, 1989
+
+
+
+
+
+                           - 3 -
+
+
+^Y^Y^Y
+
+This yanks the contents of the Kill buffer three times in  a
+row.   Notice  how  the  lines  are each placed directly one
+after another.  This is because when you deleted the line to
+the  Kill  buffer,  you  did  not  delete  the [RETURN] that
+separated that line from the one below it.
+
+     Hey, Rocky, watch me pull a rabbit out of my hat!
+
+     But that trick never^G  works!But  that  trick  never^G
+     works!But that trick never^\
+
+     G works!But that trick never^G works
+
+^X-^U
+
+(or ESC-xnew-undo[RETURN])
+
+This undoes the last change you made,  which  was  the  last
+yank  from the Kill buffer.  Type [SPACE] twice more to undo
+the last two yanks as well.
+
+     Hey, Rocky, watch me pull a rabbit out of my hat!
+
+     But that trick never^G works
+
+
+
+
+Move the cursor to the beginning of the first sentence:
+
+     ey, Rocky, watch me pull a rabbit out of my hat!
+
+     But that trick never^G works!
+
+ESC-[SPACE]
+
+(or ESC-xset-mark[RETURN])
+
+This sets a mark at the position of  dot  (just  before  the
+letter  `H').   Now move the cursor to the end of the second
+sentence, by using an argument prefix and forward-word:
+
+^U-18-ESC-f
+
+(or             ESC-xargument-prefix[SPACE]18[SPACE]forward-
+word[RETURN])
+
+     Hey, Rocky, watch me pull a rabbit out of my hat!
+
+     But that trick never^G works
+
+(To see why it took a prefix argument of 18 to reach the end
+
+
+
+                       July 25, 1989
+
+
+
+
+
+                           - 4 -
+
+
+of  the second sentence, try moving there one step at a time
+with forward-word and watch  where  the  cursor  stops  each
+time.)
+
+Now look at the boundaries  of  the  region  you  have  just
+defined by typing:
+
+^X-^X
+
+(or ESC-xexchange-dot-and-mark[RETURN])
+
+several times.  The cursor will swap positions with the mark
+each time you invoke the command.
+
+^W
+
+(or ESC-xdelete-to-killbuffer[RETURN])
+
+deletes that region to the Kill buffer.  You can restore  it
+by typing ^Y.
+
+
+
+
+Now try writing out the file:
+
+^X-^S
+
+(or ESC-xwrite-current-file[RETURN])
+
+This will write the contents of the buffer ``moose'' to  the
+file ``moose.''
+
+Say that you want to write this buffer out  to  a  different
+file.  Type the command
+
+^X-^Wsquirrel[RETURN]
+
+(or ESC-xwrite-named-file[SPACE]squirrel[RETURN])
+
+Now the buffer ``moose'' has also been written  out  to  the
+file  ``squirrel,''  and  is  now associated with that file.
+Type
+
+^X-^S
+
+one more time and notice that it writes the  buffer  out  to
+``squirrel.''
+
+
+
+
+
+
+
+
+
+                       July 25, 1989
+
+

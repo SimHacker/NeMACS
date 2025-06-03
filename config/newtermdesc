@@ -1,0 +1,49 @@
+# The following section lists pairs of commonly used terminal types and
+# associated terminal drivers recognized by Emacs.  The first element of
+# the pair is the name of, or is a prefix or substring of, a common terminal
+# type that would be a valid value of the TERM environment variable.
+# The second element refers to the name of a terminal driver file.
+
+# For example, one pair given is "h19	TrmH19".
+# "h19" is itself a valid setting for TERM, but it is also the prefix
+# of several other valid settings, such as "h19-g" and "h19-e".
+# If the value of TERM is any one of these, the terminal driver object file
+# TrmH19.o will be linked into the Emacs image.
+
+# The idea is to identify the pairs whose first element matches, or is
+# a prefix of, the terminal types you expect to be using with Emacs.
+
+# The VT100 terminal driver and the following vt100-compatible terminals 
+# are automatically included:
+#   vt1	(ie, vt100 and other variants), altosIII, wyse75
+#
+# The following terminal name/driver pairs are automatically included
+# if appropriate:
+#   sun/TrmSun
+#   wsiris/TrmIRIS
+# So you need not worry about these.
+
+# Indicate any additional terminals/drivers you expect to use by leaving the 
+# appropriate lines UNCOMMENTED.  
+# COMMENT out the lines of those terminals you will NOT be using.  
+# (You may delete those lines, but commenting out is preferred.)  If you 
+# will be using a terminal not listed, add an entry associating the terminal 
+# name with one of the supplied terminal drivers listed below.
+
+# NOTE: If you have set SYS_XNX86 or MACH_IP32 to TRUE, you will not be
+#	able to use any additional terminal drivers other than the VT100
+#	(to reduce the size of the Emacs image).  You need only check 
+#	the setting of USE_TERMCAP.  If you can not use the VT100 terminal
+#	driver, you must edit the D.term/Trm.c file directly.
+
+# Any terminal that does not have a special driver can be automatically 
+# handled by the generic terminal driver, and in this case, it is not 
+# necessary to add the entry.  If you want Emacs to use the generic terminal 
+# driver, set USE_TERMCAP to TRUE.  
+
+# Note that you can have Emacs use the generic terminal driver in addition 
+# to any special terminal drivers you have indicated below. If you know, 
+# however, that you will only be using Emacs on specific terminals 
+# (and have indicated as such below), it is recommended that you set 
+# USE_TERMCAP to FALSE, as it will save about 5K of code space.
+

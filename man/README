@@ -1,0 +1,56 @@
+This directory contains the man pages describing Emacs and its utilities,
+and the sources and utilities for generating the Emacs Reference Manual and
+the Emacs User's Guide.  The man pages are distributed as nroff sources in
+files ending with a ".1" suffix.  The "installman" dependency in the master
+Makefile (src/Makefile) automatically installs the man pages in the system
+directory where the man(1) program looks for them.  (You have to set, in
+src/Makefile, the MANDIR macro to the name of that system directory.)
+
+The sources for generating the Emacs Reference Manual and the Emacs User's
+Guide reside in the subdirectories D.refman and D.usersguide,
+respectively.  For instructions on how to build each of those manuals, cd
+to the appropriate directory and read the README file there.
+
+The files you will find in this directory are as follows:
+
+	D.refman	the reference manual formatting tools and
+			specifications.  The reference manual is built
+			using the Makefile in D.refman - see that
+			file for details.
+	D.usersguide	the user's guide.  To build a user's guide, cd to
+			D.usersguide and type 'make'.
+	bin		binaries of tools used to manipulate the databases
+			and generate the manuals
+	src.util	sources for the tools
+	db		the databases with info on all Emacs functions
+			and variables.  The critical files here are the
+			.sh files.  You should remove the .dat, .dir,
+			and .pag files and rebuild them on your machine
+			by running dbbuild on the .sh files.
+	maclib		MLisp tools for working on the manuals
+	    dbman.ml	a generic database manipulation package
+	    docgen.ml	a package for manipulating the Emacs documentation
+			    databases, which uses facilities in dbman
+			    OBSOLETE - use refman.ml instead.
+	    entry.ml	some random cruft for doing special things to the
+			    documentation database entries, provided as
+			    examples of how to use docgen
+	    mod.ml		ditto
+	doc		documentation on manual building procedures
+	    docentry.doc	the format of Emacs documentation entries
+				found in the reference manual databases
+
+
+These procedures expect you to have defined certain environment variables
+to specify where certain files are, although there may still be some
+hardwired paths in some places.
+
+The environment variables are
+    $man    the man directory within the directory into which you have read
+	    the Emacs distribution tape
+    $db	    the directory where the documentation databases live (should
+	    be defined as $man/db)
+
+You should include $man/bin in your path, so that the manual-building
+utilities can be found when generating the Reference Manual.
+

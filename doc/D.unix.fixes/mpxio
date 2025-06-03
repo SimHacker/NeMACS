@@ -1,0 +1,361 @@
+From: Stephen Friedl <friedl%kentvax.csnet@csnet-relay.arpa>
+
+     I don't have a 4.1 system any more, but you should  be  able
+to  test  the  mpx stuff on a Sys III machine though.  The "Can't
+open mpx" message is caused by a running out of mpx file descrip-
+tors.  On our VAX-11/780 with 4.1 (when we had it), there were 10
+slots, and one was taken by comsat, the mail daemon.  That  means
+that nine people could run Emacs and everybody else whas VIrtual-
+ly out of luck.  We have only had this happen once,  even  though
+we had a couple of other mpx file-using programs.  In case you're
+interested, mpx files are *really* hard to work with, and I guess
+there  are  some  bugs.   I tried and tried to make some mpx-type
+programs work, and I always had a hard time.  A  friend  wrote  a
+talk program using mpx, and he found that occasionally an improp-
+er exit from a program without closing an mpx  file  would  leave
+the slot allocated forever or until the next reboot (whichever is
+sooner).
+----------------------------------------------------------------
+From: sunrise!allegra!umcp-cs!chris (Chris Torek)
+Subject: Re:  mpxio bug fix
+
+It's not a kernel fix.  There IS a kernel fix from CMU for the
+system-crash-directory-trash bug, which is a race condition in
+mxclose(), but I don't think that can be done with adb.  
+
+The other fix was to mchan.c, to make it disconnect the keyboard
+from the mpx file before suspending.
+
+----------------------------------------------------------------
+From: sunrise!allegra!umcp-cs!chris (Chris Torek)
+Subject: Re:  mpxio bug fix
+
+Ok, here it is.  (I had it all nicely packed too.)
+
+This is a "diff -c" of our mx2.c files in .../sys/dev.  You need to
+define the CMU option somewhere, or else throw out the #ifdef's.
+
+*** mx2.c.ucb	Wed Jul  8 12:20:24 1981	(the broken one)
+--- mx2.c	Wed Sep  8 21:21:27 1982	(the CMU-fixed one)
+***************
+*** 1,5
+  /*	mx2.c	4.6	81/07/06	*/
+  
+  #include "../h/param.h"
+  #include "../h/systm.h"
+  #include "../h/dir.h"
+
+--- 1,23 -----
+  /*	mx2.c	4.6	81/07/06	*/
+  
++ /*
++  **************************************************************************
++  * HISTORY
++  * 01-Mar-82  Mike Accetta (mja) at Carnegie-Mellon University
++  *	Fixed bug in mxclose() which executed with inode reference count
++  *	of 1 permitting possible deallocation while still in use (the
++  *	result being that the inode could potentially be freed more than
++  *	once and would trash some future file allocated in that slot
++  *	since the reference count would be off by at least one thereafter);
++  *	fixed another bug in chfree() which failed to deallocate terminal
++  *	channels (fix courtesy of James Gosling) (V3.04e).
++  *
++  * 08-Sep-82  Chris Torek (chris) @ University of Maryland
++  *	Installed fix from CMU
++  *
++  **************************************************************************
++  */
++ 
+  #include "../h/param.h"
+  #include "../h/systm.h"
+  #include "../h/dir.h"
+***************
+*** 148,153
+  		return;
+  	}
+  
+  	/*
+  	 * close a channel
+  	 */
+
+--- 166,172 -----
+  		return;
+  	}
+  
++ #ifdef		CMU
+  	/*
+  	 * There is a nasty race condition here if all files for the
+  	 * same mpx file are closed at the same time.  Some number of the
+***************
+*** 149,154
+  	}
+  
+  	/*
+  	 * close a channel
+  	 */
+  	if (cp!=NULL && fmp && fmp!=FMP) {
+
+--- 168,217 -----
+  
+  #ifdef		CMU
+  	/*
++ 	 * There is a nasty race condition here if all files for the
++ 	 * same mpx file are closed at the same time.  Some number of the
++ 	 * closes may execute through but block somewhere within this routine
++ 	 * after having deallocated their inode pointer in the file table in
++ 	 * closef().  Thus it's possible that when one or more close
++ 	 * sequences have blocked, the "final" close may execute and
++ 	 * deallocate the inode when it finds that the reference count is
++ 	 * only one.  Then the blocked closes will resume after the inode has
++ 	 * been deallocated and naively assume that they may continue to
++ 	 * access it or worse yet deallocate it again, possibly causing the
++ 	 * reference count to go from 0 to -1 if the slot has yet to be
++ 	 * reallocated or freeing someone else's inode if the slot has
++ 	 * already been reallocated.
++ 	 *
++ 	 * The unfortunate manifestation of this problem will be that some
++ 	 * slot will eventually be freed when it shoudn't and a new inode
++ 	 * will be substituted when the original inode is still in use,
++ 	 * perhaps for file I/O etc. which will have (and has had) disastrous
++ 	 * consequences.
++ 	 *
++ 	 * The attempted fix here is to immediately bump the reference count
++ 	 * of the inode upon entry to the routine.  This guarantees that all
++ 	 * the close code executes with the reference count >= 2 and that the
++ 	 * inode will not be deallocated so long as there are any other
++ 	 * pending closes (either prior to the iput() in closef() or blocked
++ 	 * within the routine but AFTER they have announced their presence by
++ 	 * incrementing the reference count).
++ 	 *
++ 	 * When the routine is about to finish up and exit but discovers a
++ 	 * reference count of 2, it is guaranteed that there are no other
++ 	 * pending closes and may safely deallocate the group before
++ 	 * performing the final iput() which will deallocate the inode.
++ 	 *
++ 	 * (Chris Torek 8-Sep-1982:  this only works because this routine
++ 	 * will never block between the closef() and the increment of the
++ 	 * count.  There ought to be a better way. *sigh* maybe a change to
++ 	 * closef()?)
++ 	 */
++ 	plock(ip);
++ 	ip->i_count++;
++ 	prele(ip);
++ #endif		CMU
++ 
++ 	/*
+  	 * close a channel
+  	 */
+  	if (cp!=NULL && fmp && fmp!=FMP) {
+***************
+*** 154,159
+  	if (cp!=NULL && fmp && fmp!=FMP) {
+  		for(fp=file; fp< fileNFILE; fp++)
+  		    if(fp->f_count && fp->f_flag&FMP && fp->f_un.f_chan==cp){
+  				return;
+  			}
+  		chdrain(cp);
+
+--- 217,225 -----
+  	if (cp!=NULL && fmp && fmp!=FMP) {
+  		for(fp=file; fp< fileNFILE; fp++)
+  		    if(fp->f_count && fp->f_flag&FMP && fp->f_un.f_chan==cp){
++ #ifdef		CMU
++ 				goto put;
++ #else (not CMU)
+  				return;
+  #endif		CMU
+  			}
+***************
+*** 155,160
+  		for(fp=file; fp< fileNFILE; fp++)
+  		    if(fp->f_count && fp->f_flag&FMP && fp->f_un.f_chan==cp){
+  				return;
+  			}
+  		chdrain(cp);
+  		if ((cp->c_flags&WCLOSE)==0) {
+
+--- 221,227 -----
+  				goto put;
+  #else (not CMU)
+  				return;
++ #endif		CMU
+  			}
+  		chdrain(cp);
+  		if ((cp->c_flags&WCLOSE)==0) {
+***************
+*** 169,174
+  
+  	for(fp=file; fp < fileNFILE; fp++) {
+  		if (fp->f_count && (fp->f_flag&FMP)==FMP && fp->f_inode==ip)
+  			return;
+  	}
+  
+
+--- 236,244 -----
+  
+  	for(fp=file; fp < fileNFILE; fp++) {
+  		if (fp->f_count && (fp->f_flag&FMP)==FMP && fp->f_inode==ip)
++ #ifdef		CMU
++ 			goto put;
++ #else (not CMU)
+  			return;
+  #endif		CMU
+  	}
+***************
+*** 170,175
+  	for(fp=file; fp < fileNFILE; fp++) {
+  		if (fp->f_count && (fp->f_flag&FMP)==FMP && fp->f_inode==ip)
+  			return;
+  	}
+  
+  	if (ip == mpxip) {
+
+--- 240,246 -----
+  			goto put;
+  #else (not CMU)
+  			return;
++ #endif		CMU
+  	}
+  
+  	if (ip == mpxip) {
+***************
+*** 181,186
+  		(void) detach(gp->g_chans[i]);
+  
+  out:
+  	if (ip->i_count == 1) {
+  		groups[minor(dev)] = NULL;
+  		plock(ip);
+
+--- 252,261 -----
+  		(void) detach(gp->g_chans[i]);
+  
+  out:
++ #ifdef		CMU
++ 	plock(ip);
++ 	if (ip->i_count == 2) {
++ #else (not CMU)
+  	if (ip->i_count == 1) {
+  #endif		CMU
+  		groups[minor(dev)] = NULL;
+***************
+*** 182,187
+  
+  out:
+  	if (ip->i_count == 1) {
+  		groups[minor(dev)] = NULL;
+  		plock(ip);
+  		zero((caddr_t)gp, sizeof (struct group));
+
+--- 257,263 -----
+  	if (ip->i_count == 2) {
+  #else (not CMU)
+  	if (ip->i_count == 1) {
++ #endif		CMU
+  		groups[minor(dev)] = NULL;
+  #ifndef		CMU
+  		plock(ip);
+***************
+*** 183,188
+  out:
+  	if (ip->i_count == 1) {
+  		groups[minor(dev)] = NULL;
+  		plock(ip);
+  		zero((caddr_t)gp, sizeof (struct group));
+  		ip->i_mode = IFREG + 0666;
+
+--- 259,265 -----
+  	if (ip->i_count == 1) {
+  #endif		CMU
+  		groups[minor(dev)] = NULL;
++ #ifndef		CMU
+  		plock(ip);
+  #endif		CMU
+  		zero((caddr_t)gp, sizeof (struct group));
+***************
+*** 184,189
+  	if (ip->i_count == 1) {
+  		groups[minor(dev)] = NULL;
+  		plock(ip);
+  		zero((caddr_t)gp, sizeof (struct group));
+  		ip->i_mode = IFREG + 0666;
+  		ip->i_un.i_rdev = 0;
+
+--- 261,267 -----
+  		groups[minor(dev)] = NULL;
+  #ifndef		CMU
+  		plock(ip);
++ #endif		CMU
+  		zero((caddr_t)gp, sizeof (struct group));
+  		ip->i_mode = IFREG + 0666;
+  		ip->i_un.i_rdev = 0;
+***************
+*** 190,195
+  		ip->i_flag |= IUPD|ICHG;
+  		iput(ip);
+  	}
+  }
+  
+  zero(s, cc)
+
+--- 268,281 -----
+  		ip->i_flag |= IUPD|ICHG;
+  		iput(ip);
+  	}
++ #ifdef		CMU
++ 	else
++ 		prele(ip);
++ 
++ put:
++ 	plock(ip);
++ 	iput(ip);
++ #endif		CMU
+  }
+  
+  zero(s, cc)
+***************
+*** 732,737
+  {
+  register struct group *gp;
+  register i;
+  
+  	gp = cp->c_group;
+  	if (gp==NULL)
+
+--- 818,825 -----
+  {
+  register struct group *gp;
+  register i;
++ #ifdef		CMU
++ register struct tty *tp;
+  
+  	/*
+  	 * Disentangle the tty and the channel from each other when the
+***************
+*** 733,738
+  register struct group *gp;
+  register i;
+  
+  	gp = cp->c_group;
+  	if (gp==NULL)
+  		return;
+
+--- 821,838 -----
+  #ifdef		CMU
+  register struct tty *tp;
+  
++ 	/*
++ 	 * Disentangle the tty and the channel from each other when the
++ 	 * channel is freed.  Otherwise I/O has a tendency to get lost.
++ 	 */
++ 
++ 	tp = cp->c_ttyp;
++ 	if (tp != NULL && cp == tp->t_chan)
++ 	{
++ 		tp->t_chan = NULL;
++ 		cp->c_ttyp = NULL;
++ 	}
++ #endif		CMU
+  	gp = cp->c_group;
+  	if (gp==NULL)
+  		return;

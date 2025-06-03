@@ -1,0 +1,107 @@
+I. Introduction
+---------------
+
+The process control facility built into Emacs allows you to execute system
+commands (i.e., commands to the system command interpreter).  You can
+
+ -  collect the output from a command into a buffer
+
+ -  filter regions through a command, passing the contents of the region to
+    the command as input and replacing it in the buffer with the output of
+    the command.
+
+ -  run interactive programs, collecting their output in a buffer, and
+    passing lines you type into that buffer to the program as input.
+
+II. User-callable process control functions
+-------------------------------------------
+
+This section describe the process control facilities that are useful to
+everyone.  The next section describes the internal functions of interest to
+those writing their process-manipulation functions.
+
+A. Non-interactive processes
+    A non-interactive process is one that does not require you to type any
+    input; typically, it gets its input (if any) from a file or from the
+    text in a buffer.
+
+	compile-it
+	execute-shell-command
+	filter-region
+	fast-filter-region
+
+A.1 The next-error facility
+	    first-command-error
+	    next-command-error
+B.  interactive process
+	shell
+	lisp
+	start-interactive-shell
+	start-interactive-lisp
+	start-interactive-process
+
+C.  specifying which shell to use (Unix only)
+	interactive-shell-name
+	interactive-shell-options
+	non-interactive-shell-name
+	non-interactive-shell-options
+C.1. Line disciplines
+	shell-uses-new-line-discipline
+
+D.  options affecting processes
+	pop-up-process-windows
+	silently-kill-processes
+	use-async-processes
+
+III. Internals
+--------------
+
+This section is of interest to those who want to write their own functions
+that deal with processes, or who want to understand the details of how the
+user-callable facilities in the last section work.
+Here we describe the process control primitives provided by Emacs as "wired
+functions".
+
+A.  synchronous processes
+	start-sync-process
+
+B.  asynchronous processes
+	Controlling asynchronous processes
+	    start-process
+	    start-filtered-process
+
+	    active-process
+	    current-process
+	    change-current-process
+
+	    process-status
+	    set-process-sentinel
+	    process-id
+	    process-leader-id             
+
+	Passing input to asynchronous processes
+	    await-process-input
+	    region-to-process
+	    string-to-process
+
+	Getting output from asynchronous processes
+	    filter functions
+		set-process-filter
+		sending-process
+		process-output
+
+	Sending signals to a process
+	    eot-process
+	    signal-to-process
+	    signal-to-process-leader      
+	    continue-process
+	    continue-process-leader	      
+	    int-process
+	    int-process-leader            
+	    kill-process
+	    kill-process-leader           
+	    stop-process
+	    stop-process-leader           
+	    quit-process-leader           
+	    quit-process
+

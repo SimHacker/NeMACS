@@ -1,0 +1,589 @@
+
+		dictstackunderflow	    too many ends
+
+		execstackoverflow	    exec nesting too deep
+
+		dictstackoverflow	    too many begins
+
+--		currentlinewidth  num	    return current line width
+
+--		StandardEncoding  array	    standard font encoding vector
+
+		undefinedresult		over/underflow or meaningless result
+
+--	currentrgbcolor  red green blue  return current color red, green, blue
+
+--	currenthsbcolor  hue sat brt	return current color hue, saturation
+						    brightness
+
+		stackunderflow		    operand stack underflow
+
+wx wy ||x ||y urx ury	setcachedevice  --  declare cached character metrics
+
+--		currentlinecap  int	    return current line cap
+
+--		countexecstack  int	    count elements on execstack
+
+file		bytesavailable  int	    number of bytes available to read
+
+--		FontDictionary  dict	    dictionary of fonts
+
+		stackoverflow		    operand stack overflow
+
+		invalidaccess	    attempt to violate access attribute
+
+num		setlinewidth  --	    set line width
+
+--		initgraphics  --	    reset graphics state parameters
+
+--		currentpoint x y	    return current point coordinate
+
+file string	writestring  --		    write characters of string to file
+
+	syntaxerror		    syntax error in PostScript program text
+
+proc		settransfer  --		    set gray transfer function
+
+red green blue	setrgbcolor  --		    set color given red, green, blue
+
+int		setlinejoin  --		    set shape of corners for stroke
+					    (0=miter, 1=round, 2=bevel)
+
+hue sat brt	sethsbcolor --	   set color given hue, saturation, brightness
+
+proc		renderbands	    enumerate bands for output to device
+
+		invalidfont		    invalid font name or dict
+
+matrix		identmatrix  matrix    fill matrix with identity transform
+
+		handleerror		    called to report error information
+
+str index count	    getinterval  substring	substring of str starting
+						at index for count elements
+array index count   getinterval  subarray	subarray of array starting
+						at index for count elements
+
+--	flattenpath  --		convert curves to sequence of straight lines
+
+--	currentfont  font	    return current font dictionary
+
+--	currentfile  file	    return file currently being executed
+
+ mark obj[1]..obj[n]	 counttomark  mark obj[1]..obj[n] n
+					    count elements down to mark
+
+ mark obj[1]..obj[n]	 cleartomark  --	    discard elements down
+						    through mark
+
+--  cachestatus  bsize bmax msixe mmax csize cmax blimit
+					    return cache status and parameters
+
+move line curve close	pathforall  --		    enumerate current path
+
+		limitcheck		    implementation limit exceeded
+
+matrix width height proc    banddevice  --	    install band buffer device
+
+cx cy char ax ay string	awidthshow  -- combined effects of ashow and widthshow
+
+		typecheck		    operand of wrong type
+
+tx ty		translate  --		    translate user space by (tx, ty)
+tx ty matrix	translate  matrix	    define translation by (tx, ty)
+
+x y			transform  x' y'	    transform (x, y) by CTM
+x y matrix		transform  x' y'	    transform (x, y) by matrix
+
+matrix			setmatrix  --		    replace CTM by matrix
+
+file		resetfile  --		    discard buffered characters
+
+		interrupt		    external interrupt request
+
+width height invert matrix proc	imagemask  --    render mask onto current page
+
+ --			 errordict  dict	    push errordict onto stack
+
+ array			 dictstack  subarray	    copy dictstack into array
+
+file			closefile  --		    close file
+
+--			vmstatus  level used max    report VM status
+
+--		usertime int		    return time in milliseconds
+
+ num[1]			 truncate  num[2]	    remove fractional part
+						    of num[1]
+
+file string	readline  substring bool    read line from file into string
+
+dx1 dy1 dx2 dy2 dx3 dy3	rcurveto  --		    relative curveto
+
+font matrix	makefont  font'	  
+				transform font by matrix to produce new font'
+
+key		findfont  font		    return font dict identified by key
+
+--		clippath  --		    set current path to clipping path
+
+--			version  string		    interpreter version
+
+ any			 stopped  bool		    establish context for
+						    catching stop
+
+font			setfont  --		    set font dictionary
+
+save			restore  --		    restore VM snapshot
+
+any			xcheck bool		    text executable attribute
+
+array|dict|file|string	wcheck bool		    test write access
+
+ str seek		 search  post match pre true
+			 	    or str false    search for seek in str
+
+ int proc		 repeat  --		    execute proc int times
+
+array|dict|file|string	rcheck  bool		    test read access
+
+--	prompt  --		    executed when ready for interactive input
+
+x y		moveto  --		    set current point to (x, y)
+
+x y		lineto  --		    append straight line to (x, y)
+
+ array		 length  int		    number of elements in array
+ string		 length	 int		    count of elements in string
+ dict		 length  int		    number of key-value pairs in dict
+
+--			eofill  --		    fill using even-odd rule
+
+matrix		concat --		    replace CTM by (matrix X CTM)
+
+file int	write  --		    write one character to file
+
+ key			 where  dict true	    find dict in which key
+			     or false		    is defined
+
+file			token  token true or false  read token from file
+
+sx sy		scale  --		    scale user space by sx and sy
+sx sy matrix	scale  matrix		    define scaling by sx and sy
+
+ --			 rrand  int		    return random number seed
+
+width height bits/sample matrix proc	image   --
+				render sampled image onto current page
+
+--			gsave  --		    save graphics state
+
+--	flush  --		    send buffered data to standard output file
+
+any			cvlit any		    make object be literal
+
+ |- any[1]..any[n]	 clear  |-		    discard all elements
+
+ int			 array  array		    create array of length int
+
+any			type  name	            return name identifying 
+						    any's type
+
+ --			 true  true		    push boolean value true
+
+ --			 stop  --		    terminate stopped context
+
+ num			 sqrt  real		    square root of num
+
+--			save  save		    create VM snapshot
+
+ a[n-1]..a[0] n j	 roll  a[(j-1) mod n]..a[0] a[n-1]..a[j mod n]
+						    roll n elements up j times
+
+ --			 rand  int		    generate pseudo-random int
+
+ --			 quit  --		    terminate interpreter
+
+--			null  null		    push null on operand stack
+
+ proc			 loop  --		    execute proc an indefinite
+						    number of times
+
+ key		 load  value		    search dict stack for key
+					    and return associated value
+
+ int[1] int[2]		 idiv  quotient		    integer divide
+
+--	fill  --		    fill current path with current color
+
+ --			 exit  --		    exit innermost active loop
+
+bool			echo --			    turn on/off echoing
+
+--		clip  --		    establish new clipping path
+
+proc		bind  proc		replace operator names in proc by
+					operators
+
+x y r ang1 ang2		arcn  --		    append clockwise arc
+
+ bool|int[1] bool|int[2] xor  bool|int[3]	    logical | bitwise xor
+
+ num[1] num[2]		 sub  difference	    num[1] minus num[2]
+
+ array index any	 put  --	put any into array at index
+ str index int		 put  --	put int into str at index
+ dict key value		 put  --	associate key with value in dict
+
+ any			 pop  --		    discard top element
+
+ bool|int[1]		 not  bool|int[2]	    logical | bitwise not
+
+ num[1] num[2]		 mul  product		    num[1] times num[2]
+
+ int[1] int[2]		 mod  remainder		    int[1] mod int[2]
+
+ num			 log  real		    logarithm (base 10)
+
+ string index		 get  int		    get string element indexed
+						    by index
+ array index		 get  any		    get array element indexed
+						    by index
+ dict key		 get  any		    get value associated with
+						    key in dict
+
+ base exponent		 exp  real		    raise base to exponent
+
+ --			 end --			    pop dict stack
+
+ any			 dup  any any		    duplicate top element
+
+any			cvx any			    make object be executable
+
+num|string		cvr  real		    convert to real
+
+string			cvn  name		    convert to name
+
+ angle			 cos  real		    cosine of angle (degrees)
+
+ num[1]			 abs  num[2]		    absolute value of num[1]
+
+ bool|int[1] bool|int[2] or  bool|int[3]	    logical | bitwise or
+
+ num|str[1] num|str[2]	 lt  bool		    test less than
+
+ num			 ln  real		    natural logarithm (base e)
+
+ num|str[1] num|str[2]	 le  bool		    test less than or equal
+
+ num|str[1] num|str[2]	 gt  bool		    test greater than
+
+any		==  --			write syntactic representation
+					of any to standard output file
+
+ --			 [  mark		    start array construction
+
+			undefinedfilename	    file not found
+
+		invalidfileaccess	    unacceptable access string
+
+--		currenttransfer  proc	    return current transfer function
+
+--		currentlinejoin  int	    return current line join
+
+file string	writehexstring --	    write string to file as hex
+
+		nocurrentpoint		    currentpoint is undefined
+
+This error is raised whenever an operation is attempted that requires
+that a current point be defined, but when none has in fact been defined.
+This commonly happens after fill or stroke has consumed the current path,
+but the program tries to continue defining a path anyway.
+
+		invalidrestore		    improper restore
+
+ --		 countdictstack  int	    count elements onto stack
+
+		unmatchedmark		    expected mark not on stack
+
+num		setmiterlimit  num	    return current miter limit
+
+num		setcachelimit  --	    set max bytes in cached character
+
+file string	readhexstring  substring bool	read hex from file into string
+
+matrix	  defaultmatrix  matrix	    fill matrix with device default matrix
+
+--		currentscreen  freq angle proc	return current halftone screen
+
+matrix			currentmatrix  matrix	    fill matrix with CTM
+
+			unregistered		    internal error
+
+wx wy		setcharwidth  --	    declare uncached character metrics
+
+matrix1 matrix2	   invertmatrix  matrix2  fill matrix2 with inverse of matrix1
+
+matrix1, matrix2, matrix3   concatmatrix  matrix3
+					fill matrix3 with matrix1 X matrix2
+
+ str seek		 anchorsearch  post match true
+			 	    or str false    determine if seek is
+						    initial substring of str
+
+string			stringwidth wx wy    width of string in current font
+
+--			reversepath  --	    reverse direction of current path
+
+ s[1] index s[2]	 putinterval  --	    replace substring of s[1]
+						    starting at index by s[2]
+ a[1] index a[2]	 putinterval		    replace subarray of a[1]
+						    starting at index by a[2]
+
+		invalidexit		    exit not in loop
+
+dx' dy'		idtransform  dx dy	    inverse transform distance
+					    (dx', dy') by CTM
+dx' dy' matrix	idtransform  dx dy	    inverse transform distance 
+					    (dx', dy') by matrix
+
+matrix width height proc    framedevice  --	install frame buffer device
+
+array|file|string	executeonly array|file|string	reduce access to
+							execute only
+
+--		currentgray  num	    return current gray
+
+--		currentflat  num	    return current flatness
+
+ --		 currentdict  dict	    push currentdict onto stack
+
+--		currentdash  array offset   return current dash pattern
+
+--		 systemdict  dict	    push systemdict onto stack
+
+--		strokepath  --		    compute outline of stroked path
+
+int		setlinecap  --		    set shape of line ends for stroke
+					    (0=butt, 1=round, 2=square)
+
+file string		readstring  substring bool  read string from file
+
+			rangecheck		    operand out of bounds
+
+--			nulldevice		    install no-output device
+
+x' y'		itransform  x y	    inverse transform (x', y') by CTM
+x' y' matrix	itransform  x y	    inverse transform (x', y') by matrix
+
+--			initmatrix  --		    set CTM to device default
+
+dx dy		dtransform  dx' dy'    transform distance (dx, dy) by CTM
+dx dy matrix	dtransform  dx' dy'    transform distance (dx, dy) by matrix
+
+key font	definefont  font	    register font as a font dictionary
+
+cx cy char string	widthshow  --	    add (cx, cy) to width of char
+					    while showing string
+
+		undefined		    name not known
+
+freq angle proc		setscreen  --		    set halftone screen
+
+font scale	scalefont  font'    scale font by scale to produce new font'
+
+ dict			 maxlength  int		    capacity of dict
+
+file			flushfile  --	    send buffered data or read to EOF
+
+ array			 execstack  subarray	    copy exec stack into array
+
+--		erasepage  --		    paint current page white
+
+--		closepath  --	    connect subpath back to its starting point
+
+--		 userdict  dict		    push userdict onto stack
+
+--		showpage  --		   output and reset current page
+
+array|dict|file|string	readonly  array|dict|file|string  
+						reduce access to read only
+
+--			pathbbox ||x ||y urx ury    
+					return bounding box of current path
+
+array|dict|file|string	noaccess array|dict|file|string  disallow any access
+
+--			initclip  --	    set clip path to device default
+
+--			grestore  --	    restore to bottomost graphics state
+
+		dictfull		    no more room in dictionary
+
+--			copypage  --		    output current page
+
+string bool		charpath  --		    append character outline
+						    to current path
+
+ int[1] shift		 bitshift  int[2]	    bitwise shift of int[1]
+						    (positive is left)
+
+			timeout			    time limit exceeded
+
+num			setgray  --		set color to gray value 
+						from 0(black) to 1(white)
+
+num			setflat  --		set flatness to tolerance
+
+array offset		setdash  --		set dash pattern for stroking
+
+dx dy			rmoveto  --		    relative moveto
+
+dx dy			rlineto  --		    relative lineto
+
+--			newpath  --	initialize current path to be empty
+
+		ioerror			    input/output error occured
+
+x1 y1 x2 y2 x3 y3	curveto  --	    append Bezier cubic section
+
+ num[1]			 ceiling  num[2]	    ceiling of num[1]
+
+			VMerror			    VM exhausted
+
+--			stroke  --		draw line along current path
+
+ int			 string  string		create string of length int
+
+file			status  bool		    return status of file
+
+angle		rotate  --		    rotate user space by angle degrees
+angle matrix	rotate  matrix		    define rotation by angle degrees
+
+|-any[1]..any[n]	pstack  |-any[1]..any[n]
+					print stack nondestructively using ==
+
+--			matrix  matrix		    create identity matrix
+
+ bool p[1] p[2]		 ifelse  --		execute p[1] if bool is
+						true, p[2] if bool is false
+
+ array proc		 forall  --		    execute proc for each
+						    element of array
+ dict proc		 forall  --		    execute proc for each
+						    element of dict
+ string proc		 forall  --		    execute proc for each
+						    element of string
+
+--		eoclip  --		    clip using even-odd inside rule
+
+ any[0]..any[n-1] array	 astore  array		    pop elements from stack
+						    into array
+
+ key value		 store  --		    replace topmost definition
+						    of key
+
+--			 start  --		    interpreter startup hook
+
+|-any[1]..any[n]	stack  |-any[1]..any[n]	    
+					print stack nondestructively using =
+
+ int			 srand  --		    set random number seed
+
+ num[1]			 round  num[2]		    round num[1] to nearest
+						    integer
+
+string			print  --		write characters of string
+						to standard output
+
+proc string		kshow  --		execute proc between
+						characters shown from string
+
+ dict key		 known  bool		test whether key is in dict
+
+ any[n]..any[0] n	 index any[n]..any[0] any[n]
+						duplicate arbitrary element
+
+ num[1]			 floor  num[2]		    ceiling of num[1]
+
+ --			 false  false		    push boolean value false
+
+ |- any[1]..any[n]	 count  |- any[1]..any[n]   count elements on stack
+
+ dict			 begin  --		    push dict on dict stack
+
+ax ay string		ashow  --		add (ax, ay) to width of each
+						char while showing string
+
+x1 y1 x2 y2 r		arcto  xt1 yt1 xt2 yt2	    append tangent arc
+
+ array			 aload  a[0]..a[n-1] array  push all elements of array
+						    onto stack
+
+string		show  --		    print characters of string on page
+
+file		read  int true or false	    read one character from file
+
+ --			 mark  mark		    push mark on stack
+
+string[1] string[2]	file  file		open file defined by string[1]
+						with access string[2]
+
+ any			 exec  --		    execute arbitrary object
+
+ any[1] any[2]		 exch  any[2] any[1]	    exchange top two elements
+
+ int			 dict  dict		    create dictionary with
+						    capacity for int elements
+
+num radix string	cvrs substring		convert to string with radix
+
+ any[1]..any[n] n	 copy  any[1]..any[n] any[1]..any[n]
+						    duplicate top n elements
+ a[1] a[2]		 copy  subarray[2]	    copy elements of a[1] to
+						    initial subarray of a[2]
+ s[1] s[2]		 copy  substring[2]	    copy elements of s[1] to
+						    initial substring of s[2]
+ dict[1] dict[2]	 copy  dict[2]		    copy contents of dict[1]
+						    to dict[2]
+
+ num den		 atan  angle		    arctangent of num/den
+						    in degrees
+
+ angle			 sin  real		    sine of angle (degrees)
+
+string		run  --			    execute contents of named file
+
+ num[1]			 neg  num[2]		    negative of num[1]
+
+ init incr limit proc	 for  --		    execute proc with values
+						    from init by incr to limit
+
+ num[1] num[2]		 div  quotient		    num[1] divided by num[2]
+
+ key value		 def  --		associate key with value in
+						current dict
+
+any string		cvs  substring		    convert to string
+
+num|string		cvi  int		    convert to integer
+
+x y r ang1 ang2		arc  --			append counterclockwise arc
+
+ bool|int[1] bool|int[2] and  bool|int[3]	    logical | bitwise and
+
+ num[1] num[2]		 add  sum		    num[1] plus num[2]
+
+ any[1] any[2]		 ne  bool		    test not equal
+
+ bool proc		 if  --			    execute proc if bool
+						    is true
+
+ num|str[1] num|str[2]	 ge  bool		    test greater than or equal
+
+ any[1] any[2]		 eq  bool		    test equal
+
+ mark obj[0]..obj[n-1]	 ]  array		    end array construction
+
+any			=  --			    write text representation
+						    of any to standard output

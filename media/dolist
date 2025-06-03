@@ -1,0 +1,9 @@
+: "dolist   apply command to each arg in turn, expanding dirs"
+
+for i
+    do
+	if [ -d $i ]
+	    then    find $i -type f -print
+	    else    echo $i
+	fi
+    done

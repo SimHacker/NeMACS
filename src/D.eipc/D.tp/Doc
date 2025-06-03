@@ -1,0 +1,151 @@
+
+				   EIPCD
+
+				    -or-
+				      
+	 NetWork Name Resolver for Emacs and SoftWire Applications
+
+
+    The NetWork Name Resolver acts as a name arbiter for applications
+which can detach themselves and wish to remain easily accessable.
+
+    The simplest way to do it, is for an application to register itself
+with the EIPCD upon startup, and to remove it's entry before it exits.
+The application should use the TABENT structure defined below and in
+the file daemon.h.
+
+    The TABENT structure:
+
+	typedef struct tabent {
+	    U_COMD u_comd;  /* command for this data	*/
+	    U_COMD u_data;  /* add'tl data for comd	*/
+	    U_NAME u_name;  /* user name		*/
+	    U_HOST u_host;  /* hostname			*/
+	    U_TTYN u_ttyn;  /* last /dev/ttyXXXX	*/
+	    U_EIPD u_eipd;  /* pid of process		*/
+	} TABENT;
+
+    The TABENT structure provides a minimal way to uniquely identify a
+process in a network environment.  It also provides an easy way to find
+out if a process is running or not.
+
+    The application should contact EIPCD on socket 2048 (this is re-definable) 
+and send it an INSERT message with the relevant information filled in.
+The code would look much like:
+
+    TABENT myent;
+
+    myent.u_comd = INSERT;
+    strcpy (myent.u_name, "somename");
+    strcpy (myent.u_host, "hostname");
+    strcpy (myent.u_ttyn, gettty());
+    myent.u_eipd = getpid();
+
+    /* Open socket to 2048 */
+    write (socket, &myent, sizeof(TABENT));
+    close (socket);
+    
+    The "u_name" field should be the name of the user that is running the
+application. There are many commands listed below, with the data that
+is required for each, as well as the response from the server.
+
+    C = u_comnd ( must always be used )
+    D = u_data
+    N = u_name
+    H = u_host
+    T = u_ttyn
+    E = u_eipd
+
+
+    COMMAND	REQUIRES    RETURNS REMARKS
+    =======     ========    ======= =======
+    
+    LOOKUP	CDNHTE	    CDNHTE  LOOKUP finds the entry matching
+				    the one received. Null fields
+				    are considered "always matched".
+				    This forms a rudimentary matching
+				    method.
+				    D is used for the N'th entry.
+				    On sending, this will indicate
+				    where to start looking, on return
+				    it indicates where the key was found.
+				    Normally 0 on initial send. Used
+				    for incremental look ups.
+
+    REMOVE	C NHTE	            REMOVE will remove the entry
+				    matched similiarly to LOOKUP
+				    (it actually does a LOOKUP to
+				    find the entry). Beware of using
+				    NULLs to remove things. It is best
+				    to look it up using LOOKUP, confirm
+				    that it is the correct one, and then
+				    send back a full specification. REMOVE
+				    has no response.
+
+    INSERT	C NHTE	            INSERT inserts the key into the
+				    table. Beware of putting nulls
+				    into any of the NHTE fields, as
+				    these are the ones used for matching.
+
+    QUITXX	C		    Causes the server to quit. This should
+				    probably be disallowed in a real
+				    environment.
+
+    DUMPXX	C		    Causes the server to dump all known
+				    entries to the logging file
+				    "/tmp/EmacsInfo". Good for debugging.
+
+    ZEROXX	C		    Causes the server to zero-out all
+				    entries in the table. Good for
+				    a corrupted table (which will never
+				    happen because this program has no
+				    bugs).
+
+    ACKXXX	C	    C	    ACKXXX causes the server to merely
+				    echo back the message sent to it.
+				    It should respond with an ACKXXX
+				    message.
+
+
+    The only fields really used as information is the name, host, ttyn,
+and process-id fields, the other two (u_comd and u_data) are used as
+command and command modifiers. All "matching" occurs on the information
+fields only.
+
+    The u_data field for the LOOKUP command provides a minimal way to
+step through all similiar entries. Each time the server returns the
+TABENT structure in response to the LOOKUP command, it will contain
+the table entry number in the u_data field, so subsequent lookups should
+always be past this point. E.g.
+
+    bzero(&tabent, sizeof(TABENT));
+    bzero(&resp_ent, sizeof(TABENT));
+    strcpy(tabent.u_name, "cindy");
+    currloc = 0;
+    while ( strcmp(resp_ent.u_ttyn, "console") ) {
+	call_lookup (&tabent);
+	get_response(&resp_ent);
+	currloc = tabent.u_data + 1;
+    }
+
+    will find all occurrances of programs that "cindy" is running and
+exit the loop when it finds the one attached to /dev/console.
+
+
+    In addition to the commands EIPCD will take over a socket, it will
+respond to certain signals sent to it via the "kill(1)" command.
+
+    SIGUSR1 will increment the debugging level.
+    SIGUSR2 will decrement the debugging level.
+    SIGINT  will be thouroughly ignored.
+
+    The different debugging levels are defined as below:
+
+Debug Level 0:	always on. Base Level messaging & priv'd commands
+	    1:	Entering/Removing Entries
+	    2:	Structural changes
+	    3:	Communications
+	    4:	Tracing
+
+all logging is to the file /tmp/EmacsInfo, it is erased each time
+on startup of EIPCD.

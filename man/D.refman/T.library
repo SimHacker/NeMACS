@@ -1,0 +1,21 @@
+.SC 1 "_|_library name_|_"
+section( `SYNOPSIS',
+    ifpresent( `summary',	  contentsofnl(`summary')))\
+ifpresent(`description',
+    section( `DESCRIPTION', contentsofnl(`description')))\
+ifpresent( `functions', 
+    section( `FUNCTIONS', contentsofnl(`functions')))\
+ifpresent( `variables',
+    section( `VARIABLES', contentsofnl(`variables')))\
+ifpresent( `example',
+    section( `EXAMPLES', contentsofnl(`examples')))\
+ifpresent( `caveats',
+    section( `CAVEATS', contentsofnl(`caveats')))\
+ifpresent( `errors',
+    section( `ERRORS', para(contentsofnl(`errors'))))\
+ifpresent( `bugs',
+    section( `BUGS', contentsofnl(`bugs')))\
+ifpresent( `seealso',
+    section( `SEE ALSO', nofillpara(contentsofnl(`seealso'))))\
+ifpresent( `indexterm', contentsofnl(`indexterm'))\
+.SE 1

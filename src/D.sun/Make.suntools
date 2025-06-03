@@ -1,0 +1,46 @@
+LDFLAGS=
+LIBS=	-lsuntool -lsunwindow -lpixrect
+
+suntools:	shelltool.o suntools.o clocktool.o gfxtool.o coretool.o \
+		emacstool.o toolmerge.o
+		cc ${LDFLAGS} -o suntools shelltool.o suntools.o clocktool.o \
+		gfxtool.o coretool.o emacstool.o toolmerge.o ${LIBS}
+
+emacstool:	emacstool.o
+		cc ${LDFLAGS} -o emacstool emacstool.o ${LIBS}
+
+shelltool.o: /usr/include/suntool/tool_hs.h /usr/include/suntool/ttysw.h
+shelltool.o: /usr/include/stdio.h shelltool.icon
+
+suntools.o: /usr/include/suntool/tool_hs.h /usr/include/sys/ioctl.h
+suntools.o: /usr/include/sys/dir.h /usr/include/sys/file.h
+suntools.o: /usr/include/sys/wait.h /usr/include/sys/resource.h
+suntools.o: /usr/include/errno.h /usr/include/stdio.h /usr/include/pwd.h
+suntools.o: /usr/include/suntool/menu.h /usr/include/suntool/wmgr.h
+
+clocktool.o: /usr/include/sys/time.h /usr/include/sys/types.h
+clocktool.o: /usr/include/errno.h /usr/include/stdio.h /usr/include/signal.h
+clocktool.o: /usr/include/pixrect/pixrect.h /usr/include/pixrect/pixfont.h
+clocktool.o: /usr/include/pixrect/pr_util.h /usr/include/pixrect/memvar.h
+clocktool.o: /usr/include/sunwindow/rect.h /usr/include/sunwindow/rectlist.h
+clocktool.o: /usr/include/sunwindow/win_input.h
+clocktool.o: /usr/include/sunwindow/pixwin.h
+clocktool.o: /usr/include/sunwindow/win_struct.h
+clocktool.o: /usr/include/sunwindow/win_environ.h /usr/include/suntool/icon.h
+clocktool.o: /usr/include/suntool/tool.h /usr/include/suntool/msgsw.h
+clocktool.o: clockhands.c clocktool.icon
+
+gfxtool.o: /usr/include/suntool/tool_hs.h /usr/include/suntool/emptysw.h
+gfxtool.o: /usr/include/suntool/ttysw.h /usr/include/stdio.h gfxtool.icon
+
+coretool.o: /usr/include/sys/types.h /usr/include/signal.h
+coretool.o: /usr/include/pixrect/pixrect.h /usr/include/pixrect/pixfont.h
+coretool.o: /usr/include/pixrect/pr_util.h /usr/include/pixrect/memvar.h
+coretool.o: /usr/include/sunwindow/rect.h /usr/include/sunwindow/rectlist.h
+coretool.o: /usr/include/sunwindow/cms.h /usr/include/sunwindow/pixwin.h
+coretool.o: /usr/include/sunwindow/win_screen.h /usr/include/suntool/icon.h
+coretool.o: /usr/include/suntool/tool.h /usr/include/suntool/emptysw.h
+coretool.o: core_eye.icon
+
+emacstool.o: /usr/include/suntool/tool_hs.h /usr/include/suntool/ttysw.h
+emacstool.o: /usr/include/stdio.h unicorn.icon

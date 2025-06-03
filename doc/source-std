@@ -1,0 +1,31 @@
+Coding conventions used in Emacs sources
+
+The sources may not conform exactly to these guidelines, but they are
+supposed to.
+
+The first line in each source file gives the name of the file and a
+one-line description of its contents.
+
+Avoid comments that begin on preprocessor lines and span more than one
+line.  Some compilers (really, preprocessors) don't elide such comments,
+but take them to be part of the macro!
+
+Don't use language keywords as formal parameter name to macros; for
+instance, you shouldn't do "#define mac(char)	putc(stderr, char)"
+Some compilers (e.g., LightSpeedC) are confused by this.
+
+Lint comments should not have spaces between the comment delimiters and the
+lint directive (e.g., /*ARGSUSED*/ instead of /* ARGSUSED */).  The 4.1bsd
+lint (at least) does not recognize the directives with spaces.
+
+Some compilers (e.g., Whitesmiths) complains about macro calls that span
+more than one line.  There are a few such macro calls in the Emacs sources,
+because avoiding the problem makes the sources excessively ugly.
+
+Be sure to cast NULL properly wherever it is used.  Each header file that
+defines a struct defines a null pointer to that struct (which is just a
+properly cast NULL) which should be used instead of just a plain NULL wherever
+possible.
+
+Do not use '*' as the length specifier in printf format strings.  Not
+all printf's support it (in particular, Lattice does not).  A shame...

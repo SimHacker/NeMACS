@@ -1,0 +1,577 @@
+Emacs Internals Description	Emacs V2.15 (5-Feb-87)
+
+The sources are arranged in a hierarchical tree of directories, the root of
+which is called src.  This top-level directory contains those files that
+comprise the bulk Emacs kernel that is used on all systems.  The files in this
+top-level directory are intended to compile and run unmodified on all systems.
+All system and machine dependencies are isolated in files that reside in
+subdirectories.  There are several subdirectories, which are classified
+according to the types of modules, data files, etc.  that they contain, as one
+of the following:
+
+    system-specific		modules specific to an operating system
+    machine-specific		modules specific to a machine
+    Emacs "kernel subsystem"	libraries compiled into the Emacs kernel
+    Emacs "helper subsystem"	utilities, etc., used by Emacs at runtime
+
+The distribution currently contains the following subdirectories:
+
+    System-specific
+
+	D.unix	    unix-specific modules
+	D.amiga	    AmigaDos support (incomplete)
+
+    Machine-specific
+
+	D.sun	    Sun Microsystems Unix Workstations
+	D.vax	    VAX machine-specific modules
+	D.hp9k5	    HP9000 series 500
+	D.ip32	    InterGraph InterPro32
+	D.nbi	    NBI U! workstation (unsupported)
+
+    Emacs subsystems
+
+	D.term	    terminal drivers
+	D.eipc	    foreign process communication
+	D.short	    "shortname" helpers for deficient compilers
+	D.helpers   Emacs helper utilities
+
+Note the distinction between machine-specific directories and
+system-specific directories.  For example, D.unix contains Unix-specific
+files, and D.vms contains VMS-specific files.  Since a given machine type
+may run more than one operating system, the machine-dependent files are
+intended to be independent of operating system.  For example, a Vax might
+be running Unix or VMS; hence, D.vax contains Vax hardware-specific files,
+and is intended to work under either Unix or VMS.  In general, each of
+these directories generates a library that is linked into the Emacs
+kernel.  When porting Emacs to a new operating system, you must create
+a new subdirectory for that system.  You may be able to copy the files from
+the directory for the system that is most similar to the new one, and make
+whatever changes are necessary to them.  If the new system is very different
+from any of the others, you may have to start from scratch.
+
+Files in the top-level directory that have the prefix "port" are
+system-independent interfaces for various facilities that may be
+implemented differently on different systems.  They ultimately rely on
+files in the system-specific directory, which have corresponding
+names with a "sys" prefix.  For instance, portfile.h defines a
+system-independent interface for the file manipulation facility that is
+used by Emacs.  The system-specific directory contains a file sysfile.h
+(e.g., D.unix/sysfile.h) which defines the system-dependent aspects of that
+interface.  You can think of the "port" file as a definition of an abstract
+"virtual" facility, and of the "sys" file as the actual implementation of
+that facility on a particular system.  The "port" files are useful if you
+have to implement the facilities on a new system from scratch.
+
+Other subdirectories contain various subsystems that are compiled into the
+Emacs kernel, such as D.eipc, which implements the foreign-process
+communication mechanism.  In general, each of these directories generates a
+library that is linked into the Emacs kernel.
+
+Still other directories, such as D.helpers, hold utility programs, etc.,
+that are not part of the Emacs kernel but which are used during its
+operation, and may be thought of as part of the Emacs system.
+
+======================================================================
+### Top level source directory
+======================================================================
+
+The Emacs kernel is conceptually divided into a set of facilities.  Each
+facility provides some service to other facilities, which are known as its
+clients, and may in turn use the services offered by other facilities.
+
+The top-level facilities are grouped into general categories as follows.
+
+    Window management and buffer presentation
+    Terminal control and low-level input
+    High-level input and window manager
+    File I/O and filename manipulation
+    High-level process control
+    Session control and main program
+    Editor buffer management
+    Executable objects
+    Extension language modules
+    Miscellaneous editor modules
+
+
+Each facility is implemented in a set of source modules (.c files) and a set of
+header (.h) files.  Some header files are shared internally among modules
+within the subsystem, while others are intended to be used by modules of client
+facilities.
+
+The rest of this section describes each group of the top-level facilities in turn.
+
+======================================================================
+## Window management and buffer presentation
+----------------------------------------------------------------------
+
+These facilities are concerned with creating windows and displaying the
+contents of buffers in them.
+
+    window	high-level window manipulation primitives
+    dispbuf	buffer presentation: display buffer contents in windows
+		This also contains the "announcement window" mechanism for the
+		moment.
+    columns	routines to deal with column numbering
+
+    dispctl	display control (screen resizing, etc.)
+    display	virtual screen management with optimized updating
+
+
+
+The heirarchy of display modules is as follows.  This layout is explained in
+more detail in the section on terminal control and low-level input.  Modules on
+the same line are considered to be on the same conceptual level in the
+heirarchy.  Modules invoke the services of those shown below them and on their
+own level.  The informal names of the interfaces between "layers" here are
+shown in parentheses.  Here, stdout and stdin refer to the operating system (or
+its equivalent) rendition of the physical keyboard and display devices (which
+are usually the same device at this level).
+
+		dispbuf.c	    keyboard.c
+		    (Dsp)		(Keyboard)
+		display.c    dispctl.c  iobuf.c
+		    (Tty)		(Trm)
+		ttymodes.c	    Trm*.c
+			    (stdout)	    (stdin)
+
+			-- physical device --
+
+----------------------------------------------------------------------
+# dispbuf
+----------------------------------------------------------------------
+This module shows the contents of Emacs buffers in windows on the
+display.  This implementation displays the buffers in tiled windows on a
+uniform character grid, such as a common ascii terminal or a bitmap
+display with fixed-width fonts.  It uses the virtual screen management
+package in display.c to build the virtual screen image and to draw that
+image on the display when it is finished.
+
+A window is an area on the display in which some part of a buffer's
+contents may be visible.  Windows are created and associated with
+buffers in the module window.c.  This module (dispbuf.c) has complete
+control over the actual appearance of the windows.  The only knowledge
+of the window's appearance that other modules should have is the part of
+the buffer that is visible within it -- at what point in the buffer the
+display starts, and the size of the window.
+
+Each window has a string called a "modeline" that is usually displayed
+with the window.  The modeline is set by other parts of Emacs and usually
+describes characteristics window's associated buffer.  
+
+The basic task of this module is to map the lines of the currently
+existing windows onto the lines of the screen, and in turn to map the
+contents of their buffers into lines in the windows.  It does long-line
+wrapping, and control- and meta-character representation.  The modeline
+of each window is displayed along its bottom edge.
+
+Note that many other parts of Emacs have assumptions of the window
+display model built into them.  In particular, many things assume that
+the windows are laid out as horizontal stripes across the screen and
+that shrinking one window grows the window above it, etc.
+
+This module is also responsible for mapping mouse pointer positions to
+character positions on the screen and to characters within the buffer.
+
+----------------------------------------------------------------------
+# dispctl.c
+----------------------------------------------------------------------
+
+This module, along with display.c, implements the virtual display
+abstraction (Dsp) presented to dispbuf.c.  display.c draws on
+the physical screen (as presented to it by the Trm abstraction in
+D.term/Trm.c).  dispctl.c performs management tasks such as starting,
+suspending, and resuming operation of the Dsp "device", and handles
+control functions, such as beep.
+
+dispctl.c is thus conceptually alongside of display.c, below
+dispbuf.c, and above Trm*.c.
+
+----------------------------------------------------------------------
+# display.c
+----------------------------------------------------------------------
+This module is responsible for maintaining the virtual screen and
+updating the real (physical) screen to look like the virtual screen.
+
+This module knows nothing about the screen format used by Emacs (indeed,
+nor anything else about Emacs).  The Emacs-specific screen manager in
+dispbuf.c knows the format of the Emacs screen (i.e., which lines are
+modelines, which lines are associated with which windows, etc.)  and
+calls functions in this module to draw the Emacs screen.
+
+The following functions are to be invoked by client modules:
+
+	virtual screen manipulation functions
+	    setpos	positions cursor at row and col of the virtual screen.
+	    clearline	positions cursor at row and clears line in the image.
+	    HighLine	causes the current line to be highlighted.
+	virtual screen updating
+	    UpdateLine
+	    UpdateScreen
+
+
+
+======================================================================
+## Terminal control and low-level input
+----------------------------------------------------------------------
+
+    Trm		terminal-independent terminal control.  This comprises the
+		terminal drivers, including the termcap/terminfo driver and
+		special drivers as necessary for various terminals.  The
+		terminal drivers reside in the D.term subdirectory.
+    iobuf	input/output buffering functions.  This provides the raw "read
+		character from keyboard" function used by keyboard.c.
+    mouse	mouse pointing device support
+
+
+
+The heirarchy of display modules is as follows (this is repeated from the
+description of window-mangagement and display facility).  Modules on the same
+line are considered to be on the same conceptual level in the heirarchy.
+Modules invoke the services of those shown below them and on their own level.
+The informal names of the interfaces between "layers" here are shown in
+parentheses.  Here, stdout and stdin refer to the operating system (or its
+equivalent) rendition of the physical keyboard and display devices (which are
+usually the same device at this level).
+
+		dispbuf.c	    keyboard.c
+		    (Dsp)		(Keyboard)
+		display.c    dispctl.c  iobuf.c
+		    (Tty)		(Trm)
+		ttymodes.c	    Trm*.c
+			    (stdout)	    (stdin)
+
+			-- physical device --
+
+The names used to refer to various abstractions of the input device
+have a prefix according to these conventions:
+
+	Keyboard    (distinct from, and higher-level than, Kbd)
+		    The keyboard character input abstraction, with pushed-back
+		    characters, last-keys-struck memory, etc.  This calls upon
+		    the Kbd abstraction presented by the terminal driver.
+
+	Trm	    refers to "Kbd" and "Dsp" collectively.
+
+	Kbd	    the keyboard as presented by the terminal driver, which
+		    produces keystrokes as typed by the user and mouse
+		    events encoded as keystrokes.  These are
+		    terminal-driver dependent and live in Trm*.c.
+
+	Dsp	    refers to the output display device abstraction
+		    presented by the terminal driver.
+
+	Tty	    the device interface itself, e.g. "/dev/tty"
+		    These are system-dependent and live in ttymodes.c.
+
+In general, the phrase "Tty" in identifiers refers to the interface
+device that programs use to talk to terminals, and "Term" refers to the
+terminal itself.  For instance, TtyDeviceName is the name of a special
+file, such as "/dev/ttyi4", which gives Emacs access to the terminal.
+TermTypeName is the name of the type of a terminal, such as "vt100".
+"Kbd" refers to the input device abstraction presented by the terminal
+driver, which may have mouse movements encoded as keystrokes.  "Dsp"
+refers to the output display device abstraction presented by the
+terminal driver.  "Trm" refers to "Kbd" and "Dsp" collectively.
+
+
+----------------------------------------------------------------------
+# iobuf
+----------------------------------------------------------------------
+
+This module interfaces the system-independent code in keyboard.c with
+the terminal driver (Trm*) and the tty device (ttymodes).  It contains
+functions that check for pending keyboard input, and others that read a
+character from the keyboard.  The top-level functions that are called by
+keyboard.c, dispbuf.c, and dispctl.c, are:
+
+	KbdPend		is actually a macro that calls DflKbdPend if the
+			terminal driver did not set one up the tt.t_inpend
+			vector (see Trm.h).
+
+	KbdGetChar
+
+This module maintains the input buffer from which keyboard.c$GetChar
+reads input.  While it is not heavily system-dependent, it is dependent
+on the class of input scheme being used.  For example, it does pending
+input checks using nonblocking reads if necessary, or calls upon the tty
+device routines.
+
+This module attempts to deal with the Kbd level.  The terminal driver may
+choose to pass the buck to the Tty level if it needn't do anything
+special for a given operation (e.g., pending input check).
+
+Emacs always uses stdio for output even if it does not use it for input.
+The macro StdOutPend (in iobuf.h) returns the position of the stdio
+pointer from the base of its buffer.  StdOutPend is not used here; it is
+used by the display code to see how many pending output characters are
+in the stdio buffer.
+
+
+======================================================================
+## High-level input and window manager modules
+----------------------------------------------------------------------
+
+These facilities provide a mechanism for requesting "typein" input from the
+user.  They are invoked by things that want to read file names, buffer names,
+integers, strings, or just about anything else from the user.  By default, a
+generic typein mechanism known as the minibuffer is used.  The minibuffer works
+on all displays, including conventional character displays.  The typein
+facility will be extended to allow for the use of native window-system typein
+facilities found on many bitmap-screen window systems.
+
+    minibuf	primitives to display messages in and read from minibuffer
+    typein	reads words, numbers, strings, keys, etc. as typein
+
+======================================================================
+## File I/O and filename manipulation
+----------------------------------------------------------------------
+
+A buffer may have the contents of a file read into it, and its contents may be
+written to a file.  Since a given buffer is most often read and written to just
+one file, a buffer may be "associated" with that file.  Thus, a buffer's
+associated file is simply a file that is used as the default for reading and
+writing operations.
+
+    filecomp	file name completion routines.  This uses the system-dependent
+		facility in D.<system>/filename.c.
+
+    fileio	read/write buffer contents to/from files.  This uses the
+		system-dependent file interface in D.<system>/file.c and
+		D.<system>/filebig.c.
+    filecmds	user-accessible file IO commands for Emacs 
+
+======================================================================
+## High-level process control
+----------------------------------------------------------------------
+
+This facility uses the low-level process control in a system-dependent
+library (e.g.  D.unix).
+
+    schan	system-independent asynchronous process handling functions
+
+======================================================================
+## Session control and main program
+----------------------------------------------------------------------
+
+    emacs	main program, command line interface
+    common	functions available to all of Emacs
+    version	version identifier definition
+    messages	message strings
+
+======================================================================
+## Editor buffer management
+----------------------------------------------------------------------
+
+    buffer	Buffer manipulation primitives
+    marker	marker  manipulation primitives
+    bufcmd	buffer manipulation commands
+
+======================================================================
+## Executable objects
+----------------------------------------------------------------------
+
+An executable object is anything that carries out a set of actions when it is
+given to the executor.  Loosely, an executable object is anything that
+may be bound to a key.  They include wired functions (which are coded in C as
+part of the Emacs kernel), MLisp functions, keyboard macros, and keymaps.
+
+    exobname	manages namespace for executable objects
+    exobexec	executes an "executable object"
+    hook	general hook function support
+    keyboard	reads characters from keyboard, dispatches keyboard commands
+    kbdmac	define and modify keyboard macros
+    keybind	Routines to bind BOUNDNAMEs to keys.
+    keymap	routines to manipulate keymaps
+
+----------------------------------------------------------------------
+# keyboard
+----------------------------------------------------------------------
+
+This module reads characters from the keyboard device (Kbd) abstraction
+presented by iobuf.c.  (iobuf.c interacts with the terminal driver
+(Trm*.c) and with the tty device itself (ttymodes.c) to implement this
+abstraction.)  This module contains the keyboard command dispatcher
+ProcessKeys, which reads keyboard commands and executes the functions
+(exobs) that are bound to them.  This dispatcher is what maintains the
+idea of local and global keymaps, and "walks" them appropriately as each
+command character is typed.  That is, if a character turns out to be
+bound to another keymap, ProcessKeys reads another character and looks
+it up in that keymap, etc.  A "keyboard command" is a sequence of
+characters (keys) to which some function (exob) is bound.  A command may
+be one character long if it is directly bound to a function in a
+top-level keymap, or many characters long if the leading characters are
+bound to keymaps.  A character that is bound directly to a function
+rather than a keymap signals the end of the command sequence.
+When ProcessKeys is waiting for the first key in a command sequence, it
+is said to be at "top-level"; the current local and global maps are said
+to be "top-level keymaps".  Keymaps that are bound to the leading keys
+in a mult-character sequence are called "intermediate keymaps".
+
+   -	code to read chars from keyboard
+	    the push-back facility
+	    last-keys-struck (keystroke history)
+
+   - keyboard macros
+	    remembering and executing, see macros.c for naming them
+
+
+
+======================================================================
+## Extension language modules
+----------------------------------------------------------------------
+
+    mlargs	mlisp argument evaluation and inquiry
+    mlarith	MLisp arithmetic primitives
+    mlcompile	compiles a file of MLisp expressions to a byte stream
+    mldebug	routines for debugging and singlestepping mlisp code
+    mlexec	routines dealing with execution of MLisp code
+    mlfuncs	MLisp functions to handle environment enquiries
+    mlgen	generates MLisp code equivalent to typed keystrokes
+    mlprims	mlisp primitive functions
+    mlvars	routines that deal with MLisp variables
+
+======================================================================
+## Miscellaneous editor modules
+----------------------------------------------------------------------
+
+These facilities are concerned with manipulating the contents of buffers as
+high-level text objects.
+
+    automode	choose major mode (type of text) based on file name
+    abbrev	definition and expansion of abbreviations
+    casefiddle	alphabetic case changing commands
+
+    ndbm	low-level database handling primitives
+    dbcmds	database management command interface
+
+    errlog	routines for parsing an error log
+    search	string search routines
+    syntax	Emacs routines to deal with syntax tables
+    undo	support routines for the undo facility
+
+    compat	obsolete commands for compatibility with older versions
+    simplecoms	process the simple commands
+    metacoms	Routines to handle most of the "Meta" commands
+    options	random assortment of functions
+
+======================================================================
+### System-dependent modules
+======================================================================
+
+The top-level facilities use the following system dependent facilities:
+
+    File I/O and system-dependent function sources
+    Asynchronous process control and communication
+
+These facilities are implemented differently on each system.  Each
+implementation resides in a subdirectory of the top-level source directory.  For example,
+there is one implementation for Unix which resides in D.unix, another for VMS
+which resides in D.vms, etc.  
+
+======================================================================
+## File I/O and system-dependent function sources
+----------------------------------------------------------------------
+
+    system	miscellaneous system dependent functions
+    ttymodes	system-dependent terminal mode setting
+
+    filename	Unix-dependent routines to handle file names
+    file	unix-specific file handling for Emacs
+    filebig	unix-specific code to read and write large files
+
+    signal	signal handlers for Unix
+    sigchild	the SIGCHLD (or SIGCLD) signal handler
+    sigbsd	emulates bsd signal mechanism on top of System V one
+
+    ttylock	lock terminal to allow only one Emacs per terminal
+    getwd	function to return the current working directory
+    sleep	version of sleep that uses 4.1 signal mechanism
+    dalarm	sets off a SIGALRM in t deciseconds */
+
+======================================================================
+## Asynchronous process code
+----------------------------------------------------------------------
+
+    syncproc	System-dependent parts of synchronous process control
+    mchan	asynchronous process communication using mpx files
+    pchan	asynchronous process communication using ptys
+    kchan	asynchronous process communication using pipes
+
+
+======================================================================
+### Appendix: Summary of Header files
+======================================================================
+
+This is summary of the header files used by various facilities within Emacs.
+Header files that are marked with '*' are shared internally by modules within
+their facility and are not intended for use by other facilities.  Others that
+lack the '*' are meant to be used by client facilities.
+
+Global parameter and macro definitions
+
+    config.h	compile time configuration parameters.  Contains parameters
+		that identify the target system, machine, etc.
+    defs.h	global definitions available in all Emacs source files
+    messages.h	symbolic codes for messages
+    map.h	compensates for deficient compilers found on some systems
+
+low-level input
+
+    Trm.h	Terminal control module header file
+    iobuf.h	manage the input buffer read by keyboard.c$GetChar
+    mouse.h	Generic mouse support
+
+window management and buffer presentation
+
+    window.h	window manipulation primitives structures
+    winextern.h	external declarations of window manager objects
+    dispopt.h	display optimization flags used by dispbuf.c
+
+buffer manipulation primitives
+
+    buffer.h
+    marker.h
+    dot.h	externals and macros for manipulating dot
+
+keymaps and the keyboard command dispatcher
+
+    meta.h	chooses whether to use MetaPrefixChar
+    keyboard.h	key -> procedure mapping table definitions
+    keymap.h	definitions for Emacs keymaps
+
+General executable objects
+
+    exob.h	the general "executable object"
+*   exobname.h	Executable object namespace management
+
+MLisp extension-language modules
+
+*   mlargs.h	interface to MLisp argument passing mechanism
+*   mlcompile.h	definitions for MLisp compiled objects
+*   mldebug.h	definitions for debugging and singlestepping MLisp code
+*   mlexec.h	holds the declarations for MLisp interpreter
+*   mlgen.h	generates MLisp code equivalent to typed keystrokes
+*   mlvars.h	declarations for and about the MLisp variable sub-system
+
+Miscellaneous editor facilities
+
+*   ndbm.h	database handling definitions
+*   search.h	definition of a compiled search string
+*   states.h	global state definitions for mode-line state indicator
+*   syntax.h	declarations having to do with Emacs syntax tables
+*   undo.h	definitions of objects used by the undo facility
+
+
+process control primitives
+
+    asyncproc.h	parameters for asynchronous processes
+    mchan.h	asynchronous process communication channel definitions
+
+Interfaces to system-dependent subsystems (e.g., that are found in D.unix)
+
+    portfile.h	portable file system definitions
+    sigport.h	portable signal mechanism definitions
+    stringdefs.h    portable string handling functions declarations
+    emacsdump.h	parameters related to dumping Emacs sessions
+

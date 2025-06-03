@@ -1,0 +1,8 @@
+: " copytree	copy distribution to another directory "
+# This expects to be run from the top-level distribution directory.
+
+: "${DESTDIR=/usr/emacs/V2.15}"
+#V=v
+
+echo "tar cf - $* | (cd $DESTDIR; tar x${V}f -)"
+tar cf - $* | (cd $DESTDIR; tar x${V}f -)

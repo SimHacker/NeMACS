@@ -1,0 +1,50 @@
+This is the main source directory.  It is the directory from which all
+'make' commands should be issued, both for installation and for building
+all parts of Emacs.  If you are installing Emacs, read ../doc/Installation.
+
+The files in this top-level directory are intended to compile and run
+unmodified on all systems.  All system and machine dependencies are
+isolated in files that reside in subdirectories.  There are several
+subdirectories, which are classified according to the types of modules,
+data files, etc.  that they contain, as one of the following:
+
+    system-specific		modules specific to an operating system
+    machine-specific		modules specific to a machine
+    Emacs "kernel subsystem"	libraries compiled into the Emacs kernel
+    Emacs "helper subsystem"	utilities, etc., used by Emacs at runtime
+
+Note the distinction between machine-specific directories and
+system-specific directories.  For example, D.unix contains Unix-specific
+files, and D.vms contains VMS-specific files.  Since a given machine type
+may run more than one operating system, the machine-dependent files are
+intended to be independent of operating system.  For example, a Vax might
+be running Unix or VMS; hence, D.vax contains Vax hardware-specific files,
+and is intended to work under either Unix or VMS.  In general, each of
+these directories generates a library that is linked into the Emacs
+kernel.  When porting Emacs to a new operating system, you must create
+a new subdirectory for that system.  You may be able to copy the files from
+the directory for the system that is most similar to the new one, and make
+whatever changes are necessary to them.  If the new system is very different
+from any of the others, you may have to start from scratch.
+
+Files in the top-level directory that have the prefix "port" are
+system-independent interfaces for various facilities that may be
+implemented differently on different systems.  They ultimately rely on
+files in the system-specific directory, which have corresponding
+names with a "sys" prefix.  For instance, portfile.h defines a
+system-independent interface for the file manipulation facility that is
+used by Emacs.  The system-specific directory contains a file sysfile.h
+(e.g., D.unix/sysfile.h) which defines the system-dependent aspects of that
+interface.  You can think of the "port" file as a definition of an abstract
+"virtual" facility, and of the "sys" file as the actual implementation of
+that facility on a particular system.  The "port" files are useful if you
+have to implement the facilities on a new system from scratch.
+
+Other subdirectories contain various subsystems that are compiled into the
+Emacs kernel, such as D.eipc, which implements the foreign-process
+communication mechanism.  In general, each of these directories generates a
+library that is linked into the Emacs kernel.
+
+Still other directories, such as D.helpers, hold utility programs, etc.,
+that are not part of the Emacs kernel but which are used during its
+operation, and may be thought of as part of the Emacs system.

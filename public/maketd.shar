@@ -1,0 +1,321 @@
+#! /bin/sh
+# extract files (and dirs) by typing 'sh < filename'
+#
+FRED=1 || (echo "Must use /bin/sh to execute.  Feeding myself to sh.";\
+	/bin/sh $0 ; kill $$)
+echo x - maketd
+sed 's/^X//' > maketd << '--end_of_maketd--'
+X#!/bin/sh
+XPATH=/usr/local/bin:/bin:/usr/bin:/usr/ucb:/usr/new
+X#       Author: Stephan v. Bechtolsheim
+X#       svb @ purdue
+X#
+X#       This is a shell script which runs the C preprocessor on every
+X#       source and this way finds the transitive dependencies
+X#       of the source on all include files.
+X#       The program respects #defines and #ifdefs etc. given in the
+X#       source or on the command line.
+X#
+X#       Options:
+X#       (a) options specific to this shell script
+X#               -a:     /usr/include.....
+X#               -m:     Instead of $MAKEFILE whataver follows '-m'
+X#                       is used as Makefile name to be
+X#                       edited.
+X#               -d:     Generate dependencies only and output on
+X#                       standard output. Don't edit makefile.
+X#       (b) the following options are identical to the options used
+X#               by the C preprocessor:
+X#               -I....
+X#               -D...
+X#               -U...
+X#       (c) other options
+X#               are ignored
+X#
+X
+Xprogname=$0
+X# Name of the Makefile which will be edited to add the dependencies
+XMAKEFILE=Makefile
+Xif [ $# = 0 ] ; then
+X    cat << EOF
+Xusage:  $progname [-ad] [-m<file>] [-o<directory>] [-I...] [-D...] [-U...] <file> ...
+X	-a:     include dependencies on files in directory /usr/include
+X	-m:     to specify another file to be edited as Makefile
+X		(instead of $MAKEFILE)
+X	-d:     dependencies to standard output, no editing of $MAKEFILE
+X	-o:     Dependencies will be of the form <directory>/a.o: ....
+X		(instead of simply a.o:.....)
+X	-I, -D, -U:     as in the C preprocessor
+XEOF
+Xexit
+Xfi
+X
+XTMPFILE=/tmp/mtd1$$.tmp
+Xtouch $TMPFILE
+XTMPFILE2=/tmp/mtd2$$.tmp
+XDEPFILE=/tmp/mtd3$$.tmp
+Xtouch $DEPFILE
+X#       In EDD we generate a editor script to edit Makefile
+XEDD=/tmp/mtd4$$.tmp
+X
+Xtrap 'rm -f $TMPFILE $TMPFILE2 $DEPFILE $EDD ; exit ' 1 2 3 15
+X
+X#       The crucial line - everything after this line will
+X#       disappear in the Makefile and will contain the mechanically
+X#       generated dependencies.
+XCLINE='# DO NOT DELETE THIS LINE - make maketd DEPENDS ON IT'
+X
+X# For the -a, -d options of this program.
+XAOPTION=0
+XDOPTION=0
+XOBJDIR=
+X# Collect in OPTIONS all options you want to pass on to the C preprocessor.
+XOPTIONS=
+Xfor i in $*; do
+X    case $i in
+X#       ****************
+X#       OPTION business
+X#       ****************
+X	-a)
+X	    AOPTION=1
+X	;;
+X	-d)
+X	    DOPTION=1
+X	;;
+X	-m*)
+X	    MAKEFILE=`expr $i : '-m\(.*\)'`
+X	;;
+X	-o*)
+X	    if test $i = '-o' ; then
+X		echo    "$progname: -o option requires directory name"
+X		exit 1
+X	    fi
+X	    OBJDIR=`expr $i : '-o\(.*\)'`
+X	    if test ! -d $OBJDIR ; then
+X		echo    "$progname: -o option: \"$OBJDIR\" is no directory"
+X		exit 1
+X	    fi
+X	    OBJDIR="$OBJDIR/"
+X	;;
+X	-[I,U,D]*)
+X	    OPTIONS=" $OPTIONS $i"
+X	;;
+X
+X	-*)
+X	    echo        "$progname: option \"$i\" unknown, ignored"
+X	;;
+X
+X
+X#       ****************
+X#       source file name business
+X#       ****************
+X	*)
+X	    SOURCE=$i
+X	    if test ! -r $SOURCE ; then
+X		echo    "$progname: file \"$SOURCE\" does not exist, skipped"
+X		continue
+X	    fi
+X#       Run everything through the preprocessor, collect only lines
+X#       which identify that an insert step has been executed by the C preproc.
+X#       Remove from those lines all crep we don't need.
+X#       Then sort this output so we can remove duplictate lines.
+X	    SOURCE_=`echo $SOURCE | sed -e 's,/,\\\/,g'`
+X#           echo "SOURCE is \"$SOURCE\", SOURCE_ is \"$SOURCE_\""
+X	    /lib/cpp $OPTIONS $SOURCE | grep '^#' | \
+X		sed -e 's,^#[ ]*[0-9]*[ ]*,,' -e 's,",,g' \
+X		    -e "/$SOURCE_/d" | \
+X		sort | \
+X		awk  '{ if ($0 != prev) print $0 } { prev = $0 }' \
+X		> $TMPFILE
+X#       If there is no '-a' option, we don't need dependencies on files
+X#       on files in '/usr/include'. Remove these.
+X	    if [ $AOPTION = 0 ] ; then
+X		sed -e '/\/usr\/include/d' $TMPFILE > $TMPFILE2
+X		mv $TMPFILE2 $TMPFILE
+X	    fi
+X
+X#       Generate a nice output now......
+X#       OBJECT: The Source filename with extension '.o' now.
+X	    OBJECT=$OBJDIR`expr $SOURCE : '\(.*\)\..*'`.o
+X#           echo "Object is \"$OBJECT\""
+X
+X#       Now the dependencies, and it checks whether the next dependency
+X#       still fits on the same line. If not a new line is started.
+X#       Instead of './struct.h' write 'struct.h' only.
+X	    awk "BEGIN {printf \"$OBJECT:\t\" ; le=length(\"$OBJECT\")+8} \
+X		{if ((le+length(\$0))>=80) {printf \"\\ \n\t\"; le=8}} \
+X		{printf \" %s  \", \$0 } \
+X		{le += length(\$0)+3} \
+X		END {print}     \
+X		"  $TMPFILE |   \
+X		sed -e 's,\\ ,\\,g' -e 's,//,/,g' -e 's, \./,,g' >> $DEPFILE
+X	;;
+X    esac
+Xdone
+X
+X#       At this point the dependencies are stored in DEPFILE.
+Xif test $DOPTION = 1 ; then
+X    cat $DEPFILE
+X    rm -f $DEPFILE $TMPFILE $TMPFILE2
+X    exit
+Xfi
+X
+X#       ******************************
+X#       Now start editing the Makefile
+X#       ******************************
+Xif test ! -w $MAKEFILE ; then
+X    echo        "$progname: can't edit $MAKEFILE"
+X    exit 1;
+Xfi
+X
+X# We now append $CLINE to the Makefile - this way we make sure
+X# that editing the Makefile does not fail below. If the Makefile
+X# already had such a line it it, it does not matter - the line
+X# will simply go away later.
+Xecho    ''                                              >> $MAKEFILE
+Xecho    "$CLINE"                                        >> $MAKEFILE
+X
+X# Build the editor script to edit the Makefile later.
+Xecho    "/$CLINE/,\$d"                                  >> $EDD
+Xecho    "\$a"                                           >> $EDD
+Xecho    $CLINE                                          >> $EDD
+Xecho    '# Dependencies generated at: '`date`           >> $EDD
+Xecho    ''                                              >> $EDD
+Xcat $DEPFILE                                            >> $EDD
+Xecho    ''                                              >> $EDD
+Xecho    '# DO NOT ADD ANYTHING HERE - WILL GO AWAY'     >> $EDD
+Xecho    '.'                                             >> $EDD
+Xecho    'w'                                             >> $EDD
+Xecho    'q'                                             >> $EDD
+X
+X# Editor scipt done, edit makefile now.
+Xcp $MAKEFILE $MAKEFILE.bak
+Xed - $MAKEFILE < $EDD
+X
+Xrm -f $TMPFILE $TMPFILE2 $DEPFILE $EDD
+X
+X
+X
+--end_of_maketd--
+if test     6195 -ne `wc -c <  'maketd' `
+then
+	echo 'Transmission error.  maketd should be size     6195'
+fi
+echo x - maketd.l
+sed 's/^X//' > maketd.l << '--end_of_maketd.l--'
+X.BE
+X.if n \{.de Q
+X"\\$1"\\$2
+X.\}
+X.if t \{.de Q
+X``\\$1''\\$2
+X.\}
+X..
+X.TH MAKETD 1
+X.UC 4
+X.SH NAME
+Xmaketd \- make transitive dependencies
+X.SH SYNOPSIS
+X.B maketd
+X[ option ... ]
+X[
+X.I file ...
+X]
+X.SH DESCRIPTION
+X.I Maketd
+Xcomputes dependencies for makefiles from sources introduced through
+Xinclude files.  It generates lines
+Xlike
+X.Q "xx.o: e.h struct.h ../h/const.h ..." .
+XIt makes xx.o not only dependent on all files it includes,
+Xbut also recursively on all files other files include.
+X.PP
+XThis is achieved by running the whole source through the C preprocessor which
+Xgenerates information about which file is included into which file
+Xat what line.  This information is extracted to generate the dependency
+Xlines.
+X.PP
+XThe motivation to write this program stems from the fact that make
+Xdoes not recognize transitive dependencies.  Example:
+Xassume the following makefile:
+X.nf
+X
+X       xx.o:   e.h
+X
+X       e.h:    struct.h ../h/const.h
+X
+X.fi
+XA change of
+X.I struct.h
+Xwill
+X.B not
+Xtrigger a recompilation of xx.o.
+X.PP
+XThe directories used in the search for include files
+Xare identical to the ones used by the C-compiler, because the
+XC preprocessor is used.
+XThis also means that `#define's, `#ifdef's, etc. are evaluated.
+XIt may therefore be necessary to recompute the dependencies if
+Xany source has been changed, and especially if
+X.I CFLAGS
+Xin the associated makefile has been changed.
+X.PP
+XA typical application in a makefile goes as follows:
+X.nf
+X
+X	SOURCE = a.c b.c c.c
+X	INCLUDES =  \-I../include  \-I../h
+X	CFLAGS = \-DPURDUE \-DBSD4.2 $(INCLUDES)
+X
+X	maketd:
+X		maketd $(CFLAGS) $(SOURCE)
+X
+X	# DO NOT DELETE THIS LINE \- make maketd DEPENDS ON IT
+X
+X.fi
+XThe generated dependencies will be inserted after the `# DO NOT DELETE...'
+Xline.  Everything after this line will go away through the editing
+Xprocess of the makefile.
+XThe default filename for the makefile is `Makefile', which can
+Xbe changed with the -m option.
+XBefore it is edited, the makefile will be saved in `Makefile.bak'.
+X.PP
+XSeveral options apply:
+X.TP
+X.BI \-a
+XNormally, dependencies on files in `/usr/include' are
+Xnot included \- this option also includes dependencies on those files.
+X.TP
+X.BI \-m file
+XInstead of editing `Makefile', the file named
+X.I file
+Xis edited.
+X.TP
+X.BI \-o directory
+XNormally dependencies are of the form
+X.Q "a.o: ....." .
+XThis option generates dependencies of the form
+X.Q "\fIdirectory\fP/a.o:...." ,
+Xwhich is useful for makefiles which store the objects in
+Xa separate subdirectory.
+XThe name of the directory must not be empty.
+X.TP
+X.B \-I... \-D.... \-U....
+XThese options are identical to the same options of
+X.IR cc (1).
+X.TP
+X.BI \-d
+XInstead of editing the makefile, dependencies are written to standard
+Xoutput.
+X.SH "SEE ALSO"
+Xmake(1), cc(1)
+X.SH "AUTHOR"
+XStephan v. Bechtolsheim (svb)
+--end_of_maketd.l--
+if test     2748 -ne `wc -c <  'maketd.l' `
+then
+	echo 'Transmission error.  maketd.l should be size     2748'
+fi
+echo End of distribution
+exit 0
+

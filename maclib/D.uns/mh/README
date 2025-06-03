@@ -1,0 +1,31 @@
+mh  mail interface package for Emacs (unsupported)	30-Jul-86   mg
+
+The mh package has not yet been fully converted to run under Emacs V2.10.
+Here is a list of the files in the package and their state as of
+30-Jul-86:
+
+    mh-annot.ml			loads
+    mh-doc.ml			loads
+    mh-e.ml			loads, some refurbishing
+    mh-edit.ml			untouched
+    mh-exit.ml			untouched
+    mh-folder.ml		untouched
+    mh-forw.ml			untouched
+    mh-help.ml			untouched
+    mh-inc.ml			untouched
+    mh-mode.ml			untouched
+    mh-move.ml			untouched
+    mh-repl.ml			untouched
+    mh-send.ml			untouched
+    mh-show.ml			untouched
+    mh-unmark.ml		untouched
+
+Some of the problems found while reworking so far are as follows.
+
+    - bind-to-key was often given a character rather than a string
+    - A missing character after a '\' in string constants (possibly ^C)
+	which probably was stripped by transmission somewhere
+
+The reworked code now takes advantage of features new to V2.10, such as
+progn-style bodies for temp-use-buffer and use-local-map, the ++ function,
+local-rebind.

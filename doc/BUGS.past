@@ -1,0 +1,311 @@
+These are all bugs that as far as we can tell have been fixed.  If you see
+evidence that any of them are still around, please report it to
+unipress!emacs.  Be sure to point out that you found it in this file.
+----------------------------------------------------------------------
+The minibuffer is not updated properly when something asynchronous prints a
+message in it while you are typing input.  What had been a prompt
+apparently gets overwritten by the new minibuffer message, though the input
+you had typed so far stays untouched.  This is especially insidious when
+the 'Modified buffers exist; do you really want to exit?' is overwritten
+with 'Command done' but it is still expecting the yes or no.
+----------------------------------------------------------------------
+single-stepping through call-interactively in a large MLisp program
+sometimes causes the source buffer to be overwritten by the compiled MLisp
+code!  [I believe this has been fixed -mg].
+----------------------------------------------------------------------
+On System V (or any system using pipes for async. process communication),
+Emacs sometimes hangs when it is reentered from an inferior
+shell anytime after an asynchronous process has run.  This does
+not always happen, and is probably due to the race condition inherent in
+the jobs.c sighold/sigrelse mechanism.
+----------------------------------------------------------------------
+^X-^K does not work inside shell windows.
+----------------------------------------------------------------------
+Pressing ^G to cancel a help request (that is, immediately after typing
+the help character) results in the following prompt in the minibuffer:
+    Reverse search for:
+----------------------------------------------------------------------
+Setting a variable to novalue causes subsequent references to that
+variable to  produce a "bizarre type" error.  This causes headaches when
+trying to save the return status of some function that returned novalue
+so that you can return that value yourself to your own caller.
+(you might want to to this if you were calling some unknown function
+without knowing whether it returned a value or not).
+----------------------------------------------------------------------
+Filename completion no longer produces a sorted list of names.
+----------------------------------------------------------------------
+getword (the workhorse of get-tty-word, get-tty-command, etc.) returns
+a bogus value if you type ^G at it after trying to complete at an
+ambiguous point by typing space.  For instance, if you type
+    ESC-xend-of-<space>^G
+it will execute end-of-window, which happens to be the last thing that
+matches that string.  If you don't try to complete, i.e. omit just the
+space, it sometimes aborts correctly.
+----------------------------------------------------------------------
+Execute the following MLisp:
+		(define-keymap "orn")
+		(use-local-map "orn")
+		(defun (orn))
+		(current-local-keymap)
+		(use-local-map "orn")
+	Then type any key.
+	This will cause bizarre behavior and probably a core dump,
+	usually the first time but you may need to execute it more
+	than once to induce death.
+Fixed by keymap-3.
+----------------------------------------------------------------------
+process output buffers behave strangely when the output is
+truncated.  To reproduce this problem:
+set process-buffer-size to something small, like 10
+start a shell process ESC-x shell
+generate some output.
+You will probably get a core dump, or at least a 'Bogus setmark to
+N' message.  The core dump happens in ProgN because the binding
+of the marker-valued variable pr-dot (defined in process.ml as a
+local to the process filter function) has gone away (set to 0)
+and ProgN dies when it tries to free it at the end.
+If you guard against that by checking b == NULL in mlprims.c$ProgN,
+that prevents the core dump but produces 'Bogus setmark' messages.
+----------------------------------------------------------------------
+
+    -	Files now retain ownership.  Before, files written out would
+	instead be owned by whomever was running Emacs at the time if
+	backup-by-copying was set to 0.
+    -	Fixed bug that caused MLisp compiler to overwrite the last
+	character of erroneous source strings with \377. [compiler-2]
+    -	push-mark now does not cause infinite loops when moving
+	the gap. [pushmark-1]
+    - 	There was a bug in SitFor that would not  allow the  screen to be
+  	properly updated.  The problem was that DoDsp resets Cant1LineOpt.
+  	The fix was to set Cant1LineOpt to  TRUE after the call to DoDsp.
+    -	buffer-specific variables in main are now set up properly.
+	They had previously been set to wild values instead of the defaults.
+    -	setting default-error-message-format no longer core dumps.
+    -	fixed problem with local rebinds where there was no local keymap
+    -	The minibuffer is no longer checkpointed.
+-----------------------------------------------------------------------------
+    PROBLEM:
+	If you say:
+
+	emacs not-yet-existing-file existing-file
+
+	emacs gets confused. It brings you up in an EMPTY buf-
+	fer associated with the EXISTING file.  Eg:  you can't
+	see the contents of the existing file. -kivolovitz
+     ANSWER:
+	dmm - 12-20-84 - not true anymore the existing file takes
+	precedence and although a buffer is created for the empty
+	file a one window screen will have the existing file in it.
+-----------------------------------------------------------------------------
+    PROBLEM:
+        dm: i tried to do this:
+
+	    (provide-prefix-argument (arg 3) (next-line))
+
+           when what i wanted was this:
+
+	    (provide-prefix-argument 3 (next-line))
+
+	   I got a segmentation fault when the first executed.  Shouldn't 
+	   the compiler catch this type of error?
+	ANSWER:
+	   The problem is now caught by an error message 'Missing arg 2'.
+
+From topaz!rice!rbbb 10 Feb 85 22:28:31 CST remote from rice
+Date:     Sun, 10 Feb 85 22:28:31 CST
+From: David Chase <topaz!rice!rbbb>
+Subject:  Another emacs bug
+To: unix-emacs@cmu-cs-c.ARPA
+
+Emacs: Unipress/Gosling #264
+
+Bug:  non-interactive word (buffer name, especially) completion has
+surprising results.
+
+Setting:
+    1) create buffers "Fool", "Foo", "Foul".
+    2) put yourself in another buffer.
+    3) type ESC-x (get to the command line, the way you know best)
+
+Example #1:
+
+    : execute-mlisp-line (use-old-buffer "Foo")
+    drops you into buffer "Foo" (as expected)
+
+Example #2:
+
+    : execute-mlisp-line (use-old-buffer "Fou")
+    drops you into buffer "Foul" (surprised?)
+
+Example #3:
+
+    : execute-mlisp-line (use-old-buffer "Fo")
+    gives the error
+    "Fo" is ambiguous.
+
+Example #4:
+
+    : execute-mlisp-line (use-old-buffer "Fo?")
+    gives the error
+    "Fo?" doesn't make any sense to me.
+
+Example #5:
+
+    : execute-mlisp-line (use-old-buffer "F")
+    gives the error
+    Missing argument 2.
+
+
+Of course, this seems like no big deal, because nobody really wants to
+call use-old-buffer non-interactively.  BUT -- delete-buffer (a wired
+procedure) uses the same buffer name completion routines, and thus (in the
+above setting)
+
+    : execute-mlisp-line (delete-buffer "Fou")
+
+deletes the buffer "Foul" instead of returning an error.
+
+I think that whenever these functions are called non-interactively
+they should only work for an exact match, since their behavior is only
+predictable in that case.  The following changes to subroutine "getword"
+in "minibuf.c" cause this to happen:
+
+(play C pre-processor, or use as is and define "BUGS")
+----------------------------------------------------------------
+		    if (table[p][len] == 0) {/* exact match */
+			nfound = 1;
+# ifdef BUGS
+			goto exact_match;
+# else
+			break;
+# endif
+		    }
+		}
+	    }
+# ifdef BUGS
+        if (!interactive) {
+	    bestp = -1;
+	    error ("\"%s\" %s", word,
+			"doesn't make any sense to me.");
+	    break;
+	    }
+# endif
+	if (nfound == 1) break;
+----------------------------------------------------------------
+
+
+----------------------------------------------------------------
+	bf_cur -> b_mode.md_NeedsCheckpointing = 0;
+     	bf_modified = 0;
+    }
+# ifdef BUGS
+exact_match:
+# endif
+    if (killee) {
+/*	DelWin (killee);	*/
+	WindowOn (old);
+    }
+----------------------------------------------------------------
+
+
+Comments about the goodness or badness of this "fix" are welcome, since
+it is not a clear-cut bug.
+
+David Chase, Rice University
+
+------------------------------------------------------------------------------
+From topaz!rice!rbbb remote from rice
+From: David Chase <topaz!rice!rbbb>
+Subject:  Badness of my emacs bug fix.
+To: unix-emacs@cmu-cs-c.ARPA
+Usmail: Dept of Comp Sci; POBox 1892; Houston, TX 77251-1892
+Phone:  713-527-8750 (beep) 3835
+Message-Id: <53.rbbb.Iapetus@Rice>
+
+This is a followup to my message of "Sun, 10 Feb 85 22:28:31 CST":
+
+> Bug:  non-interactive word (buffer name, especially) completion has
+> surprising results.
+
+...
+
+> I think that whenever these functions are called non-interactively
+> they should only work for an exact match, since their behavior is only
+> predictable in that case.  The following changes to subroutine "getword"
+> in "minibuf.c" cause this to happen:
+
+(and code followed)
+
+Sadly, my fix broke keyboard macros, because the macros are indeed just
+played back (non-interactively) to the keyboard.  Typing
+
+	"ESC-xlist-buf "
+
+will properly list the buffers while defining the macro, but when the macro
+is later executed, you get:
+
+	"list-buf" doesn't make any sense to me.
+
+
+I would say that I'm in a little deep right now, and I don't know of any
+good quick fixes.  Perhaps delete-buffer shouldn't complete on buffer
+names; that would avoid the dangerous behavior that brought this to my
+attention.  (That dangerous behavior was this:  "(delete-buffer "Foo")"
+invoked non-interactively will delete "Foo", or a name-completion match(!)
+if there is no "Foo". This can be unfriendly, and there has been at least
+one case of this destroying someone's important buffer here.
+
+David Chase, Rice U
+
+----------------------------------------------------------------------
+temp-use-buffer now invokes ProgN to process its arguments, but it does not
+hide the first argument (the buffer name) from ProgN.  When ProgN is
+invoked, the argument pointer indeed points at the second argument as given
+to temp-use-buffer.  But when ProgN ends, it steps through the arguments
+looking for local variable names to unbind,
+*starting with the first one* (which is really the buffer name given to
+temp-use-buffer). If that argument
+happens to be a variable name, ProgN thinks it is a local variable and
+unbinds it at the end.  This bug causes the following to produce "unbound
+variable foo".  To get around this, make the first argument be (concat
+foo).
+
+(progn foo
+	(temp-use-buffer foo
+		(message foo)
+	)
+	(setq foo "bar")
+)
+V2.01 Emacs - Is M-X Debug supported?
+
+I have one .ml file that when I load it with M-X Debug in effect I get
+	": invoked before it was defined"
+It does not get the error if M-X Debug is not in effect.
+
+I have another .ml file that when I load it with M-X Debug in effect I get
+	"Segmentation fault: (core dumped)"
+about half the time.  It does not do this if M-X Debug is not in effect.
+[This happened because the compiled MLisp object was too big for the 16-bit
+offsets used internally to span.  Debugging information can puff up files
+that would otherwise not have this problem, which is why it only crashes
+with debugging on.  This problem should be fixed in V2.10.]
+----------------------------------------------------------------------
+From: sunrise!allegra!philabs!mcvax!enea!erix!erialfa!kjelle (Kjell Eriksson)
+Date: Tue, 4 Jun 85 08:06:08 -0200
+To: philabs!allegra!sunrise!unipress!emacs
+
+>From Kjell Eriksson
+     Ericsson Information Systems AB
+     S-163 98 Stockholm
+     SWEDEN
+
+Our system: SUN 2/170 Unix 4.2BSD and Vt100 emulating terminals
+
+Normally the terminal, a DEC vt100 emulation, is set in DECAWM 
+(AutoWrapMode) mode. When you enter Emacs (as well as vi) it should set
+DECAWM off. With my termcap entry vi does and emacs doesn't. The DECAWM-off
+string is in the termcap entry 'ti' 'ti=\E[?7l'. 'te' is 'te=\E[?7h' to
+set DECAWM on again when emacs exits. I am 100% sure that these strings
+are NOT sent to the terminal. Our vt100 emulation has a monitor mode where
+it dumps every character received in hex on the screen.
+[V2.10 sends ti and te from the termcap entry, if it can find them. - mg]

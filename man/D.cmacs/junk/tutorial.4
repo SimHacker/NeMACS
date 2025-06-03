@@ -1,0 +1,149 @@
+.sp 2
+.NH 2
+.IX Tutorial examples
+.IX Examples, tutorial
+Tutorial Examples
+.PP
+Below is a series of examples illustrating some advanced C-macs
+editing commands.  If you are unfamiliar with them, we suggest
+you try them out on a practice file.  The commands are printed
+in boldface as they are to be typed, followed by a description
+of their effects.  The emphasis here is on editing commands which
+are more difficult to understand without illustration.
+.sp 2
+.LP
+.us "\fIExample 1.\fR"
+.IP
+Start with a practice file.  In this example, it will be 
+called ``arthur''.  This file should have at least two
+pages' worth of text in it.  When you first start your C-macs session,
+the buffer ``arthur,'' associated with the file ``arthur'',
+will be in the only window on the screen.
+.LP
+\fB^X-2\fR
+.LP
+(or \fBESC-xsplit-current-window[RETURN]\fR)
+.IP
+Splits the window into two windows.  Now you will have two windows
+on the screen, each showing a buffer called ``arthur''.  Try making
+a change to one window and notice that the change will be displayed
+in the other one as well.
+.sp 2
+.LP
+.us "\fIExample 2.\fR"
+.IP
+Set the mark at one point in the file:
+.LP
+\fBESC-[SPACE]\fR
+.LP
+(or \fBESC-xset-mark[RETURN]\fR)
+.IP
+and then
+move the cursor two lines down.  Now type
+.LP
+\fBESC-xcopy-region-to-buffer[SPACE]lancelot[RETURN]\fR
+.IP
+The region you defined has now been copied
+to the named buffer ``lancelot''.
+.LP
+.us "\fIExample 3.\fR"
+.IP
+To see the named buffer ``lancelot'', type
+.LP
+\fBESC-xpop-to-buffer[SPACE]lancelot[RETURN]\fR
+.IP
+Notice that the cursor moved to another window, which now shows
+the buffer ``lancelot''.  The contents of ``lancelot'' are the region
+that you copied from ``arthur''.
+.LP
+.us "\fIExample 4.\fR"
+.IP
+While in the buffer ``lancelot,'' try typing
+.LP
+\fBESC-xcurrent-file-name[RETURN]\fR
+.IP
+Notice that the value returned is ``\0''.  This means that
+the buffer ``lancelot'' is not yet associated with a file.
+.LP
+.us "\fIExample 5.\fR"
+.IP
+To write out the contents of the buffer ``lancelot'' to a file
+called ``galahad,'' type
+.LP
+\fB^X-^Wgalahad[RETURN]\fR
+.LP
+(or \fBESC-xwrite-named-file[SPACE]galahad[RETURN]\fR)
+.IP
+The contents are written out to a new file called ``galahad,''
+and the buffer ``lancelot'' will hereafter be associated with that
+file.  Every time you write out that buffer using \fBwrite-current-file\fR,
+it will be written to the file ``galahad.''
+.IP
+To make the association less confusing, let's rename the buffer:
+.LP
+\fBESC-xrename-buffer[SPACE]lancelot[SPACE]galahad[RETURN]\fR.
+.IP
+Now the buffer has the same name as its associated file.
+.LP
+.us "\fIExample 6.\fR"
+.IP
+Try switching to the other window, containing the buffer ``arthur,''
+using command completion.
+.LP
+\fBESC-xnext-w[SPACE]\fR
+.IP
+Since ``next-w'' is enough to uniquely identify the command \fBnext-window\fR,
+C-macs will execute it.  You are now in the buffer ``arthur''.
+.LP
+.us "\fIExample 7.\fR"
+.IP
+Set the mark at one position in the buffer,
+and then move the cursor a few lines upwards.
+Now check the boundaries of the region you've defined by
+typing
+.LP
+\fB^X-^X\fR
+.LP
+(or \fBESC-xexchange-dot-and-mark[RETURN]\fR)
+.IP 
+Notice that the cursor has
+moved to the mark's position and the (invisible) mark to
+the previous position of the cursor.  Execute this command
+a few times to see the region.
+.IP
+Now narrow C-macs's ``vision'' to just that region:
+.LP
+\fBESC-xnarrow-region[RETURN]\fR
+.IP
+Hereafter, the commands you execute will take effect only within
+this region.  For all practical editing purposes, the text outside
+the region is ``invisible''. 
+It still exists, but is not being displayed. Move 
+around the region a few
+times, and then move to the beginning of the region. Try replacing 
+one character with
+another:
+.LP
+\fBESC-re[RETURN]3[RETURN]\fR
+.LP
+(or \fBESC-xreplace-string[SPACE]e[RETURN]3[RETURN]\fR)
+.IP
+This will replace all the e's in the region with 3's.
+Now type
+.LP
+\fB^X-^U\fR
+.LP
+(or \fBESC-xnew-undo[RETURN]\fR)
+.IP
+followed by several [SPACE]s.  The first change undone
+is that one made to the e's in the region.  The cursor will then
+retrace its previous step with each [SPACE] that you type, until
+you eventually return to the buffer ``galahad''.  Notice that
+the one command that has not been undone is the \fBnarrow-region\fR.
+To undo this, return to the buffer ``arthur'' and type
+.LP
+\fBESC-xwiden-region[RETURN]\fR
+.IP
+The rest of the text outside the region will reappear.
+.LP
+

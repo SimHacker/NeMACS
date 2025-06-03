@@ -1,0 +1,32 @@
+#! /bin/sh
+#
+# dbstream database-file template-file
+#
+# Reads list of database keys from stdin, prints named entries from the
+# database on stdout.  database-name gives the name of the database file,
+# without the extension, which must be a full path name or be relative to the
+# current directory
+# 
+# Keys that have no entry in the database are printed on stderr as they are
+# encountered.
+# 
+dbname=$1
+template=$2
+
+while read entry
+  do
+	case $entry in
+	    *) if dbprint "$dbname" "ref`basename ${dbname}`:$entry"
+		    then true		# dbprint already said the right stuff
+		    else echo "Token: " $entry
+			echo 1>&2 $entry
+	       fi |
+		if fill "$template"
+		    then continue
+		    else echo 1>&2 "$entry: botched (see above message)"
+		fi
+		;;
+	esac
+  done
+exit 0
+

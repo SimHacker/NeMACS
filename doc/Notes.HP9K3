@@ -1,0 +1,26 @@
+Emacs V2.10 on the HP9000 series 300 running HP-UX 5.0
+
+This system is one of the nicest SystemV compatibles around, and runs Emacs
+quite well.  The only system-specific problems are as follows:
+
+    When run in a shell window, csh always echoes its input, including the
+    ^M, before executing the command.  This is because the HPUX version of
+    csh does not behave properly when given the -i option when its input
+    and output are pipes.  Without the -i option, it does not echo the
+    commands, but it also does not print a prompt.  The bourne shell
+    (sh) does behave properly.
+
+    Beware that special keys on HP terminals send strings that look like
+    standard Emacs keybindings.  For instance, on the HP9837, function key
+    1 sends ESC-r-RETURN.  ESC-r is bound to replace-string by default.
+
+Notes for hackers.  You can skip this if you aren't interested in Emacs
+internals.
+
+    HP terminals MUST use the TrmHP Emacs terminal driver.  The termcap
+    driver TrmTERM cannot handle the unconventional behavior of HP
+    terminals.  As distributed, Emacs will use the TrmHP driver if the
+    terminal type name (as given by TERM) begins with "hp".  See the file
+    src/D.term/Trm.c for how Emacs selects which driver to use and how to
+    change it.
+

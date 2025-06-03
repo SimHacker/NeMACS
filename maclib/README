@@ -1,0 +1,38 @@
+This directory contains the Emacs MLisp libraries.  These libraries are
+considered to be part of Emacs and are fully supported as such.  Some
+of these are loaded automatically when Emacs starts up, by code in the
+Globalpro.ml site customization file.  (See that file to find out which
+libraries are automatically loaded at your site.)  You may load other
+libraries as you wish, in your .emacs_pro or as you need them.
+
+In addition to the supported libraries there are several subdirectories
+that contain other libraries that you may want to use.
+
+	D.uns		These are unsupported packages that you may use
+			at your discretion.  Most of them do what they
+			are supposed to, but we do not guarantee they
+			will work.  You may have to tweak them to get
+			them to do what you want.  We will try to fix
+			problems when they are reported, but we cannot
+			commit to spending a lot of effort on them.
+			We encourage you to send bug reports, and
+			especially fixes, for these libraries.
+
+	D.term		Terminal specific libraries that set up terminals
+			in the proper mode for Emacs, set up keypad key
+			bindings, etc.  These files are public domain,
+			and may be freely copied, modified, and
+			redistributed.  The distributed Globalpro.ml
+			tries to load the file ${TERM}.ml, where ${TERM}
+			is your terminal type in the TERM environment
+			variable.  It does not complain if it cannot
+			find the file.  To have this work, install the
+			terminal setup packages for the terminals you use
+			so that Emacs can find them.
+
+	D.public	These packages have been placed in the public
+			domain by their authors.  Many of them were
+			posted to Usenet newsgroups.  You are free to
+			copy them as you wish, in accordance with any
+			notices that the authors may have put in the
+			MLisp source code.

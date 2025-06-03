@@ -1,0 +1,43 @@
+This directory contains description databases for the standard C libraries
+and Unix system calls for Unix 4.[23]bsd and System V.  The files are
+listed below.  See the header of each file for more details.
+These files are database generation scripts that may be given as input to
+the dbbuild utility.  Each file places entries in one or more of the
+following databases:
+
+	common	    descriptions common to all Unix systems
+	bsd	    descriptions specific to 4.[23]bsd
+	sysv	    descriptions specific to all System V implementations
+	unisoft	    descriptions specific to Unisoft System V 
+	mpx	    (UNIMPLEMENTED) descriptions for v7/4.1bsd mpx facility
+	bsd41	    (UNIMPLEMENTED) descriptions specific to 4.1bsd
+
+The database-generation scripts are as follows:
+
+    lib		    contains complete descriptions of most of the library
+		    functions
+
+    syscalls	    contains the bulk of sections 2 and 3 in both the 4.2
+		    and Unisoft System V manuals.  Some of these entries
+		    have only basic information, others have complete
+		    descriptions.
+
+    bsd-net	    Basic info on entries from 3N in the 4.2 manual.
+		    calling sequence, necessary header files, one line
+		    description.
+
+    c-lang	    contains descriptions for C language keywords.
+
+The following files are not considered part of the C databases, but are
+included in case they contain useful descriptions.
+
+    Uc-unknown	    contains C functions of unknown origin that were in the
+		    original quickinfo.sh.
+
+    Uleftover	    contains leftover entries from quickinfo.sh.
+		    Some look like C functions but were
+		    not in either of the manuals.
+
+    Ucfuncs	    undetermined contents
+    Usyscalls	    "	"   "
+

@@ -1,0 +1,77 @@
+-----------------
+editing ../maclib/Globalpro.ml
+;(load "compat.ml")	;uncomment this line to enable old name compatibility.
+No change; not updating ../maclib/Globalpro.ml
+-----------------
+editing ../src/2malloc.h
+#define MSTATS	    TRUE	    /* TRUE to enable statistics */
+updating ../src/2malloc.h
+-----------------
+editing ../src/ChanDefs.h
+#define	EIPC		FALSE	/* FALSE to use EIPC facility */
+No change; not updating ../src/ChanDefs.h
+-----------------
+editing ../src/D.eipc/eipc.h
+#define TCPconnect	FALSE	    /* Berkeley TCP sockets 4.3, hybrid sysv */
+#define PIPEconnect	TRUE	    /* SYS_V */
+No change; not updating ../src/D.eipc/eipc.h
+-----------------
+editing ../src/D.term/Makefile
+#WTERMX11	=  TrmX11.o	# X11 window system driver
+updating ../src/D.term/Makefile
+-----------------
+editing ../src/DspVScreen.h
+#define SMALLSCREEN	FALSE	/* uncomment for small screen */
+No change; not updating ../src/DspVScreen.h
+-----------------
+editing ../src/Makefile
+MANDIR		= /usr/man/u_man/man1
+LDFLAGS		= -n
+CFLAGSALL	=
+CFLAGSOPT	= -O
+MCFLAGSINC	=
+#MACHSPECLIBAN	= ThereIsNone	    # uncomment if no system-spec library
+MACHSPECLIBAN	= ThereIsNone	    # uncomment if no system-spec library
+#WLIBSX11	= -lXt -lX11		    	    # X11
+#TLIBSCURSES	= -lcurses
+#RANLIB		= ranlib $@
+TLIBSCURSES	= -lcurses
+BINDIR		= /up/local/bin
+LIBDIR		= /up/local/lib
+BINMOVE	= ln
+LIBMOVE = ln
+EMACSNAME	= almacs
+updating ../src/Makefile
+-----------------
+editing ../src/Trm.h
+#define TERMINFO	TRUE
+#define GENERICTERM	TRUE
+No change; not updating ../src/Trm.h
+-----------------
+editing ../src/config.c
+/*	{ "",		    TrmX11,	"TrmX11"	},	/* */
+char           *Dfl_EPATH	= "/up/local/lib/emacs/maclib";
+char	       *Dfl_DbDir	= "/up/local/lib/emacs/databases/";
+char	       *Dfl_HlprDir	= "/up/local/lib/emacs/";
+char           *GlobalProfile	= "/up/local/lib/emacs/maclib/Globalpro.ml";
+updating ../src/config.c
+-----------------
+editing ../src/config.h
+#define MACHINE_NAME   	"System V"
+#define		SYS_V		FALSE	/* ATT or Unisoft system V */
+#define		SYS_V		TRUE	/* ATT or Unisoft system V */
+#define	MACH_IBMRT	FALSE	/* if IBM-PC/RT */
+#define LONGNAMES	TRUE	
+#define HAS_NAMEDPIPE	TRUE
+#define HAS_FCNTL	TRUE
+#define HAS_BSD_DIR	FALSE
+#define HAS_FDSET	FALSE
+#define HAS_KILLPG	FALSE    /* FALSE if killpg(2) system call exists */
+#define HAS_PUTENV	TRUE
+#define HAS_SYMLINKS	FALSE
+#define HAS_SELECT	FALSE
+#define HAS_DOPRNT	FALSE
+#define MACHINE_NAME   	"IBMRT/AIX"
+#define	MACH_IBMRT	TRUE	/* if IBM-PC/RT */
+#define SMALL		FALSE
+No change; not updating ../src/config.h

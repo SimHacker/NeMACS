@@ -1,0 +1,9 @@
+This directory contains tools for examining and building terminfo
+entries.  terminfo is the standard System V facility that maintains a
+database describing how to perform various operations on many
+different terminals.  If your system doesn't have a directory
+/usr/lib/terminfo, then you probably don't have this facility, and
+these tools won't be very useful to you.
+
+These tools are not supported by anyone.  They are provided because
+they may make life easier for those who don't mind hacking on them.

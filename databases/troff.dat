@@ -1,0 +1,428 @@
+
+raw	alias a b	make b an alias for macro, request, or register a
+
+raw	kern mode	adjust fit of characters; mode = on|off
+
+raw	hyxd mode	use exception dictionary; mode = on|off
+
+raw	ffam family	set typeface family implid by R I B BI
+
+raw	\(ga		grave accent
+
+raw	\(aa		acute accent
+
+raw	wh N a		page trap; invoke macro a at position N from bottom
+
+raw	vs N		set inter-line leading space to N
+
+raw	ul N		switch to font specified by uf for N input lines
+
+raw	uf F		set font for ul to F; default is I
+
+raw	tr abcd		translate a to b, etc., on output
+
+raw	tm string	output string to stderr
+
+raw	tl	three part title
+
+raw	ti N		set temporary indent to N
+
+raw	tc c		set tab repetition character to c
+
+raw	ta Nt		set tab to N adjusted left, unless t=R or C
+
+raw	sy shellcmd	execute cmdline and return.  .! = .sy
+
+raw	sv N		allocate contiguous vertical space N
+
+raw	ss N		set space character size to N/36 em
+
+raw	sp N		move base-line down N
+
+troff	so	source from (ie, include) file
+
+raw	rt		return (upward) to previous mark
+
+raw	rs		restore space mode
+
+raw	rr R		remove register R
+
+raw	rn a b		remove request, macro, or string a to b
+
+raw	rm a		remove request, macro, or string a
+
+raw	rd prompt	read insertion from stdin
+
+raw	ps N		set point size to N
+
+raw	po N		left margin offset by N
+
+raw	pn N		number next page N
+
+raw	pm t		print macro names and sizes; if t print total size
+
+raw	pl N		set page length to N
+
+raw	pi prog		pipe output to program prog
+
+raw	pc	page number
+
+raw	os		allocate deferred contiguous vertical space
+
+raw	nx filename	change to file filename
+
+raw	ns		set no-space mode on
+
+raw	nr R N M	set number register R to N; autoincrement M
+
+raw	nn N		do not number next N lines
+
+raw	nm N		line number mode on; next output line is N
+
+raw	nh		no hyphenation
+
+raw	nf		no filling or adjusting of output lines
+
+raw	ne N		need N vertical space
+
+raw	na		no adjusting of output lines
+
+raw	mk		mark current vertical position
+
+raw	mc c N		set margin character
+
+raw	lt	length of title is N units
+
+raw	ls N		multiply leading by N for each line
+
+raw	ll N		set line-length to N
+
+raw	lg N		ligature mode on if N > 0
+
+raw	lc c		set leader repetition character to c
+
+raw	it N a		input-line-count trap; invoke macro a after N lines
+
+raw	in N		set indent to N
+
+raw	ig b		ignore till call of b
+
+raw	if	cond (> 0), !cond (<= 0), 'a'b' (a==b), !'a'b' (a!=b)
+
+raw	ie	'if' portion of if-else; syntax same as if
+
+raw	hy N		hyphenate in mode N
+
+raw	hw word1	user-specified hyphenation exception words
+
+raw	hc c		hyphen-point indicator character is c; default \%
+
+raw	ft F		change font to F
+
+raw	fp N F		make N an alias for font F
+
+raw	fl		flush output buffer
+
+raw	fi		fill output lines
+
+raw	fc a b		set field delimiter a and pad character b
+
+raw	ex		exit
+
+raw	ev N		switch environments; N = 0,1,2
+
+raw	eo		turn off escape character mechanism
+
+raw	em a		at end invoke macro a
+
+raw	el	'else' portion of if-else
+
+raw	ec c		set escape character to c; default is \
+
+raw	dt N a		diversion trap; invoke macro a at position N
+
+troff	ds  define string, for later substitution by \* or \*(
+
+raw	di a		divert output to macro a
+
+raw	de a b		define macro a; end at call of b
+
+raw	da a		divert and append to a
+
+raw	cu N		like ul
+
+raw	cs F N M	font F made monospace
+
+raw	ch a N		change trap a position to N
+
+raw	cf file		copy file verbatim to output
+
+raw	ce N		center next N input lines
+
+raw	cc c		set control character to c; default is . (period)
+
+raw	c2 c		set no-break control character to c; default is '
+
+raw	br		break; end of filled block
+
+raw	bp N		begin new page, number N
+
+raw	bd S F N	if current font is F embolden special fonts N-1
+
+raw	as a string	append string to string a
+
+raw	am a b		append to macro
+
+raw	af R c		assign format to register R (c=1,i,I,a,A)
+
+raw	ad c		adjust output lines with mode c
+
+ms	[<	for refer -s or -e
+
+ms	]-	source file for refer
+
+ms	XS	table of contents
+
+ms	XP	exdented paragraph
+
+ms	XK	internal (used by keep)
+
+ms	XF	actually print footnote
+
+ms	XD	real display macro (internal)
+
+ms	UX	UNIX macro
+
+ms	UL	underline in troff
+
+ms	TS	source file for tbl
+
+ms	TM	thesis mode (sources ms.ths)
+
+ms	TL	redefs (internal)
+
+ms	TA	set default tabs
+
+ms	SM	smaller
+
+ms	SH	section header
+
+ms	RT	reset (at new paragraph)
+
+ms	RS	right shift
+
+ms	RQ	real keep release
+
+ms	RP	released paper format
+
+ms	RE	retreat left
+
+ms	RC	undocumented, multi-column related (internal?)
+
+ms	RA	redefine abstract
+
+ms	QP	quote paragraph
+
+ms	PT	page titles
+
+ms	PP	regular paragraph
+
+ms	P1	PT on 1st page
+
+ms	OH	odd page header
+
+ms	OF	odd page footer
+
+ms	NP	new page
+
+ms	NL	normal
+
+ms	NH	numbered header
+
+ms	ND	no date or new date
+
+ms	MC	multiple columns, arg is col width
+
+ms	LP	left paragraph
+
+ms	LG	larger
+
+ms	LD	left display with no keep
+
+ms	KS	begin regular keep
+
+ms	KQ	real keep processor
+
+ms	KF	begin floating keep
+
+ms	KE	end keep
+
+ms	KD	keep redivert
+
+ms	IZ	initialize (before text begins)
+
+ms	IX	index words to stderr
+
+ms	IP	indented paragraph
+
+ms	ID	indented display with no keep
+
+ms	FX	divert leftover footnote for next page
+
+ms	FV	get leftover footnote from previous page
+
+ms	FS	begin footnote on cover
+
+ms	FQ	real floating keep processor
+
+ms	FP	footnote paragraph
+
+ms	FO	footer
+
+ms	FK	replaces FE after cover
+
+ms	FJ	replaces FS after cover
+
+ms	FE	end footnote on cover
+
+ms	FA	print line before footnotes
+
+ms	EQ	source file for eqn
+
+ms	EM	end macro (process leftover keep)
+
+ms	EH	even page header
+
+ms	EF	even page footer
+
+ms	DS	display with keep (L=left I=indent C=center B=block)
+
+ms	DF	finish block display
+
+ms	DE	end display of any kind
+
+ms	DA	force date
+
+ms	CM	cut mark
+
+ms	CD	centered display with no keep
+
+ms	C2	undocumented, multi-column related (internal?)
+
+ms	C1	undocumented, multi-column related (internal?)
+
+ms	BX	word in a box
+
+ms	BT	bottom title
+
+ms	BG	begin (at first paragraph)
+
+ms	BD	block display: center entire block
+
+ms	B1	source file for boxed text
+
+ms	AU	internal
+
+ms	AM	better accent marks
+
+ms	AI	internal
+
+ms	AE	internal to RA	(redefine abstract)
+
+ms	AB	internal to RA (redefine abstract)
+
+ms	2C	double column
+
+ms	1C	single column
+
+raw	\*(xx		interpolate string xx
+
+raw	\}		end conditional block
+
+raw	\|		1/6 em narrow space
+
+raw	\{		begin conditional block
+
+raw	\zc		print character c with zero width (spacing)
+
+raw	\x'N'		extra line-space (neg. before, pos after)
+
+raw	\w'string'	interpolate width of string
+
+raw	\v'N'		local vertical motion; move down N
+
+raw	\u		reverse (up) 1/2 em vertical motion
+
+raw	\t		insert non-interpreted horizontal tab
+
+raw	\sN		change pointsize
+
+raw	\r		reverse (up) 1 em vertical motion
+
+raw	\p		break and spread output line
+
+raw	\o'abc...'	overstrike chars a,b,c
+
+raw	\nx \n(xx	interpolate number register x or xx
+
+raw	\l'Nc'		horizontal line drawing (with optional c)
+
+raw	\kx		mark horizontal input pos in register x
+
+raw	\h'N'		local horizontal motion; move right N
+
+raw	\fx \f(xx \fN	change font to x or xx, or position N
+
+raw	\e		current escape char
+
+raw	\d		forward (down) 1/2 em vertical motion
+
+raw	\c		interrupt text processing
+
+raw	\b'abc...'	bracket-building function
+
+raw	\a		non-interpolated leader
+
+raw	\`		grave accent
+
+raw	\^		1/2 em half-narrow space
+
+raw	\\		prevent interpretation of \
+
+raw	\X		literal character X if X not special
+
+raw	\S'n'		set character slant to n degrees
+
+ms	R	roman font
+
+raw	\L'Nc'		vertical line drawing (with optional c)
+
+ms	I	italic
+
+raw	\H'n'		set character height to n
+
+ms	D	expands to .ID \$1
+
+ms	B	bold
+
+raw	\0		digit width space
+
+raw	\.		period
+
+raw	\-		minus sign in current font
+
+raw	\*x		interpolate string x
+
+raw	\(newline)	insert an ignored newline
+
+raw	\'		acute accent
+
+raw	\&		zero-width space
+
+raw	\%		hyphen-point
+
+raw	\$N		interpolate arg; N is single digit
+
+raw	\!		transparent line indicator
+
+raw	\(space)	unpaddable space

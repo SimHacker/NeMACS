@@ -1,0 +1,48 @@
+% menuclasses.ps    Class definitions for Unipress Emacs menus
+%
+% This is loaded into the PS display server the first time the user presses
+% the menu (right) mouse button.  That button is initially bound to
+% load-main-menu, which loads this file.
+% 
+% Don Hopkins
+% 
+
+systemdict begin
+
+/menuclasses.ps true def % for ps-autoload
+
+% ------------------------------------ %
+% PieMenu
+systemdict /PieMenu known not {
+  systemdict /DontSetDefaultMenu true put
+%  (piemenu.ps) runforemacs
+  (piemenu.ps) getfromemacs
+  framebuffer /GLCanvas known { % SGI 4Sight?
+%    (sgipie.ps) runforemacs
+    (sgipie.ps) getfromemacs
+  } if
+  systemdict /DontSetDefaultMenu undef
+} if
+
+
+% ------------------------------------ %
+% ColorPieMenu
+
+systemdict /ColorPieMenu known not {
+%  (colorpie.ps) runforemacs
+  (colorpie.ps) getfromemacs
+} if
+
+/ColorPie ColorPieMenu def % For old times sake
+
+% ------------------------------------ %
+% PulloutPieMenu
+
+systemdict /PulloutPieMenu known not {
+%  (pullout.ps) runforemacs
+  (pullout.ps) getfromemacs
+} if
+
+/ParamPieMenu PulloutPieMenu def % For old times sake
+
+end % systemdict

@@ -1,0 +1,97 @@
+% Emacs scroll bar class.
+% Stolen from Eric Messick's psterm and frobbed by Don Hopkins.
+
+EmacsDict begin
+        /EmacsScrollbar SimpleScrollbar
+        dictbegin
+                /Tracking false def
+        dictend
+        classbegin
+
+                /DoScroll { % - => -
+                        SetScrollValue
+                        ItemValue ItemPaintedValue ne
+                                {EraseBox PaintBox NotifyUser}
+                        if
+                } def
+                /SetValue { % value => -
+                        /ItemValue exch def
+                        /paint self send
+                } def
+                /ClientDown {
+                        /Tracking true def
+                        /ClientDown super send
+                } def
+                /ClientUp {
+                        /Tracking false def
+			/ClientUp super send
+                } def
+                /SetScrollBarValue { % value range_array => -
+                        Tracking {
+                                pop pop         % it'll catch up
+                        } {
+                                /setrange self send
+                                /SetValue self send
+                        } ifelse
+                } def
+                /ResetScrollBarValue { % value range_array => -
+                        Tracking {
+                                pop pop         % it'll catch up
+                        } {
+			      gsave
+				ItemCanvas setcanvas
+				EraseBox
+				setrange
+				CheckValueBounds
+				/ItemValue exch def
+				PaintBox
+			      grestore
+                        } ifelse
+                } def
+
+		/UpdateValue {
+		  ItemEventMgr null eq {
+		    gsave
+		      CheckValueBounds
+		      /ItemValue exch def
+		      ItemCanvas setcanvas EraseBox PaintBox
+		    grestore
+		  } {pop} ifelse
+		} def
+
+% 		/MaybeStartItem {
+% 		  Tracking not {
+% 		    CurrentEvent /KeyState get {
+% 		      PointButton eq {
+% % 			CurrentEvent begin
+% % 				/Name PointButton def
+% % 				/Action /DownTransition def
+% % 			end
+%  			StartItem /foo dbgbreak
+%  			CurrentEvent copy dup begin
+%  			  /Name ItemButton def
+%  			  /Action /DownTransition def
+%  			end sendevent
+% 			exit
+% 		      } if
+% 		    } forall
+% 		  } if
+% 		} def
+% 
+% 		/ClientEnter { (foo!\n) [] dbgprintf null pop } def
+% 
+% 		/ClientExit {
+% 		  ClientUp StopItem
+% 		} def
+% 
+% 		/makestartinterests {
+% 		  /makestartinterests super send
+% 		  [ exch aload pop
+% 		      /EnterEvent {/MaybeStartItem /Self GetFromCurrentEvent send}
+% 		      null ItemCanvas eventmgrinterest
+% 		      dup /Self self PutInEventMgrInterest
+% 		  ]
+% 		} def
+
+        classend def
+end % EmacsDict

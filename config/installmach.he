@@ -1,0 +1,7 @@
+
+If you answer TRUE to this question, Emacs will install any machine-specific
+fonts and/or files that it has for your machine.  If you answer FALSE, Emacs
+will omit any machine-specific fonts and/or files that it has for your
+machine.
+This question should only be asked if you are installing Emacs on a Sun.
+

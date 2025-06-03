@@ -1,0 +1,47 @@
+
+UniPress Emacs V2.20		Copyright (C) 1988, 1989 UniPress Software, Inc.
+
+This is the BINARY INSTALLATION PROCEDURE for UniPress Emacs V2.20.
+You are going to be asked a series of questions.  Emacs will
+use your answers to these questions to configure itself for
+your system.
+
+Emacs was shipped to you with all of its drivers installed.  You can run 
+Emacs this way, but the Emacs image will be very large.  You can use this
+script to rebuild Emacs and include only the drivers that you want.
+
+You must decide what drivers you would like compiled into Emacs.
+For each question to which you answer TRUE, Emacs will include another
+driver.  Each driver will make your Emacs image bigger.  You cannot
+include drivers that you cannot support.  This means that if you
+don't have the X11 libraries, Emacs will not be able to compile in
+the X11 driver.  Do not include drivers that you cannot support.
+
+The drivers that Emacs does support and will ask you about are:
+		NeWS (4Sight)
+		X11
+		X10
+		SunView (SunTools)
+ 		Silicon Graphics IRIS-GL (Mex)
+
+If you want to include one of these drivers, answer TRUE when the script asks 
+you about it.
+
+1) IF YOU WANT MORE INFORMATION on the question that you are answering,
+   type a question mark (?) and the script will display a paragraph
+   describing the question in more detail.
+
+2) The default answers to each question are in [square brackets].
+   All of the defaults are set to FALSE.  If you accept all of the default
+   answers, you will build an Emacs that does not include any of the drivers.
+
+3) After you have answered all the questions, the INSTALLATION PROCEDURE
+   will compile the included Emacs sources and install an executable Emacs
+   binary on your filesystem.
+
+IF YOU MAKE A MISTAKE OR IF YOU WANT TO CHANGE THE ANSWER YOU GAVE
+TO A PREVIOUS QUESTION, IT IS SAFE TO INTERRUPT THIS PROGRAM AND
+START AGAIN. (control-C is the usual interrupt character in UNIX.)
+
+IF YOU WANT HELP ON A QUESTION, TYPE A QUESTION MARK (?) AT THE PROMPT.
+

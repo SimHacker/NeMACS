@@ -1,0 +1,8 @@
+
+If you answer TRUE to this question you will customize your sources to
+generate an Emacs that will support the Silicon Graphics IRIS-GL (Mex) window
+system.  You will only be asked this question if you answered no to both the
+X-window driver question and the PostScript driver question and your system
+has a file named /usr/include/gl.h.
+
+

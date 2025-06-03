@@ -1,0 +1,77 @@
+; uniguide.ml	support for UniGuide Unix admin & tutorial hypertext
+; 
+; This library is UNSUPPORTED - it is not guaranteed to work.
+; 
+; (#uniguide-functions-available) - something you can check to see if all
+; the others have been defined
+    (defun (#uniguide-functions-available (message "They-'re he-ere!")))
+;
+; (#uniguide-filter-line <input-buffer> <output-buffer>) - execute the current 
+; line in <input-buffer> via /bin/sh, output to <output-buffer>.
+    (defun (#uniguide-filter-line $line
+	(temp-use-buffer (if (> (nargs) 0) (arg 1) "input")
+	    (beginning-of-line)
+	    (set-mark)
+	    (end-of-line)
+	    (setq $line (region-to-string))
+	    (error-occurred (forward-character))
+	)
+	(temp-use-buffer (if (> (nargs) 1) (arg 2) "output")
+	    (erase-buffer)
+	    (insert-string $line " => ")
+	    (set-mark)
+	    (insert-string $line)
+	    (filter-region "sh")
+	)
+    ))
+;
+; (#uniguide-init-execution-resource <resource-name> <input-height> <output-height>
+; <current-height>) - prepare an execution resource for processing.
+    (defun (#uniguide-init-execution-resource $resource $name
+	(setq $name (if (> (nargs) 0) (arg 1) "Filter"))
+	(setq $resource (resource-to-string $name))
+	(pop-to-buffer "output"
+	    (erase-buffer)
+	    (insert-string "... watch this space ...")
+	    (beginning-of-file)
+	    (if (> (nargs) 2) (set-window-height (arg 3)))
+    	)
+	(pop-to-buffer "input"
+	    (erase-buffer)
+	    (insert-string (execute-mlisp-string $resource) " ")
+	    (local-bind-to-key "#uniguide-filter-line" "\r")
+	    (setq mode-line-format "   Press RETURN to execute command    ")
+	    (beginning-of-file)
+	    (if (> (nargs) 1) (set-window-height (arg 2)))
+	)
+	(if (> (nargs) 3) (set-window-height (arg 4)))
+    ))
+;
+; (#uniguide-execute-shell-string <command>) - execute <command> via /bin/sh and
+; return its output as the function value.
+    (defun (#uniguide-execute-shell-string 
+	(if (> (nargs) 1) (temp-use-buffer "*uniguide-scratch*"
+				(erase-buffer)
+				(set-mark)
+				(insert-string (arg 1))
+				(filter-region "sh")
+				(region-to-string)
+			  )
+			  ""
+	)
+    ))
+;
+; (#uniguide-get-equivalent-system-name) - return an "equivalent" system name
+    (defun (#uniguide-get-equivalent-system-name $string
+	(if (file-exists "/etc/hosts.equiv")
+	    (temp-use-buffer "uniguide-scratch"
+		(read-file "/etc/hosts.equiv")
+		(beginning-of-file)
+		(set-mark)
+		(end-of-line)
+		(setq $string (region-to-string))
+		(if (= $string "+") (system-name) $string)
+	    )
+	    (system-name)
+	)
+    ))

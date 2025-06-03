@@ -1,0 +1,37 @@
+SYNOPSIS
+    load trw-occur
+    occurrences	<pattern>	display all lines containing a given RE
+    grab-extra-lines <number>	display <number> lines before and after
+ 				each previously-found occurrence.
+    next-occurrence		move dot to the next occurrence.
+
+DESCRIPTION
+    The trw-occur package allows one to find the occurences of a string in
+    a buffer.  Typically, one would use occurrences to set up the
+    Occurrence buffer, edit out any "uninteresting" occurrences, and then
+    use grab-extra-lines and/or walk through the occurrences with
+    next-occurrence.
+
+VARIABLES
+    occurrences-extra-lines
+	 is a global variable that controls how many extra surrounding
+	 lines are printed in addition to the line containing the string
+	 found.  If this variable is less than 1 then NO additional lines
+	 are printed.  If this variable is greater than 0 then it will
+	 print that many lines before and after the line on which the
+	 string was found.
+    occurrences-use-grep
+	is a global variable that determines how occurrences will
+	find regular expressions.  If it's set to 1, occurrences will
+	attempt to grep for them; otherwise, it will use
+	re-search-forward.  The default value is 1.
+    occurrences-grep-program
+	is a global variable that determines what grep program will be
+	used.  The default value is "egrep -n".
+    case-fold-search
+	 If occurrences uses re-search-forward to actually find
+	 occurrences, case-fold-search determines whether case will be
+	 ignored.
+KEY BINDINGS
+    ESC-^N	locally bound to next-occurrence in the buffer in which
+		occurrences was called and in the Occurrence buffer.

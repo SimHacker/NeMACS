@@ -1,0 +1,3 @@
+11-Sep-85    mg
+    eipcconnect.c
+	changed tbuf size to sizeof "ttyXXXX" to accomodate pyramid

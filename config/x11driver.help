@@ -1,0 +1,9 @@
+
+If you answer TRUE to this question, you will customize your sources to
+support the X11 window system.  You will only be asked this question if
+your machine has a directory called /usr/include/X11.  Emacs supports both
+X11 and X10, but you can only customize a version of Emacs for one of them.
+If you customize for X11, you cannot customize for X10 also.  The default
+answer to this question is FALSE.  If you answer TRUE here, you will 
+customize for X11.
+

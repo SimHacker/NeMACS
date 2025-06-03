@@ -1,0 +1,67 @@
+%! gadgets.ps	
+%
+%		Copyright (c) 1988 UniPress Software, Inc.
+
+systemdict /Item known not {
+  (NeWS/liteitem.ps) run
+} if
+
+systemdict /rootitemmgr known {
+  rootitemmgr type /processtype eq {
+    rootitemmgr killprocess
+  } if
+} if
+
+systemdict begin
+
+/paintfb { % gray => -
+  /DefaultRootGrayOrColor exch store
+  PaintRoot
+} def
+
+/rootitems dictbegin
+
+/rootgrayslider
+  (Root gray) [0 100 50] /Right
+  { ItemValue 100 div paintfb }
+  framebuffer
+  0 0
+  /new SliderItem send def
+  10 10 /move rootgrayslider send
+
+dictend def
+
+rootitems paintitems
+
+/rootitemmgr rootitems forkitems def
+
+/spyserver { { newprocessgroup NeWS_socket (r) file
+	    dup getsocketlocaladdress (NEWSSERVER) exch putenv
+	    (TERM) (PostScript) putenv
+	    { dup mark exch acceptconnection
+	      { 100 dict begin initmatrix newprocessgroup
+		exch pop exch pop
+		login
+		cvx exec
+		currentprocess killprocessgroup} fork
+	      cleartomark} loop} fork pop } def
+
+/processes [] def
+
+/login { % file => file
+  systemdict /processes [
+    [ currentprocess 5 index ]
+    processes aload pop
+  ] put
+} def
+
+/procs {
+  processes {
+    aload pop
+    dup getsocketlocaladdress print ( ) print
+    getsocketpeername print ( ) print
+    (%\n) exch [ exch ] printf
+  } forall
+} def
+
+end

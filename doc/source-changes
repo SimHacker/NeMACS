@@ -1,0 +1,11 @@
+Notes on converting c code from 264
+
+The global err is now called Emacs_Err.
+The global arg is now called PrefixArg.
+bf_mode is now called mode_cache.
+
+The function error now accepts an integer error code, rather than a
+string.  The code is an index into a table of error message strings (see
+messages.c).  The code values are defined in messages.h.
+Also, error cannot accept variable numbers of arguments.  See the macros
+error2, error3, etc. in messages.h.

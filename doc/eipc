@@ -1,0 +1,122 @@
+Emacs interprocess communication facility (EIPC)
+
+V2.10 has revived the interprocess communication facility by which other
+processes can send messages to an emacs session.   The emacsedit program
+uses this facility to allow programs that invoke an editor (eg, mail) to be
+able to do so from within a shell window.   If such a program invokes
+emacsedit with a filename argument, emacsedit sends the argument to the
+emacs that is running the shell window, which then edits the file and
+returns to the shell window when you are done.
+
+Some applications of the EIPC facility include a "talk" program, like the
+Berkeley talk program or the VMS phone utility, and a version of write
+that causes the user's Emacs to pop up a window with the text if they are
+running Emacs at the time, instead of just writing the characters to the
+terminal.  These are not present in this release but are planned for a
+future one.
+
+Under 4.1bsd, Emacs uses mpx files to communicate.  If other processes
+are to be able to send messages to the Emacs, an mpx file is created with
+a name so that they can open it and stuff messages into it.  (This file is
+referred to as a "share file" in various places.)
+
+Under 4.2bsd, Emacs uses Internet sockets to receive messages from other
+processes.  The problem with this scheme is that there are not enough
+internet addresses to identify a given Emacs session on a given machine.
+This version (T2.10 alpha test release) uses code from University of
+Maryland that solves this problem by assigning a separate port number to
+each terminal on the machine.  (The port number is formed by adding the
+device minor number to some base port number, 010000 by default.)
+A better way to do it is to use a single port number assigned to a name
+server daemon that runs on the receiving host, and connects the incoming
+requests to the Emacs session on the given terminal.  Code to do this
+is supplied in the release for reference, but it has not been made to work
+with this release of Emacs.
+
+Pipe Connect for Emacs Interprocess Communication
+
+Under Unix System V release 2, the EIPC facility is
+based on use of named pipes.  The following are the basic
+characteristics of named pipes that are used by emacs:
+
+- Any user may create a named pipe
+
+- Permission for any user to open, read, and write an existing named
+  pipe is based on the ordinary Unix permission mecahnism.
+
+- An attempt to open a named pipe for writing, when no other process
+  has that pipe open for reading, will result in an error return.
+
+- A named pipe may be opened normally for reading, regardless of
+  whether anyone else has the pipe open for writing or not.
+
+- Once a named pipe has been opened, the file may be unlinked, but
+  the  file descriptor may still be used for reading or writing.
+  This is the same as for ordinary Unix files.
+
+- Reads from named pipes may be made non-blocking.
+
+- An attempt to write on a named pipe which is not opened by some
+  other process for reading reults in an error return.  This is
+  true even though the pipe was previously opened successfully.
+
+The implementation is as follows:
+
+When emacs starts, the routine InitChan() creates a pair of named
+pipes, called /tmp/ttyXX_in and /tmp/ttyXX_out.  It ONLY creates the
+pipes at this time; it does not attempt to open either of them.
+
+On each pass through fill_chan(), emacs attempts to open the file
+/tmp/ttyXX_out, with the flags O_WRONLY and O_NDELAY set.  If no
+other process has opened that file for reading, this open will fail
+immediately.
+
+When another process wishes to connect to emacs, it begins by opening
+the /tmp/ttyXX_out file, with the O_RDONLY | O_NDELAY.  It then opens
+the ttyXX_in file, with only the O_WRONLY flag set (i.e. without the
+O_NDELAY flag).  This will block the process until the emacs session
+opens the other end of the pipe.
+
+When the emacs session sees that the open of /tmp/ttyXX_out succeeds,
+indicating that someone else wants to connect, it immediately unlinks
+the file (to prevent multiple connects on the same pipe).  It then
+opens the /tmp/ttyXX_in file, with the O_RDONLY | O_NDELAY flags set,
+and immediately unlinks that file.  Two new named pipes, again called
+/tmp/ttyXX_{in|out}, are created by emacs, so it is ready for another
+process to connect.
+
+Emacs then places the named pipes in the async process list, just as
+it would for its own children, so they can be serviced by the normal
+async process routines.  The process name and buffer associated with
+the process are the same - p_connect for the first active connection,
+and p_connect<%d> for each addtional connection simultaneously active.
+The input from this process is turned over to the unexpected process
+handling routines, which can be bound by the user.
+
+The connection is at this point well established.  Both processes
+have a read and a write pipe open, and both of these pipes have been
+unlinked, so when the processes close them, they will go away - there
+is no need for emacs to try to keep track of all of the file names to
+be deleted later.  The process is repeatable, because new named pipes
+have been put in place.  The only problem is determining when the
+connecting process has closed the pipes.  In using non-blocking reads
+on a pipe, there is no way to differentiate between an empty pipe,
+and one that the other end is closed on.  However, if emacs does not
+close its ends of the pipes when the connecting process closes, it
+will continue to use process table slots for these 'dead' pipes, and
+the maximum number of open file descriptors will be reached rather
+quickly.
+
+To solve this problem, we use the behavior of write pipes.  Attempts
+to write to a pipe which no one is reading generates SIGPIPE, and
+causes a -1 return from the write call.  The InitChan() routine sets
+SIGPIPE to be ignored, so this will not crash emacs.  Then each call
+to send_chan() starts by attempting a zero-length write to the pipe.
+If the write fails, emacs assumes that whoever was on the other end
+has shut down the pipes, and it flags the process as EXITED.  This
+seems to work quite well.
+
+
+
+
+

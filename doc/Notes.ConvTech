@@ -1,0 +1,9 @@
+Notes on Installing Emacs on Convergent Technologies
+
+The libterm.a library function 'tgetent' clobbers d7 in Convergent CTIX
+release 3.0 and 3.1 of System V.  The way around this is to change
+functions that call tgetent so they do not have any register variables
+(you might '#define register', for instance, at the start of such
+functions.)  This problem may be fixed by Convergent.
+
+

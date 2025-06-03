@@ -1,0 +1,25 @@
+%!
+% Biohazard frob [the *real* one!!] with appropriate labeling
+/bhz {
+2 setlinewidth 25 15 moveto 25 770 lineto
+590 770 lineto 590 15 lineto closepath stroke
+310 450 translate
+/size 110 def
+0 setlinewidth
+/black {0 360 0 setgray arc} def
+/white {0 360 1 setgray arc} def
+gsave 3 { 0 120 140 black fill 120 rotate } repeat grestore
+gsave 3 { 0 150 105 white fill 120 rotate } repeat grestore
+gsave 3 { 1 setgray 5 0 moveto 10 270 lineto -10 270 lineto -5 0 lineto
+   closepath fill 120 rotate} repeat grestore
+12 setlinewidth 0 0 85 black stroke
+6 setlinewidth gsave 3 { 0 150 102 white stroke 120 rotate } repeat grestore
+% 0 setlinewidth
+0 0 25 white fill
+
+0 setgray initmatrix /Helvetica-Bold findfont 70 scalefont setfont
+100 110 moveto (BIOHAZARD) show
+} def		% /bhz
+bhz
+showpage
+

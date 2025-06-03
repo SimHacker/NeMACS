@@ -1,0 +1,95 @@
+systemdict begin
+
+% Express interest in function key UpTransitions some how, leave
+% the Action field alone, and just send one event...
+
+/fake-button { % event name => event
+  1 index createevent copy begin
+    /Name exch def
+    /Action /DownTransition def
+  currentdict end
+  dup sendevent
+  createevent copy begin
+    /Action /UpTransition def
+  currentdict end sendevent
+} def
+
+/push-button {
+  true
+  1 index /KeyState get {
+    { /Control { pop /LeftMouseButton fake-button false exit }
+      /Shift { pop /MiddleMouseButton fake-button false exit }
+      /Meta { pop /RightMouseButton fake-button false exit }
+    } case
+  } forall
+  { redistributeevent } if
+} def
+
+/move-mouse { % event dx dy => event
+  gsave
+    framebuffer setcanvas
+    2 index begin
+      /Name /MouseDragged def
+      YLocation add /YLocation exch def
+      XLocation add /XLocation exch def
+      XLocation YLocation setcursorlocation
+    currentdict end sendevent
+  grestore
+} def
+
+/mouse-small-step 16 def
+/mouse-big-step 100 def
+
+/push-mouse { % event x y => event
+  true
+  3 index /KeyState get {
+    { /Control { pop move-mouse false exit }
+      /Shift { pop
+        mouse-small-step mul exch mouse-small-step mul exch
+	move-mouse false exit }
+      /Meta { pop
+        mouse-big-step mul exch mouse-big-step mul exch
+	move-mouse false exit }
+    } case
+  } forall
+  { pop pop redistributeevent } if
+} def
+
+/FunctionR7 {
+  -1 1 push-mouse
+} bindkey
+
+/FunctionR8 {
+  0 1 push-mouse
+} bindkey
+
+/FunctionR9 {
+  1 1 push-mouse
+} bindkey
+
+/FunctionR10 {
+  -1 0 push-mouse
+} bindkey
+
+/FunctionR12 {
+  1 0 push-mouse
+} bindkey
+
+/FunctionR13 {
+  -1 -1 push-mouse
+} bindkey
+
+/FunctionR14 {
+  0 -1 push-mouse
+} bindkey
+
+/FunctionR15 {
+  1 -1 push-mouse
+} bindkey
+
+/FunctionR11 {
+  push-button
+} bindkey
+
+end
+

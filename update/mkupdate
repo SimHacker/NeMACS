@@ -1,0 +1,21 @@
+: "mkupdate timestampfile updatename	    make an update archive"
+# Execute from inside the update directory.
+
+archivedir=/usr/spool/uucppublic/
+#archivedir=/usr/ftp/
+
+if [ $# != 2 ]
+    then echo "usage: mkupdate timestampfile updatename"
+	exit 1
+fi
+
+curwd=`pwd`
+timestampfile=$1
+updatename=$2
+listfile=$curwd/list-$updatename
+archive=${archivedir}${updatename}.tar.Z
+listnewfiles=$curwd/listnewfiles
+#cflags=-c
+
+$listnewfiles $timestampfile > $listfile
+(cd ..;tar cf - `cat $listfile`| compress $cflags > $archive)

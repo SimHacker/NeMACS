@@ -1,0 +1,224 @@
+From wmb@sun.uucp (Mitch Bradley) Tue Apr 23 16:47:12 1985
+Subject: Re: Emacs with Televideo and Wyse terminals
+
+Here's some ways to use Wyse and Televideo terminals without
+stumbling over the "magic cookie" glitch, i.e. the brain damage
+about the "enter reverse video" character taking up a space on
+the screen.
+
+1) For the Wyse terminal, you can put it in ADDS viewpoint emulation
+   mode.  The ADDS mode does not have the magic cookie glitch.
+   Here's an appropriate termcap entry:
+
+wk|wyse-nk|Wyse 50 in ADDS Viewpoint enhanced mode with cursor keys gone:\
+ 	:kl@:kr@:kd@:ku@:kh@:tc=wyse-vp:
+wv|wyse-vp|wyse|Wyse 50 in ADDS Viewpoint emulation mode with "enhance" on:\
+	:am:cr=^M:do=^J:nl=^J:bl=^G:\
+	:le=^H:bs:li#24:co#80:cm=\EY%+ %+ :cd=\Ek:ce=\EK:nd=^F:\
+	:up=^Z:cl=^L:ll=^A:kl=^U:kr=^F:kd=^J:ku=^Z:kh=^A:\
+	:pt:so=^N:se=^O:us=^N:ue=^O:\
+	:dl=\El:al=\EM:im=\Eq:ei=\Er:dc=\EW:\
+	:is=\E`\072\E`9^O\Er:rs=\E`\072\E`9^O\Er:
+
+   The "cursor keys gone" version is related to a problem with ADDS mode,
+   namely: The UP-ARROW cursor key sends ^Z in ADDS mode, which makes
+   the cursor keys less useful, because UP tends to make processes stop.
+   So if you use this mode, don't use the cursor keys (of course, with
+   Emacs you can rebind ^Z, but some other software is not so flexible).
+
+2) The televideo has one visual attribute that does not take up a space
+   on the screen: half-intensity.  Of cours mode stripes don't look
+   as nice in half intensity as they do in reverse video, but at
+   least the mode line doesn't get garbled.  Here's a termcap entry:
+
+v10|tvi925hi|925|televideo model 925 with half intensity standout mode:\
+	:so=\E):se=\E(:tc=tvi925:
+
+All this stuff works with Gosling's Emacs; I presume that it will also
+work on GNU Emacs.
+
+Mitch Bradley
+
+From matt@oddjob.UUCP (Matt Crawford) Wed Apr 24 17:57:42 1985
+Subject: Re: Emacs with Televideo and Wyse terminals
+
+A TVI terminal with half-intensity used for standout mode looks
+pretty good if the screen is in reverse video (black on green).
+Here's how I modified the 4.2 termcap entry:
+
+vd|tvi950-rv|950-rv|televideo950 rev video:\
+	:is=\EDF\EC\Eb\Eg\Er\EO\E.2\E(\E%\Ew\EX\Ee ^O\
+	\El\E016\E004\Ex0\200\200\Ex1\200\200\Ex2\200\200\
+	\Ex3\200\200\Ex4\r\200:\
+	:vb=\Ed\200\200\200\200\200\200\200\200\200\200\200\200\200\200\200\Eb:\
+	:so=\E):se=\E(:sg@:tc=tvi950:
+
+Notice that I also have dropped the \Ek (local edit keys) from the :is=:
+and done away with the enter/exit vi entry from the tvi950 termcap.  One
+reason is that I like to use ^^ (HOME) as my quick substitution key in
+the csh.
+
+Does anyone want my tvi950.ml?  >= four requests gets it posted.  Fewer
+gets it mailed.
+_____________________________________________________
+Matt		University	crawford@anl-mcs.arpa
+Crawford	of Chicago	ihnp4!oddjob!matt
+
+From jack@boring.UUCP Fri Apr 26 11:28:23 1985
+Subject: Re: Emacs with Televideo and Wyse terminals
+
+If I remember correctly, the TVI 925 is one of the newer models,
+like the 924 and the 970. These *do not* need space to change
+attribute (like the 920 and 950). The only leave a space there
+for compatibility (compat-debility??) reasons. You can just backspace
+over it and everything works fine.
+I changed the termcap entry to look something like
+	:so=\EG4^H:se=\EG0^H:
+(and the same for underlining), and removed the sg# entry.
+It works great for a 924, so it should probably work for you.
+
+By the way, the idea to insert a space for compatability reasons
+is completely ridiculous, since the old models have position
+dependant attributes, and have not.
+
+-- 
+	Jack Jansen, {decvax|philabs|seismo}!mcvax!jack
+	The shell is my oyster.
+
+From wjr@x.UUCP (Bill Richard) Fri Apr 26 15:35:26 1985
+Subject: Re: Emacs with Televideo and Wyse terminals
+
+
+	I didn't see the beginning of this dicussion so forgive me if
+this has been said before.
+
+	The easiest way I know of to deal with the magic cokkie glitch
+in Wyse 50 terminals is to select the PROT = REV option from the setup
+menu (4th line, 4th entry), and use the 'enter/exit protect submode'
+commands to turn on/off reverse video. The termcap entries are:
+" so=\E): se=\E( ". The 'protect' mode only protect against
+modification by local edit commands (block mode) and thus does not
+interfere with anything in normal (char) mode. I have had my Wyse set
+up this way for a year or so and have not had any trouble with it.
+
+-- 
+----
+William J. Richard @ Charles River Data Systems
+983 Concord St. Framingham, MA 01701
+Tel: (617) 626-1112
+uucp: ...!decvax!frog!wjr
+
+
+From well!ljz (Lloyd Zusman) 14 May 86 19:51:48 GMT
+Subject: Re: Termcap for a TeleVideo 955
+
+In article <673@sauron> lisa%sauron@sauron.UUCP writes:
+>I just got a copy of GNU emacs version 17.57 which seems to run fine
+>on the System V.2 NCR Tower32, using either the NCR 7930 terminal or
+>a Wyse50.  However, it doesn't work at all for the TeleVideo 955.....
+>is anyone out there using GNU emacs with a TeleVideo 955?  If so,
+>would you please mail (preferably) to me or post (if there is any other
+>interest) your TeleVideo termcap entry?
+
+I'm not using GnuEmacs, but I do have a well-tested TVI955 termcap
+entry.  I took a seminar with Doug Merritt on writing termcap entries,
+and I used the knowledge gained from this seminar to produce this
+entry.  Works well with 'vi', 'curses', and other programs.  Good
+luck ...
+
+#----------------------TVI955 termcap entry begins below---------------------
+#
+#------------------------------------------
+#
+#	Televideo 955
+#
+#	Entered by Lloyd Zusman, 6/27/85
+#
+#	(1)	Cursor movement can be affected by ^K, ^V, ^H,
+#		and ^L (for up, down, left, right, respectively)
+#		or by the corresponding \E[A, \E[B, \E[D, \E[C.
+#		The latter work better in vi, since ^V is vi's
+#		escape character and ^L is vi's screen repaint.
+#		Hence, I reprogram the arrow keys in both :is: and
+#		:ks: so that they echo these values.  I changed
+#		:ku:, :kd:, :kl:, :kb:, and :kr: accordingly.
+#
+#	(2)	Uses \E* to clear screen in :cl: and :is:.  This
+#		makes sure all the screen is really cleared,
+#		irrepective of whether or not any fields were
+#		protected.  This also unprotects all fields.
+#
+#	(3)	The string for setting us to 80-column mode also
+#		moves the cursor to the upper left of the screen
+#		without clearing any of the existing data.  For
+#		this reason, I reposition to the lower lefthand
+#		corner of the screen as the final operation of :is:.
+#
+#	(4)	To make cursor motion work better, set autowrap off
+#		when entering application (such as vi) and turn it
+#		back on upon exiting (do this via :ti: and :te:).
+#		This compensates for brain damage in cursor motion.
+#
+#	(5)	Initialization (:is:)
+#
+#			Monitor mode off
+#			Keyclick off
+#			Set auto wrap
+#			Set auto repeat
+#			DOWN key = ^J
+#			Nonvolatile function keys
+#			SET UP key enabled
+#			ESC key enabled
+#			CLEAR SPACE key enabled
+#			Transmission control off
+#			Data word 7 bits
+#			Attribute base line
+#			80 columns
+#			Margin bell off
+#			Normal intensity full
+#			New line CR
+#			Character set U.S.
+#			TVI955 mode (instead of TVI950)
+#			Unlock keyboard
+#			Screen on
+#			Dark background, light characters
+#			All visual attributes off
+#			Attributes do not occupy a space
+#			Special graphics mode off
+#			Write protect mode off
+#			Protect mode off
+#			Unlock all lines on the screen
+#			Conversational mode (not block mode)
+#			Full duplex
+#			Duplex editing key mode (not local)
+#			Enable X-On/X-Off
+#			Buffered copy print mode off
+#			Buffered transparent print mode off
+#			Redefine arrow keys as described in (1)
+#			Move to lower lefthand corner
+#
+#------------------------------------------
+T8|tvi955|955|Televideo 955:if=/usr/lib/tabset/stdcrt:\
+	:is=\EX\E<\E[=7;8;10;11;12;13h\E[=0;1;2;3;4;5;6;9l\E[9;0v\E[10;0v\E"\En\Ed\EG0\EF1\E%\E(\E'\E!2\EC\EDF\El^O\EA\Ea\E0A\E[B\E0B\E[A\E0C\E[D\E0D\E[C\E=7 :\
+	:bs:mi:pt:xs:co#80:li#24:\
+	:al=\EE:dc=\EW:dl=\ER:\
+	:cd=\Ey:ce=\EG0\Et:cl=\E*:\
+	:im=\Eq:ei=\Er:ic=:\
+	:bt=\EI:cm=\E=%+ %+ :do=^V:ho=^^:nd=^L:up=^K:\
+	:kn#10:kd=\E[B:kh=^^:kl=\E[D:kr=\E[C:ku=\E[A:kb=\E[D:\
+	:k1=^A@\r:k2=^AA\r:k3=^AB\r:k4=^AC\r:k5=^AD\r:\
+	:k6=^AE\r:k7=^AF\r:k8=^AG\r:k9=^AH\r:k0=^AI\r:\
+	:so=\EG4:se=\EG0:us=\EG8:ue=\EG0:\
+	:ks=\E[=9l\E0A\E[B\E0B\E[A\E0C\E[D\E0D\E[C:ti=\E[=7l:te=\E[=7h:
+#------------------------------------------
+T9|tvi955vb|955vb|Televideo 955 with visual bell:\
+	:vb=\Eb\200\200\200\200\200\200\200\200\200\200\200\200\200\200\200\200\Ed:\
+	:tc=tvi955:
+#------------------------------------------
+Ta|tvi955vbw|955vbw|Televideo 955 with visual bell and autowrap:\
+	:vb=\Eb\200\200\200\200\200\200\200\200\200\200\200\200\200\200\200\200\Ed:\
+	:am:xn:ti@:te@:tc=tvi955:
+
+
+
+

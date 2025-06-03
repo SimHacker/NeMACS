@@ -1,0 +1,56 @@
+
+systemdict begin
+
+/foobarpm [
+  /boy1 {}
+  /boy2 {}
+  /boy3 {}
+  /boy4 {}
+] /new PieMenu send def
+
+foobarpm /MenuButton PointButton put
+
+icondict /paperclip icondict /clip get put
+
+% /pencil /emacs
+% /no /nuke
+% /trek /rogue
+% /soccer /globe
+
+/pm
+%  [ /baseball /eye /gern /cuffs /bulb /eye4 /pig /paperclip ]
+%  [ /globe /emacs /nuke /rogue /soccer /pencil /no /trek ]
+%  [ /toggle1 /toggle3 ]
+  [ (Wednesday) (Thursday) (Friday) (Saturday) (Today) (Sunday) (Monday) (Tuesday) ]
+  [
+    { { (NeWS/pm.ps) run } fork pop }
+%   foobarpm
+%    { /PieInitialAngle PieInitialAngle PieSliceWidth add store
+%      /MenuWidth null store
+%    }
+    { /LabelMinRadius PieDistance NumbRadius sub store
+      /MenuWidth null store
+    }
+%    { }
+%    { }
+%    { /PieInitialAngle PieInitialAngle PieSliceWidth sub store
+%      /MenuWidth null store
+%    }
+%    { }
+%    { }
+%    { }
+] /new PieMenu send def
+
+pm /MenuButton PointButton put
+pm /LabelRadiusPerKey 1 put
+
+systemdict /pmmgr known {
+  pmmgr killprocess
+} if
+
+/pmmgr [
+  PointButton {/show pm send}
+  DownTransition framebuffer eventmgrinterest
+] forkeventmgr def
+
+end

@@ -1,0 +1,97 @@
+.TH "mdep" "1" "15-Mar-88"
+.fi
+.ad b
+.SH NAME
+mdep - generate the dependency list for C sources
+.SH SYNOPSIS
+mdep [ -D symbol ] [ -I searchpath ] [ -T target] [ -r ] [ -x \fIabc\fR ]
+.br
+     sourcefiles
+.SH DESCRIPTION
+The purpose of \fImdep\fR is to generate the list of include file
+dependencies for some source file.  The source files are expected to be
+C language source files, and may include either .c or .h files (or any
+other file, for that matter).  The source files are examined for lines
+containing the `#include' statement (also `$include' for those of us who
+use UNIFY), and those file names are included in the list of dependencies.
+.P
+Additional features are provided by command line options: recursive
+expansion of include files (includes that include includes), suppression
+of expansion of specific include files, and Defining symbols so that the
+appropriate dependencies are generated.
+.SS Options
+.IP "-D symbol" 16
+Define a symbol (as you would to the C preprocessor) to cause the
+recognition of the appropriate sections of code.  Since \fImdep\fR does
+not read #define statements in the source files, this is the only way of
+causing symbols to be defined.  Conversely, symbols are #undef by
+default.  Multiple occurrences of the -D option, with argument, may
+appear in the command line.
+.IP "-I searchpath" 16
+Define a directory to be searched for include files, as is done for the
+C preprocessor.  Multiple occurrences of the -I option, with argument,
+may appear in the command line.
+.IP "-T target" 16
+Generate makefile to generate executable named \fItarget\fR. This causes
+a line to be generated first to produce an executable from the C files
+named on the command line (with all the .c's changed to .o's).
+.IP "-r" 16
+Perform recursive expansion of include files.  Thus, if an include file
+includes other files, include those file names (and so on) in the
+dependency list.  This option is moderated by the -x option.
+.IP "-x filename" 16
+Exclude a file from recursive expansion.  The filename associated with
+this option may omit the .h suffix, and \fImdep\fR will append the
+suffix.
+.SS Arguments
+.IP sourcefile 16
+One or more C source files to be processed.  The files may actually be
+any ascii file.
+.SH EXAMPLES
+The following example shows the command to process mdep.c and the output
+from the command:
+.nf
+.RS 6
+.P
+% mdep -r mdep.c
+.sp
+mdep.o: \\
+        /usr/include/sys/types.h \\
+        /usr/include/sys/dir.h \\
+        /usr/include/stdio.h 
+.sp
+.sp
+% mdep -Tmdep -r mdep.c
+.sp
+mdep:	mdep.o
+	$(CC) -o mdep mdep.o
+mdep.o: \\
+	/usr/include/sys/types.h \\
+	/usr/include/sys/dir.h \\
+	/usr/include/stdio.h
+.sp
+.RE
+.fi
+.P
+To generate the dependency list for file `foo.c' that includes `foo.h'
+which includes some standard files:
+.nf
+.RS 6
+.P
+% mdep -r -I/usr/local/include foo.c
+.sp
+foo.o: \\
+        ./foo.h \\
+        /usr/include/stdio.h 
+.RE
+.fi
+.SH "SEE ALSO"
+make(1)
+.SH AUTHORS
+.nf
+.na
+Steven M. List
+Benetics Corporation
+Mountain View, CA.
+{cdp,idi,greipa,oliveb,sun,tolerant}!bene!luke!steven
+.ad b

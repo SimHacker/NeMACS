@@ -1,0 +1,15 @@
+: "from_flop	quick way to read multiple floppies onto an AT"
+#
+# This comes in handy for reading tar archives that span multiple
+# floppy disks, such as are produced by the Interpro32 to_flop
+# utility.  This works at least on IBMPC/AT Xenix System V.
+
+dev=/dev/mt1		# floppy drive device name
+count=2399		# number of blocks per disk 2399 for 1.2MB
+bs=512			# number of bytes per block
+
+for i in 2 3 4 5 6 7 8 9 10 11
+    do dd if=$dev bs=$bs count=$count
+	echo  "Insert floppy $i and press <RETURN>" 1>&2
+	read q
+    done

@@ -1,0 +1,479 @@
+		You are looking at the Emacs tutorial.
+
+
+Emacs commands generally involve the [CONTROL] key (sometimes labelled CTRL or
+CTL) or the [ESCAPE] key (usually labelled ESC). Rather than write out
+[ESCAPE] or [CONTROL] each time we want you to prefix a character, we'll use
+the following abbreviations:
+
+    ^<chr>	means press the [CONTROL] key while typing the character <chr>
+		Thus, ^F means to press the [CONTROL] key and type F.
+    ESC-<chr>	means press [ESC], release it, then type the character <chr>.
+
+		 ********************************
+   Important note: if you must leave this tutorial at some point, type ^C.
+		 ********************************
+
+The characters ">>" at the left margin indicate directions for you to try
+using a command. For instance:
+
+>>  Now type ^V to move to the next screen. (Go ahead,
+	do it by holding down the [CONTROL] key and pressing v). From now on,
+	you'll be expected to do this as you finish reading each screen.
+
+Note that there is an overlap when going from screen to screen; this
+provides some continuity when moving through the file.
+
+The first thing that you'll learn is how to move from place to
+place in a file. You just saw how to move forward a screen with ^V.
+To display the previous screen, type ESC-v.
+
+>>  Try typing ESC-v and then ^V to move back and forth a few times.
+
+NOTE: In Emacs, ESC-v and ESC-V are two different commands. They may do the
+same thing, or they may not, depending on how your version of Emacs is
+configured. All ESC- commands listed in this tutorial expect the lower case
+command. Note: when you are typing a [CONTROL] character, holding down
+[SHIFT] has no effect on the command being issued: that is, ^a
+and ^A are completely equivalent.
+
+
+SUMMARY
+-------
+
+The following commands are useful for viewing different parts of a file:
+
+	^V	Move forward one screenful
+	ESC-v	Move backward one screenful
+
+
+BASIC CURSOR CONTROL
+--------------------
+
+Getting from screenful to screenful is useful, but how do you move
+within a given screen? There are several ways to accomplish this.
+One way is to use a set of four commands which move the
+cursor up one line, down one line, back one character, and forward
+one character. You can use these commands  by typing
+^P, ^N, ^B, and ^F respectively.
+
+
+			    Previous line, ^P
+				    :
+			  	    :
+Backward character, ^B .. Current cursor position .. Forward character, ^F
+				    :
+				    :
+			      Next line, ^N
+
+
+>> Press ^N a few times to bring the cursor down to this line.
+
+>> Move into the line with repeated ^F's and then notice
+   what pressing ^P does when the cursor is in the middle of the line.
+
+Lines are separated by a single character which Emacs calls
+a "newline". This character can be moved over just like any visible
+character.
+
+>> Press ^B while at the beginning of a line. Try it a few more times.
+   Then use ^F to go to the end of the line and beyond.
+
+When you press ^P while positioned at the top of the screen or ^N
+at the bottom of the screen, the text beyond the screen's edge is "scrolled"
+onto the screen so that the cursor is always visible.
+
+>> Try moving the cursor off the bottom of the screen with ^N and
+   see what happens.
+
+If moving by characters is too slow, you can also move by words. ESC-f moves
+the cursor forward a word and ESC-b moves it back a word.
+
+>> Type a few ESC-f's and ESC-b's. Intersperse them with ^F's and ^B's.
+
+In many cases, [CONTROL] commands and ESC commands serve similar
+purposes. The two sets of commands introduced above are a good example.
+A parallel also exists between lines and sentences: ^A
+and ^E move to the beginning or end of a line, and ESC-a and ESC-e move to
+the beginning or end of a sentence.
+
+>> Try a couple of ^A's, and then a couple of ^E's.
+   Try a couple of ESC-a's, and then a couple of ESC-e's.
+
+Note that repeated ^A's have no effect, but repeated ESC-a's keep moving
+farther.
+
+Two other simple cursor motion commands are ESC-<, which moves
+to the beginning of the file, and ESC->, which moves to the end of the file.
+If you try these commands now, you will need to use ^V and ESC-v to
+return to this place in the tutorial.  Note: since you need the shift
+key to type "<", then you must also use the shift key to type ESC-<.
+Otherwise, you would be typing a different command.
+
+Here is a summary of the basic Emacs movement commands:
+
+	^F	Move forward one character
+	^B	Move backward one character
+
+	ESC-f	Move forward a word
+	ESC-b	Move backward a word
+
+	^N	Move to next line
+	^P	Move to previous line
+
+	^A	Move to beginning of the current line
+	^E	Move to the end of the current line
+
+	ESC-a	Move to the beginning of the current sentence
+	ESC-e	Move to the end of the current sentence
+
+	ESC-z	Scroll the screen backward, showing previous line
+	^Z	Scroll the screen forward, showing next line
+
+	ESC-,	Go to beginning of window
+	ESC-.	Go to end of window
+
+	ESC-<	Go to the beginning of the file
+	ESC->	Go to the end of the file
+
+>> Try all of these commands a few times for practice.
+
+These commands, like all other Emacs commands, can be repeated
+using a special command. To specify the number of
+repetitions, type ^U or ESC followed by a number before you type
+the command. For instance, typing ^U 8 ^F moves the cursor forward eight
+characters. Typing ^U without any numbers before the command specifies four
+repetitions. That is, one ^U gives a repetition count of 4, two ^U's gives
+a count of 16. For example, ^U ^U ^F moves forward sixteen characters.
+
+>> Try giving a suitable count to ^N or ^P to come as close as you can
+   to this line in one jump.
+
+QUITTING FROM COMMANDS
+----------------------
+
+The character ^G is used in Emacs to stop all commands which request input.
+For example, you can use ^G to discard a repeat count or the
+beginning of a command that you don't want to finish.
+
+>> Type ^U 100, then type ^G.  Now type ^F. How many characters does it move?
+   If you have typed ^U by mistake, you can get rid of it
+   with a ^G.
+
+If you type ESC-x, you get into something known as the "minibuffer". That
+is an advanced feature of Emacs.  We mention it now only to say that you can
+get out of it with one or two ^G's if you get into it by accident.
+Note, however, that ^G will not stop a command if it is being
+executed -- it only works while Emacs is waiting for your input.
+
+ERRORS
+------
+
+Sometimes you may do something which Emacs doesn't allow. If it is something
+simple, such as typing a control key sequence which is not associated with
+any command, Emacs will just beep at you. Otherwise, it will also display
+an informative error message.  This message will disappear when you continue
+your session.
+
+INSERTING AND DELETING
+----------------------
+
+The cursor pinpoints your location in the file. Text being inserted
+is placed between the character on which the cursor is located and
+the character directly before the cursor. This special location
+between the two characters is sometimes called the "dot".
+
+If you want to insert text, just type it. Normal text, such as
+letters, symbols, numbers, and "white space", is inserted immediately
+before the cursor (at the "dot") when you type it. If you type an
+incorrect letter, the easiest way to fix it is to backspace over it
+and retype it. The [DELETE] key, labelled "DEL" or "RUBOUT", and the
+[BACKSPACE] key erase the character directly to the left of the cursor.
+
+>> Type a few characters and then delete them
+   by pressing [DELETE] or [BACKSPACE] a few times. Don't worry about this
+   file being changed -- the master copy will not be affected. This is just
+   a copy of it.
+
+>> Now start typing text until you reach the right margin, and keep
+   typing. When a line of text gets too big for one line on the
+   screen, the line of text is continued onto a second screen line.
+   The backslash at the right margin indicates a line which has
+   been continued.
+
+>> Use [DELETE] or [BACKSPACE] a few times to delete the text until the
+   line fits on one screen line again. The continued line goes away.
+
+>> Move the cursor to the beginning of a line and type [BACKSPACE]. This
+   deletes the line separator before the line and merges the line with
+   the preceding one. The result may be too long to fit on one line, in
+   which case a backslash will appear on the right.
+
+>> Press [RETURN] to insert the separator again.
+
+Remember that most Emacs command keys can be given a repeat count;
+normal printing characters can also be given repeat counts.
+
+>>  Type ^U 8 * and see what happens.
+
+If you want to create a blank line between two lines, move to the beginning
+of the bottom line and type ^O.
+
+>>  Try moving to the beginning of a line and typing ^O now.
+
+You've now learned the most basic way of typing something in Emacs and
+correcting errors. You can delete by words or lines as well. Here is a
+summary of the delete operations:
+
+	[BACKSPACE]  delete the character just before the cursor
+	^D   	     delete the next character after the cursor
+
+	ESC-h	     delete the word immediately before the cursor
+	ESC-d	     delete the next word after the cursor
+
+Notice that ^H and ^D versus ESC-h and ESC-d extend the parallel
+first seen between ^F and ESC-f.
+
+You can also delete text by lines with ^K. Unlike text deleted with
+the commands listed above, text "killed" with ^K can be restored.
+To yank it back, use ^Y. Note that the cursor doesn't have to be
+in the same place to use ^Y. This is a good way to move text around. Also
+note the difference between "killing" and "deleting": "Killed" text
+can be yanked back, and "deleted" text cannot.
+
+For instance, type ^N a couple times to position the cursor at the beginning
+of the line below.
+
+Here's some text for you to kill.
+
+>> Kill the line with ^K and yank it back with ^Y.
+
+Note that a single ^K kills the contents of the line, and a second ^K
+kills the line itself, making all the other lines move.
+
+>> Go back to the beginning of the line that you just killed and
+   retrieved, and try pressing ^K twice in a row.
+
+Notice that if you do several ^K's in a row, the text you killed with that
+sequence of ^K's is all saved together so that one ^Y will yank back all
+of the lines.
+
+>> Move to the first line of the paragraph below and type ^K several times.
+
+Here's some text for you to kill
+Here's some more text for you to kill.
+Here's even more text for you to kill.
+Here's the last of the ill-fated text.
+
+Now to retrieve that killed text:
+
+>> Type ^Y. Then move the cursor down a few lines and type ^Y
+   again. You've now seen one way to copy text.
+
+FILES
+-----
+
+In order to save the text you edit, you must put it in a file;
+otherwise, it will disappear when you end your Emacs session. You put
+your text in a file by "writing" that file: Emacs shows the contents
+of the file on the screen -- and, loosely speaking, what
+you are editing is the file itself.  When you edit a file, Emacs
+makes a copy of it for you to work on; while you are in that
+session, you actually have two copies of the file (the original
+and the changed).  If you don't want to keep the changes, you
+can quit without saving the file, and the original will remain
+untouched; if you want to save the changes, you can save the file
+and they will become part of the original.
+
+If you look near the botton of the screen you will see a line that looks
+like "[Buffer: emacs-tutorial*  (Normal)  59% ]". The "emacs-tutorial" refers
+to the name of your own temporary copy of the text of the Emacs tutorial --
+the file you are now visiting. The name of the file you visit will
+appear in that spot. The word "Buffer:" is there to remind you that a
+file is actually copied into a named buffer in the computer's memory
+before you start making changes. The name of the buffer is usually the same
+as the file's name.
+
+The commands for visiting and saving files are two in a series of
+commands that consist of ^X, followed by some other character.
+The command for visiting a file also requires an "argument", or
+further instructions:  in this case, the argument is the name of
+the file you wish to visit.  When you type the command
+
+	^X^V
+
+Emacs will ask you for the file name.  Type in the name of the file,
+and then press  [RETURN]. You will see the contents of that file on the
+screen. If the file is a new file (i.e. it doesn't yet exist), Emacs
+creates an empty file of that name. You can then edit the file, and when
+you wish to make the changes permanent, issue the command
+
+	^X^S
+
+A new version of the file will be saved. When the operation is finished,
+Emacs prints the name of the saved file.
+
+If you forget to save a file and then visit a different one, Emacs will not
+throw away the changes you have made to the first file -- they will still
+be in the buffer that Emacs created for your editing session.
+However, unless you save them, all buffers are lost when you leave Emacs.
+To recall a buffer, see the User's Guide.
+
+USING NAMED COMMANDS
+--------------------
+
+There are many, many more Emacs commands than could possibly be put
+on all the [CONTROL] and ESC characters. Emacs gets around this with
+in two ways. The first is by prefixing a set of commands with ^X.
+You've already seen two such commands. Even this, however, does not
+cover all Emacs commands. The second way is by employing named
+commands.
+
+To make commands easier to remember, Emacs has a name for each
+command (sometimes called a function). The name assigned to each
+command is logical and is often enough to describe what the command
+does. For example, when you press ^F, Emacs executes a command called
+"forward-character". In a similar manner, ^X^V is "bound" to a
+command called "visit-file". Normal printing characters are bound to
+a command which inserts that character in your file at the position
+of the "dot". In fact, you can change which keys execute which
+commands. See the User's Guide for details.
+
+Since there are so many Emacs commands, many are not "bound" to a
+key. These commands must be issued by name, using the ESC-x command.
+After pressing ESC-x, Emacs will wait for you to type the name of a
+command and execute it when you hit [RETURN].
+
+>> Try calling forward-character by name: that is, type ESC-x, followed
+   by forward-character and [RETURN]. Notice that there is no difference
+   between doing this and pressing ^F.
+
+Fortunately, there is no need to type the entire name of the command
+when you call it by name. You only need to type enough of the
+command's name to distinguish it from all other Emacs commands. In
+practice, this can save a lot of typing.
+
+The command replace-string, which replaces all occurences of one string
+with another, conveniently demonstrates this feature. When you type ESC-x,
+and Emacs prompts you at the bottom of the screen with ":" you should type the
+name of the command you wish to call; in this case, "replace-string". Just
+type "rep<SPACE>" and Emacs will complete the command's name. Then you type
+the string that you want to replace, [RETURN], the replacement string,
+and another [RETURN].
+
+>> Move the cursor to the blank line two lines below this one.
+   Then type ESC-x rep[SPACE]changed[RETURN]altered[RETURN].
+
+   Notice how this line has changed:  you've replaced
+   the word c-h-a-n-g-e-d with "changed" wherever it occurs
+   after the cursor, all the way to the end of the file.
+
+The more customary command for replacing strings is the query-replace
+command, which has many options.  It is not discussed in this tutorial;
+for more information, see the section below on GETTING HELP.
+
+
+MODE LINE
+---------
+
+At the bottom of the screen is an area called the minibuffer.
+The line immediately above it is called the mode line. The mode line says
+something like:
+
+   [Buffer:  emacs-tutorial*  (Normal)  84% ]
+
+This is a very useful "information" line.
+
+The "84%" means is that 84 percent of the file is above the current
+line.
+
+The "*" means that you have made alterations to the text in this
+Emacs session that have not yet been saved.   When you save a modified file,
+the "*" will disappear.
+
+The part of the mode line inside the parentheses is to tell you what
+Emacs "modes" you are using. Special modes exist to edit special kinds
+of files. The default mode is Normal, which is what you using now. There
+are several modes in Emacs for editing special kind of files, such as text
+files and files which contain program text written in C or in Lisp.
+
+GETTING HELP
+------- ----
+
+All Emacs help commands are invoked starting with the "help character".
+This character is ^_ ([CONTROL] underscore).  (Some terminals, such as
+VT100s, send ^_ when you type ^\.)  After typing this character, you can
+ask Emacs for a variety of helpful information.  A list of help features
+can be seen by typing ^_ followed by "?"; press [RETURN] to make the list
+go away.
+
+The most basic help feature is one which tells which command is bound
+to a given character. Type ^_ followed by "c", for "character", to
+see what command a given key or key sequence executes.
+
+>> Type ^_c^F (the help character, c, and ^F). Emacs will print a
+   message on the screen's bottom line which says
+
+   ^F invokes the function "forward-character"
+
+Multi-character commands such as ^X^S and ESC-v are also allowed after
+^_c.
+
+Here are some other useful help commands:
+
+   ^_d
+		Describes a command. You type in the name of the function.
+		To see your whole file again when it is done, press RETURN.
+
+>> Try ^_d replace-string[RETURN].
+   Then type [RETURN] when you're finished reading the description.
+
+   ^_a
+		Type in a keyword and Emacs will list all the functions
+		containing that keyword. For some functions it will also
+		list a one or two character command which has the same effect.
+
+>> Type ^_a file[RETURN]. You will see a list of all functions
+   with "file" in their names, including commands
+   like ^X^V and ^X^S, listed under their corresponding function names.
+   Type [SPACE] to see more of the list or press [RETURN] to make the
+   list disappear.
+
+One more help facility is "info", the on-line database that contains
+descriptions of nearly all Emacs functions. When you typed
+"^_d replace-string", you saw the info entry for that command.  To learn how
+to use info, type
+
+   ^_i
+
+and then 'h' for help.  Typing a ^C will stop info and
+return you to your Emacs session.
+
+NOTE:  The "info" tutorial is also very long, so you may not
+want to begin it while you are still in this tutorial.
+
+GETTING OUT AND QUITTING
+------- --- --- --------
+
+The command to tell Emacs that you'd like to stop editing is ^C. The
+variations of ESC-^C and ^X-^C also work. This does not save your files
+automatically. If any of your files have been modified, Emacs will ask if
+you really want to leave.
+
+You can return to this tutorial as many times as you like:  start
+Emacs and then type
+
+   ^_t
+
+which will make another copy of this tutorial for you to work
+on.
+
+CONCLUSION
+----------
+
+Remember, to leave this tutorial, press ^C.
+
+You'll probably find that if you use Emacs for a few days you won't be able
+to give it up.  Initially, you may have difficulty with it, but this is
+the case with any editor -- especially one as flexible and powerful
+as Emacs.

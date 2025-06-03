@@ -1,0 +1,9 @@
+Files in this directory:
+
+    look-for.ml	    Defines functions to search through a file.
+    look-for.txt    Documentation for look-for.ml
+    trw-occur.ml    A replacement for occur.ml which bears little
+		    resemblance to the original.
+    trw-occur.txt   Documentation for trw-occur.ml
+    trw-spell.ml    An souped-up spell package.
+    trw-spell.txt   Documentation for trw-spell.ml

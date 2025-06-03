@@ -1,0 +1,76 @@
+This describes the format of the documentation database entries.  The
+documentation database is the definitive repository of
+information about various entities in emacs, from which all other
+documentation is generated.  The info database, the function
+description section in the reference manual manual, and various
+other pieces of documentation are all generated from the
+documentation database.  This way, the documentation database is the only
+thing that needs to be changed when documentaton is updated; all the
+other things will be automatically correct when they are regenerated
+from the updated table.
+
+General format of entries
+-------------------------
+
+The BNF for a documentation entry is as follows:
+	<entry>	:== <entry><field>
+	<field>	:== <name>[<sp>]:[<sp>]<contents>
+		  | <name>[<sp>]:[<sp>]<delim>
+		    <contents>
+		    <delim>
+	<delim> :== _
+	<name>	:== <non-space non-colon printing ascii><name>
+	<sp>	:== Ascii space or tab
+
+White space (<sp>) is in general ignored.  Note that field names cannot
+contain colons, but may contain any other printing ascii character.
+Whitespace in field names is ignored; that is, it is removed before
+anything is done to the name.  Case is also ignored in field names; they
+are converted to lower case before anything is done to them.  
+
+A short field can have its contents on the same line as its name.  If the
+contents are to have multiple lines, then the colon after the field name is
+followed by a single character (called the delimiter) and a newline.  The
+contents occupy the following lines, up to a line that contains only a
+single delimiter character (i.e., the same character that followed the
+colon after the name).  
+
+A sample entry will show what all this means (the lines of hyphens are
+not part of the entry):
+
+---------------------------------------------------------------------------
+Name: sample-entry
+type: none-really
+field-with-empty-contents:
+Another empty field:_
+_
+facts:_
+This is a multiple line entry.  The delimiter character is '_', and this
+field's contents will be terminated by the line after this one.
+_
+more-facts:_
+This is a "multi-line" that contains only one line.
+_
+still-more-facts: we could have put the last field on one line, like this.
+
+space in field name:_
+Since spaces, hyphens, and the case of the letters are ignored in field
+names, this field can be specified by any of
+	spaceinfieldname
+	Space in fieldname
+	space-in-field-name
+	spaCein fiEldName
+etc.
+_
+
+---------------------------------------------------------------------------
+
+documentation specific
+----------------------
+Anything that has a name is called a token.  Functions, variables,
+syntax tables, and keymaps are all tokens.  Each token has an entry
+in the documentation table which describes the attributes the token
+has.
+
+The Last-Modified field contains the name of the person who last
+updated the entry and the date/time they did it.

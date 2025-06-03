@@ -1,0 +1,180 @@
+Emacs on the InterGraph InterPro32 Color Workstation
+
+NOTE:  This version of Emacs, with the special Interpro driver, is a
+preliminary version.  Although it works quite well, many parts of it are
+not yet well documented, and some are still under construction.  You may
+have to refer to the source code to understand exactly how various things
+work.
+
+Under the tools window manager on the Interpro, Emacs can open a window and
+run as a graphics application, using the mouse, selectable font and colors,
+and adjusts itself to changes in window size.  It can also run in a
+VT100/VT220 emulator window, as is started by vterm.  In this document,
+"window manager" refers to the tools window manager.  Depending on context,
+a "window" can either be a bitmap window maintained by the tools library or
+an Emacs window, which Emacs draws inside of the window manager window.
+Emacs windows may be thought of as subwindows of the latter.
+
+    Running Emacs in its own window
+
+	In general it is much more enjoyable to run Emacs in its own window
+	than to run it in an emulator window.  You can use the mouse to
+	point at things, and change fonts and colors.  If you resize the
+	window (using the window manager) Emacs will notice and adjust its
+	own windows to fit.  The only reason to run Emacs in an emulator
+	window is so you can use asynchronous processes, which do not work
+	under the tools library because of the bug described in the BUGS
+	section, below.  You can run Emacs in the background, e.g. by the
+	shell command 'emacs&'.  Be careful about pausing emacs via
+	return-to-shell or push-to-shell; see the BUGS section below for
+	more details.
+
+    Running Emacs in a Tty Emulator Window
+
+	Emacs can also run in a VT100/VT220 emulator window exactly as if
+	it were a real terminal.  To force Emacs to use the emulator window
+	instead of creating a new one for itself, set the environment
+	variable EMACS_BITMAP to "NONE", as is done by the shell command
+
+	    'EMACS_BITMAP=NONE;export EMACS_BITMAP'
+
+	The Interpro VT100/VT220 emulator window apparently allows a
+	maximum screen size of 32 lines.  By default, Emacs will believe
+	the vt100 terminfo entry which claims to have 24 lines.  To use the
+	all 32 lines, first resize the window to fit them.  There are then
+	two ways to tell Emacs that it should use all 32 lines:  either set
+	the environment variable LINES to 32 (be sure to export it), or
+	invoke Emacs with the flag '-L32'.  (See the man page emacs(1) for
+	the full list of command line options.)  The LINES variable is the
+	"standard" way to declare your screen height to any program that
+	uses the curses library (which Emacs doesn't use, by the way,
+	except for very basic operations).
+
+    Interpro-specific source code files
+
+	The terminal driver file src/D.ip32/TrmIP32.c is the interface to
+	the tools library.  It is the only C source file that has
+	Interpro-specific code.  You will often see this file referred to
+	as the "bitmap driver".
+
+	The only other file in Emacs that has Interpro-specific code is
+	maclib/D.term/ip32.ml.  This file is executed by Emacs when it is
+	started in its own window.  (It executes maclib/D.term/vt100.ml
+	instead when run in an emulator window.)  ip32.ml loads the MLisp
+	files that implement the special features usable on the Interpro,
+	such as mouse.ml, font.ml, and color.ml.  It sets up special key
+	bindings for the keypad keys and some of the membrane pad keys.  If
+	you want to make other default bindings for these special keys, or
+	change the initial color scheme of the Emacs session, ip32.ml is
+	the place to do it.
+
+SPECIAL FEATURES OF THE BITMAP DRIVER
+
+    Mouse
+
+	Functions may be bound to a mouse key just as they can to any other
+	key.  When such a function is invoked by a button-press, it can
+	read the position of the mouse cursor from the MLisp variables
+	mouse-x and mouse-y.  For instance, by default the function
+	describe-word-in-buffer is bound to the middle mouse button.  If
+	you move the mouse cursor on top of a word in a buffer and hit
+	mouse-middle, you will be shown the description of that word, if
+	any, from the describe database in a typeout window.  Look at the
+	file mouse.ml for more details how the mouse interface works and
+	how to bind your own functions to mouse keys.
+
+    Fonts
+
+	session-font may be used to set the font used by the session.  This
+	sets the font used by all buffers in all windows; it is not yet
+	possible to use different fonts in different windows.  list-fonts
+	displays, in a typeout window, a list of the available fonts.  The
+	buffer in which the font list is created is called *fonts*.  It is
+	set up so that you can change the session font by pointing at the
+	name of a font with the mouse and hitting mouse-left.  Due to a
+	deficiency in the typeout window facility, this does not work if
+	"*fonts*" is visible only in a typeout window as it is immediately
+	after you invoke list-fonts, because at that point any keys you
+	type (including mouse buttons) are grabbed by the typeout window.
+	(This deficiency will be corrected.)  You must first type ^R at the
+	typeout window to enter a recursive edit on its contents and then
+	mouse the font you want to use.  You can choose several different
+	ones in a row to see what they look like.  After you get the one
+	you want, type ^C to exit the recursive edit and SPACE to remove
+	the typeout window.
+
+	Only fixedwidth fonts make sense to emacs; while other fonts will
+	work, they will not be spaced properly.
+
+    Colors
+
+	The colors used to draw buffer, modeline text, and their backgrounds may be set
+	independently.  By default the lower four buttons on the right-hand
+	membrane keypad are bound to functions that step through the
+	possible colors:
+
+	    C13	    change buffer text foreground
+	    C14	    change buffer text background
+	    C15	    change modeline text foreground
+	    C16	    change modeline text background
+
+	Type "^_-a color" to see the functions and variables relevant to color.
+	You can set these variables in your .emacs_pro, following the
+	examples in maclib/D.term/ip32.ml.
+
+BUGS
+
+    Asynchronous processes do not work because there is no way to read from
+    the keyboard with a timeout.  (See src/D.ip32/TrmIP32.c$IPtimedread.)
+    Although Emacs could use pty's to talk to its subprocesses, and use the
+    select model for servicing process output, the keyboard reading code
+    for generic system V does not yet allow the use of the select-style
+    input processing.  This will be remedied later, but not for now.
+
+    When running in its own window, Emacs does not repaint its window after
+    it has been uncovered until the next time it does a screen update for
+    some other reason, usually when the next keystroke is typed.  It does
+    notice and repaint itself when the window is resized, however.
+
+    When run in the background, Emacs leaves itself in the tty group of the
+    tty (usually an emulator window) that started it.  Thus, any signals
+    sent by special character such as INTR and QUIT will be sent to Emacs
+    as well as to whatever other processes are in the tty group.
+
+    Pausing Emacs via return-to-shell or push-to-shell causes confusion.
+    You shouldn't need to use these functions since you can easily pop up a
+    shell window under the window manager.
+
+======================================================================
+Wish list -- hints to Interpro
+----------------------------------------------------------------------
+
+vterm should send encoded mouse events to the remote.  You could then use the
+mouse in Emacs over an RS232 line or network connection.
+
+There should be better ways to control the keyboard.  It would be nice to
+be able to control what keys sent which codes, which keys are modifiers,
+etc.  At the very least it would be nice to specify that SHIFT-.  sends '<'
+and SHIFT-, sends '>'.  (This misplacement of keys is the worst misfeature
+of the otherwise quite nice keyboard.)  It would also be nice to be able to
+use some key, say, the Superimpose key, as a meta key which acts as a
+modifier (shift) to turn on the high bit in the character.
+
+----------------------------------------------------------------------
+
+A side note:  the Silicon Graphics IRIS library has a nice interface to the
+keyboard.  An example of its use is found in src/D.term/TrmIRIS.c.
+Keypress, mouse, timer, and other I/O events are represented as "devices".
+In particular, each key on the keyboard may be treated as a device.  A user
+process can specify that events from certain devices should be placed in a
+queue from which it will read it later.  It can also inquire the state of a
+particular device at any time, e.g.  is the 'a' key pressed.
+
+The pseudo-device called KEYBD may be used to read ASCII values from the
+keyboard instead of treating each key individually.  It is really just
+another way to read the keypresses out of the queue -- it encodes the keys
+into ASCII and returns that code instead of the raw key identifier.
+
+This scheme makes it very easy to interpret certain keys specially without
+having to worry about mapping the whole keyboard, and to use some key as a
+modifier simply by checking its state when a KEYBD event is dequeued.

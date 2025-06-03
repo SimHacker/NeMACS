@@ -1,0 +1,20 @@
+This directory (D.sun) has Sun-specific Emacs source files and support
+files.  (It can safely be omitted from non-Sun distributions.)
+
+    Makefile		makes archive libsun.a to be linked into Emacs
+			and installs fonts, special devices, etc.
+    TrmSun.c		Sun bitmap driver based on Chris Torek's
+			(from University of Maryland)
+    TrmSunSMI.c		bitmap driver from Sun Microsystems.  This doesn't
+			work with this release of Emacs, but still has some
+			good stuff in it.  In particular, it has an
+			alternative mouse input scheme that may be merged
+			into or replace the present one.
+    serif.r8.11		8-bit font with draft ANSI European character set
+			used by accent.ml to provide accent support.
+
+    Make.suntools	installs Emacs as suntool (not tested under 3.0)
+    emacstool.c
+    edit.emacstool	used by Makefile.suntools
+    edit.suntools	    "
+    unicorn.icon	    "

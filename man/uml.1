@@ -1,0 +1,62 @@
+.TH UML 1
+.SH NAME
+uml \- uncompile emacs ".mo" files
+.SH SYNOPSIS
+.B uml
+<filename>
+.SH DESCRIPTION
+.I uml
+is a program for converting compiled emacs MLisp files back into
+Mlisp again.
+.PP
+.I Uml
+should deal with almost any .mo file -- it has hooks into the emacs
+distribution so that all alignment is the same.  It will generate
+ugly MLisp, it has no way of knowing where carriage returns or tabs
+belong. The code will be exactly the same, excepting for formatting
+and comments (comments are not compiled in).
+.SH EXAMPLES
+.nf
+    %cat > test.ml
+     (defun (test
+	(message "test")
+     ))
+     ^D
+    %emacs
+     M-X load ./test.ml
+     ^X^C
+    %uml test.mo
+     
+    (defun
+    (test
+    (message
+     "test" )))
+    %
+.fi
+.SH DIAGNOSTICS
+.IP "debugtrace/libinfo: ??"
+Debugging or libinfo trace op codes have been found. These do not
+exist in ``compiled'' format -- they only exist in the running image
+executable.
+.IP "Default: (N)"
+An unknown op code N has been encountered. This is a fatal error, as
+all opcodes have a distinct size and method for dealing with them.
+No satisfactory method has been found to deal with unknown opcodes.
+This generally means that the file has been corrupted.
+.SH "SEE ALSO"
+emacs(1)
+.SH BUGS
+Depending on how uml was compiled it may or may not take input
+on stdin.  It can be compiled to run entirely in memory, or entirely
+from disk. If it is done from memory, then stdin can be take (but
+isn't implemented). The memory version is considerably faster,
+though the overall execution time for any file is somewhat
+.PP
+uml may not be able to decompile .mo files generated on other systems.
+There are byte alignment problems to worry about. uml should be compiled
+on the same system architecture as the .mo file was generated on. The
+only other alternative is to take the "config.h" and "mlcompile.h" files
+from that system and compile anew.
+trivial.
+.SH AUTHOR
+Thomas P. Brisco for UniPress Software, Inc.

@@ -1,0 +1,14 @@
+Reference manual database history
+
+function.OLD.Z	    function refman entries as of May 1988
+variable.OLD.Z	    variable refman entries as of May 1988
+
+new.funct.sh	    function refman entries created summer 1988
+new.var.sh	    variable refman entries created summer 1988
+
+reffunct.sh	    function refman entries modified for Info fall 1988
+refvar.sh	    variable refman entries modified for Info fall 1988
+* both of the above files are the concatinations of their predecessors *
+
+Note that library.sh.Z should remain compressed for the rest of eternity, and
+never seen again.  It is being kept around for posterity only.

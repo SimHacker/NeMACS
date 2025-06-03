@@ -1,0 +1,15 @@
+Beware; some of the following info is wrong!
+
+This directory contains the source used to generate the UniPress Emacs User's
+Guide.  To print this document, try the print script in the Emacs distribution
+root directory (see the README file in that directory for instructions).
+
+Makefile    makefile for generating the User's Guide
+TOC.head    header for table of contents
+INDEX.head  header for index
+defs.nr	    troff definitions for page titles, etc.
+*.nr	appropriate chapter, troff -ms source (0.nr is the cover and table
+	of contents; A.nr is Appendix A, etc.)
+
+Also see the troff macro and parameter definition files in ../tmac.
+

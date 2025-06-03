@@ -1,0 +1,166 @@
+Emacs Installation Log: config unupdate emacs cmacs viplus adamacs
+System: AIX 	Mon Nov  6 15:41:01 EST 1989	uid=0(root) gid=0(system)
+
+Configuring Emacs sources
+machi386.sh: /bin/sun386: not found
+Machine is an IBM RT/PC running AIX
+Configuring for generic System V
+Machine name is System V
+Using terminfo (NOT termcap) library
+Setting HAS_NAMEDPIPE TRUE
+Setting HAS_FCNTL TRUE
+Setting HAS_BSD_DIR FALSE
+Setting HAS_FDSET FALSE
+Enabling collection of memory stats
+Setting HAS_KILLPG FALSE
+Setting HAS_PUTENV TRUE
+Commenting out PUTENVO
+Setting HAS_SYMLINKS FALSE
+Setting HAS_SELECT FALSE
+Setting HAS_DOPRNT FALSE
+Disabling EIPC facility
+Setting TCPconnect FALSE
+Setting PIPEconnect TRUE
+Machine name is IBMRT/AIX
+Configuring for normal image size
+Enabling large screen
+Enabling generic (termcap or terminfo) terminal driver
+Disabling PostScript (NeWS) driver
+Disabling X10 window system drivers
+Enabling X11 window system driver
+Disabling Sun bitmap driver
+Disabling Iris bitmap driver
+Binaries will be installed under /up/local/bin
+Libraries will be installed under /up/local/lib
+Binaries will be installed using 'ln'
+Libraries will be installed using 'ln'
+Executable Emacs image will be called almacs
+Disabling Backward Compatibility 
+Disabling installation of man pages
+Disabling installation of machine-specific files
+
+Generating editor script to configure sources
+Applying editor commands to source files
+
+real     2:32.4
+user     1:17.0
+sys        47.9
+
+Removing timestamps so all files will be installed
+	cd D.helpers; make unupdate
+	rm -f ?update
+	rm -f `find . -name update -print`
+	rm -f `find . -name update -print`
+	rm -f update
+	rm -f update
+
+real       15.5
+user        8.4
+sys         5.0
+
+Installing: install  
+	cc -c  -I. -ID.unix  -O config.c
+	cd D.unix; 	make  "SYSLIBA=libsys.a" "TRMLIBA=libtrm.a" "MLIBS=        "  "MACHSPECLIBA=" "EIPCLIBA=libeipc.a"  "RANLIB=" "SUBLIBMOVE=rm -f ../libsys.a ; ln libsys.a ../libsys.a"  "LDFLAGS=-n" "CFLAGS= -I.. -I../D.unix -I../ -I../D.term   -O "  "CFLAGSALL=" "CFLAGSOPT=-O"  "CFLAGSPURE=" "CFLAGSINC=-I.. -I../D.unix -I../ -I../D.term  "
+	cc -I.. -I../D.unix -I../ -I../D.term   -O  -c syncproc.c
+"/usr/include/term.h", line 501: compiler error: symbol table full
+*** Error code 1
+
+Stop.
+*** Error code 1
+
+Stop.
+
+real       54.1
+user       32.8
+sys         8.4
+
+Installing cmacs
+Doing 'make installem'
+	cd D.unix; 	make  "SYSLIBA=libsys.a" "TRMLIBA=libtrm.a" "MLIBS=        "  "MACHSPECLIBA=" "EIPCLIBA=libeipc.a"  "RANLIB=" "SUBLIBMOVE=rm -f ../libsys.a ; ln libsys.a ../libsys.a"  "LDFLAGS=-n" "CFLAGS= -I.. -I../D.unix -I../ -I../D.term   -O "  "CFLAGSALL=" "CFLAGSOPT=-O"  "CFLAGSPURE=" "CFLAGSINC=-I.. -I../D.unix -I../ -I../D.term  "
+	cc -I.. -I../D.unix -I../ -I../D.term   -O  -c syncproc.c
+"/usr/include/term.h", line 501: compiler error: symbol table full
+*** Error code 1
+
+Stop.
+*** Error code 1
+
+Stop.
+*** Error code 1 (ignored)
+Couldn't install almacs to be aliased
+Creating  /up/local/lib
+Creating  /up/local/lib/emacs
+	cd D.helpers; make  install "SYSLIBA=libsys.a" "TRMLIBA=libtrm.a" "MLIBS=        "  "MACHSPECLIBA=" "EIPCLIBA=libeipc.a"  "RANLIB=" "SUBLIBMOVE=rm -f ../installhl ; ln installhl ../installhl"  "LDFLAGS=-n" "CFLAGS= -I.. -I../D.unix -I../ -I../D.term   -O "  "CFLAGSALL=" "CFLAGSOPT=-O"  "CFLAGSPURE=" "CFLAGSINC=-I.. -I../D.unix -I../ -I../D.term  " "LIBDIR=/up/local/lib" "BINDIR=/up/local/bin" "EBINDIR=/up/local/lib/emacs"  "BINMOVE=ln" "LIBMOVE=ln"  "ADDONS=cpp cdecl mdep"  "HELPERS=" "EHELPERS="
+installing D.cpp
+	cc -O  -I../..  -DLINE_PREFIX=\"\"  -DINTERACTIVE -DUNIPRESS -DOLD_PREPROCESSOR=1  -c cpp1.c
+	cc -O  -I../..  -DLINE_PREFIX=\"\"  -DINTERACTIVE -DUNIPRESS -DOLD_PREPROCESSOR=1  -c cpp2.c
+	cc -O  -I../..  -DLINE_PREFIX=\"\"  -DINTERACTIVE -DUNIPRESS -DOLD_PREPROCESSOR=1  -c cpp3.c
+	cc -O  -I../..  -DLINE_PREFIX=\"\"  -DINTERACTIVE -DUNIPRESS -DOLD_PREPROCESSOR=1  -c cpp4.c
+	cc -O  -I../..  -DLINE_PREFIX=\"\"  -DINTERACTIVE -DUNIPRESS -DOLD_PREPROCESSOR=1  -c cpp5.c
+	cc -O  -I../..  -DLINE_PREFIX=\"\"  -DINTERACTIVE -DUNIPRESS -DOLD_PREPROCESSOR=1  -c cpp6.c
+	cc -O  -I../..  -DLINE_PREFIX=\"\"  -DINTERACTIVE -DUNIPRESS -DOLD_PREPROCESSOR=1  cpp1.o cpp2.o cpp3.o cpp4.o cpp5.o cpp6.o -o cpp
+	(cd /up/local/lib/emacs; rm -f cpp)
+	ln cpp /up/local/lib/emacs
+installing D.cdecl
+$! nulled, predecessor circle
+	yacc cdgram.y && mv y.tab.c cdgram.c
+
+conflicts: 7 shift/reduce
+	lex cdlex.l && mv lex.yy.c cdlex.c
+	cc  -O -I../..   -o cdecl cdecl.c
+	ln cdecl c++decl
+	(cd /up/local/lib/emacs; rm -f cdecl c++decl)
+	ln cdecl /up/local/lib/emacs
+	ln /up/local/lib/emacs/cdecl /up/local/lib/emacs/c++decl
+installing D.mdep
+	cc  -O -I../..   -c mdep.c
+	cc  -O -I../..   -o mdep mdep.o
+	(cd /up/local/lib/emacs; rm -f mdep)
+	ln mdep /up/local/lib/emacs
+Installing libraries from D.cmacs
+	(cd /up/local/lib/emacs/maclib; rm -f cdecl.ml cmacs.ml cpp.ml makemake.ml)
+	ln cdecl.ml cmacs.ml cpp.ml makemake.ml /up/local/lib/emacs/maclib
+	touch update
+Creating /up/local/lib/emacs/databases
+	(cd /up/local/lib/emacs/databases; rm -f emacs.startup emacs.news emacs.tutorial)
+	ln emacs.startup emacs.news emacs.tutorial /up/local/lib/emacs/databases
+Installing addon cmacs in /up/local/lib/emacs/databases 
+	if [ ! -d /up/local/lib/emacs/databases ] ;\
+	    then mkdir /up/local/lib/emacs/databases ; else true; fi
+	if [ -f syscalls.sh ] ; then \
+			PATH=/up/local/bin:/up/local/lib/emacs:${PATH}	dbbuild syscalls.sh ; \
+			else PATH=/up/local/bin:/up/local/lib/emacs:${PATH} zcat syscalls.sh.Z | PATH=/up/local/bin:/up/local/lib/emacs:${PATH} dbbuild ; fi
+sh: dbbuild: not found
+*** Error code 1 (ignored)
+	if [ -f lib.sh ] ; then \
+			PATH=/up/local/bin:/up/local/lib/emacs:${PATH}	dbbuild lib.sh ; \
+			else PATH=/up/local/bin:/up/local/lib/emacs:${PATH} zcat lib.sh.Z | PATH=/up/local/bin:/up/local/lib/emacs:${PATH} dbbuild ; fi
+sh: zcat: not found
+sh: dbbuild: not found
+*** Error code 1 (ignored)
+	if [ -f c-lang.sh ] ; then \
+			PATH=/up/local/bin:/up/local/lib/emacs:${PATH}	dbbuild c-lang.sh ; \
+			else PATH=/up/local/bin:/up/local/lib/emacs:${PATH} zcat c-lang.sh.Z | PATH=/up/local/bin:/up/local/lib/emacs:${PATH} dbbuild ; fi
+sh: zcat: not found
+sh: zcat: not found
+sh: dbbuild: not found
+*** Error code 1 (ignored)
+	if [ -f bsd-net.sh ] ; then \
+			PATH=/up/local/bin:/up/local/lib/emacs:${PATH}	dbbuild bsd-net.sh ; \
+			else PATH=/up/local/bin:/up/local/lib/emacs:${PATH} zcat bsd-net.sh.Z | PATH=/up/local/bin:/up/local/lib/emacs:${PATH} dbbuild ; fi
+sh: zcat: not found
+sh: dbbuild: not found
+*** Error code 1 (ignored)
+	for db in common bsd sysv unisoft	;\
+	   do (cd /up/local/lib/emacs/databases; rm -f ${db}.dir ${db}.dat ${db}.pag ) ;\
+	      ln ${db}.???  /up/local/lib/emacs/databases ;\
+	   done
+ln: cannot access common.???
+*** Error code 2
+
+Stop.
+*** Error code 1 (ignored)
+
+real    55:21.9
+user    20:19.2
+sys      3:23.0
+kill: 3870: no such process

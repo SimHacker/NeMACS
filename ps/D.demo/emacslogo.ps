@@ -1,0 +1,217 @@
+%!Emacs	    UniPress product logo
+% 
+% This draws a UniPress product logo on the current page.  It tries to fill
+% the page in the longest dimension of the page.
+% Set 'prodname' below to the name of the product.
+% 
+% Print this file from Emacs with print-current-buffer, or preview it
+% with draw-current-buffer.
+% This file must be preceded by laserhdr.ps if you are printing it outside
+% of Emacs.
+
+% Change the following as needed
+
+/prodname	(Emacs)			def
+% /prodfont	/Helvetica-BoldOblique	findfont def
+ /prodfont	/Times-Bold		findfont def
+
+% Uncomment this to force pointsize
+% /size 100 def
+
+%----------------------------------------------------------------------
+% No user-servicable parts below this line
+%----------------------------------------------------------------------
+%! unipress.ps	    execute this file to draw unipress logo in current canvas
+%
+%		Copyright (c) 1988 UniPress Software, Inc.
+
+/letterthick 23 def	% thickness of line used to draw letters
+/separation 10 def	% separation between clipping lines
+/offset	-9 def		% vertical distance between bottom clipping line
+			% and character baseline
+
+
+/u {
+0 150 moveto
+35 35 35 180 0 arc
+70 150 lineto
+} def
+
+/n {
+0 0 moveto
+35 70 35 180 0 arcn
+70 0 lineto
+} def
+
+/i {
+0 0 moveto
+0 115 lineto
+
+ letterthick 2 div 137 moveto
+0 137 letterthick 6 div 0 360 arc
+} def
+
+/p {
+
+0 0 moveto
+35 110 35 180 270 arcn
+15 70 moveto
+closepath
+% something should go here to adjust bottom of the "P"
+} def
+
+/r {
+0 0 moveto
+35 70 35 180 90 arcn
+} def 
+
+/e {
+letterthick 3 mul dup moveto
+currentpoint dup letterthick sub 45 342 arc
+} def
+
+/xp1 0 def
+/yp2 0 def
+
+/xp11 32 def
+/xp9 36 def
+/xp10 44 def
+/xp3 72 def
+
+/yp4 3 def
+/yp5 18 def
+/yp6 33 def
+/yp8 45 def
+/yp13 60 def
+/yp14 72 def
+/yp3 90 def
+
+/s {
+    xp1 yp2 moveto
+    xp3 yp2 xp3 yp4 xp3 yp5 curveto
+    xp3 yp6 xp10 yp8 xp9 yp8 curveto
+    xp11 yp8 xp1 yp13 xp1 yp14 curveto
+    xp1 yp3 xp1 yp3 xp3 yp3 curveto
+} def
+
+% --program------
+
+% linelength linethick linesclip   -- draw line stencil with fat lines
+
+/linesclip {
+    10 dict begin
+	/linethick exch def
+	/linelength exch def
+  	linethick setlinewidth
+	  letterthick neg
+	  separation linethick sub 2 div offset add
+	moveto
+	16 {
+	    currentpoint linelength 0 rlineto moveto 0 separation rmoveto
+	} repeat
+	strokepath
+	clip
+	newpath
+    end
+} def
+
+% linewidth ufrag   -- draw fragment of U
+/ufrag {
+    gsave
+    60 exch linesclip
+    letterthick setlinewidth
+    u
+    stroke
+    grestore
+    letterthick 0 translate
+} def
+
+% ----------------------------------------------------------------------
+
+% linewidth allunipress	-- draw all letters
+% 
+/allunipress {
+    gsave
+    720 exch linesclip
+
+    letterthick setlinewidth
+
+    u
+    70 1.33 letterthick mul add   letterthick 2 div neg translate
+    n
+    70 1.33 letterthick mul add   0 translate
+    i
+    1.33 letterthick mul 	    0 translate
+    p
+    60 1.33 letterthick mul add 0 translate
+    r
+    letterthick -10 translate
+    e
+    100 1.33 letterthick mul add   letterthick translate
+    s
+    60 1.33 letterthick mul add   0 translate
+    s
+    stroke
+    grestore
+} def
+
+% pointsize unipress --	draw unipress logo to scale in pointsize
+/unipress {
+    gsave
+	200 div
+	dup scale
+	currentpoint 8 add translate
+	2 ufrag
+	4 ufrag
+	8 allunipress
+    grestore
+} def
+
+% pointsize unipresssize width height -- returns size of logo
+/unipresssize { dup 3.5 mul exch 1 mul } def
+
+%% end of unipress.ps
+
+erasepage
+1 setlinequality
+true setprintermatch
+
+%----------------------------------------------------------------------
+% if page height is greater than width rotate 90 degrees
+
+clippath pathbbox points2rect 4 2 roll pop pop
+lt { 90 rotate } { 0.0005 rotate } ifelse
+
+%----------------------------------------------------------------------
+% find the center of the page
+
+clippath pathbbox points2rect 4 2 roll translate
+/centery exch 2 div def
+/centerx exch 2 div def
+
+%----------------------------------------------------------------------
+% draw the unipress logo
+
+/size		centerx 2.1 div			def
+
+size unipresssize
+/logoheight exch def
+/logowidth exch def
+
+newpath
+centerx logowidth 2 div sub centery logoheight 0.1 mul add moveto
+size unipress
+
+%----------------------------------------------------------------------
+% draw the name of the product
+
+prodfont size scalefont setfont
+
+prodname stringbbox points2rect 4 2 roll pop pop
+/nameheight exch def
+/namewidth exch def
+
+centerx namewidth 2 div sub centery nameheight 1.2 mul sub moveto
+prodname show
+stroke
+

@@ -1,0 +1,15 @@
+: "mvtree move given files to remote machine via network tar" 
+#
+# usage:	mvtree machine remotedir files
+#
+# if files is '-' reads list of files from stdin
+#
+MACHINE=$1  ;shift
+REMOTEDIR=$1 ;shift
+FILES=$*
+if [ "$FILES" = '-' ]
+   then FILES=`cat`
+fi
+
+cd ..
+tar cfB - $FILES | rsh $MACHINE "cd $REMOTEDIR; tar xofB -"

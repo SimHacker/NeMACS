@@ -1,0 +1,13 @@
+: " listupdate	    list files in update"
+
+# usage:	listupdate	update-name
+#
+# This is executed on the receiving machine to list the files in an
+# update sent by sendupdate.  It accepts the name of the update as its
+# argument.  It expects to find the update file as a single large file
+# in ~uucp/name.tar.Z, or as a # set of split chunks in ~uucp/name.?? .
+#
+# Invoke this file from the update directory.
+
+PATH=:$PATH
+TARFLAGS=tv	instupdate $*

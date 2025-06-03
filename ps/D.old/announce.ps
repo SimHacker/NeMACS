@@ -1,0 +1,141 @@
+% announce.ps	    announcement window
+%
+%		Copyright (c) 1988 UniPress Software, Inc.
+%
+% main entry point is announce:	    message announce --
+% 
+% typical usage:
+%   (Wrote the file /usr/tmp/gretch ) announce
+% 
+
+%----------------------------------------------------------------------
+% announce	Annunciator
+%----------------------------------------------------------------------
+
+/theAnnunciator null def
+
+% announce creates the Annunciator, if it hasn't been created already, and
+% sends it the announce message.
+% 
+/announce {  % prompt
+    theAnnunciator null eq
+	{ /theAnnunciator framebuffer /new Annunciator send def 
+	  windict /theAnnunciator theAnnunciator put
+	}
+    if
+    /announce theAnnunciator send
+} def
+
+/anndone {
+      /theAnnunciator null ne
+	{pop /unmap theAnnunciator send }
+    if
+} def
+
+%----------------------------------------------------------------------
+% modeline    Annunciator
+%----------------------------------------------------------------------
+
+/theModeLine null def
+
+% announce creates the Annunciator, if it hasn't been created already, and
+% sends it the announce message.
+% 
+/modeline {  % prompt
+    theModeLine null eq
+	{ /theModeLine framebuffer /new Annunciator send def 
+	  windict /theModeLine theModeLine put
+	}
+    if
+    /announce theModeLine send
+} def
+
+/modelinedone {
+      /theAnnunciator null ne
+	{pop /unmap theAnnunciator send }
+    if
+} def
+
+%----------------------------------------------------------------------
+% Annunciator class
+%----------------------------------------------------------------------
+
+/AlertBox where {pop} {(/hoard/ns/ps/emacswins.ps) run} ifelse
+/huge where {pop} {/huge /Times-Roman findfont 30 scalefont def} ifelse
+
+/Annunciator AlertBox
+dictbegin
+    /FrameX		0	def
+    /FrameY		800	def
+    /FrameWidth		1150	def
+    /FrameHeight	100	def
+
+    /LeftMargin		40	def
+    /BottomMargin	30	def
+    /AnnunciatorFont	/Helvetica findfont 20 scalefont	def
+    /FontHeight		30	def
+    /AnnMsg		nullstring def
+
+    /PaintClient {
+	gsave
+	    erasepage
+ 	    LeftMargin BottomMargin moveto
+	    AnnunciatorFont setfont
+	    AnnMsg show stroke
+	grestore
+    } def
+
+
+dictend
+classbegin
+
+    /new {
+	/new super send dup begin
+
+	    % set the width to the width of the parent canvas, and the height
+	    % to be twice the font height.  Place the annunciator at the top of
+	    % the parent canvas.  Set BottomMargin so as to center the line of
+	    % text in the frame.
+	    % 
+	    gsave
+		ParentCanvas setcanvas
+		clippath pathbbox
+	    grestore
+
+	    FrameHeight sub /FrameY exch def	% put it at top of parent
+	    /FrameWidth exch def		% make it as wide as parent
+	    pop pop				% discard parent's lower left
+
+	    /s self def
+
+	    AnnunciatorFont /changefont self send
+
+	end
+    } def
+
+    /changefont {
+	/AnnunciatorFont exch def
+ 	/FontHeight
+	    version (1.0) eq {
+		AnnunciatorFont /FontBBox get dup 3 get exch 1 get sub	% V1.0
+	    } {
+		AnnunciatorFont fontheight				% V1.1
+	    } ifelse
+ 	def
+	/FrameHeight FontHeight 2.5 mul def
+
+	FrameX FrameY FrameWidth FrameHeight    /reshape self send
+	/BottomMargin
+	    FrameHeight FontHeight sub 2 div
+	def
+    } def
+
+    /announce {	    % msg  --
+	/AnnMsg exch def
+	/paintclient self send
+	/totop self send
+	/map self send		% Map the window & install window event manager.
+				% (Damage causes PaintClient to be called)
+    } def
+
+classend def

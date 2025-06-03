@@ -1,0 +1,27 @@
+; filename	brief one-line description
+;
+;   A paragraph-long verbose description that tells generally what the
+;   package does, and what its main functions are.  The remaining fields in
+;   the header give more details.  To minimize screen pollution, content-free
+;   fields should be omitted, i.e. don't leave fields that say "None" or
+;   "See below".
+;
+;SYNOPSIS
+;
+;KEYBINDINGS
+;
+;DESCRIPTION
+;
+;VARIABLES
+;
+;
+;SEE ALSO
+;
+;FILES
+;
+;BUGS
+;
+;HISTORY
+;
+;----------------------------------------------------------------------
+

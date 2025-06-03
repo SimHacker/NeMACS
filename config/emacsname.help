@@ -1,0 +1,6 @@
+
+The answer to this question will be the name of the executable Emacs image
+when it is installed.  This will be the name that users will type to invoke
+the Emacs program.  The default answer to this question is "emacs", but you
+can change the name if you wish.
+

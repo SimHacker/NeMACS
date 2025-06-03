@@ -1,0 +1,41 @@
+/* special lint stuff for Emacs */
+/*LINTLIBRARY*/
+#include <stdio.h>
+struct	_iobuf _iob[];
+char	_ctype_[];
+/*	sleep (t) unsigned t; { }*/
+/*int	ioctl( d, r, p) long r; char *p; { return 0;}*/
+/*	bcopy(src, dst, length) char *src, *dst; unsigned int length; { ; }*/
+	/*VARARGS*/
+	execlp(f, a) char *f, *a; {;}
+	/*VARARGS*/
+int	fprintf( f, s ) FILE *f; char *s; {return 1;}
+	/*VARARGS*/
+int	printf( s ) char *s; {return 1;}
+	/*VARARGS*/
+	pscanf( f, s ) FILE *f; char *s; {;}
+	/*VARARGS*/
+char *	sprintf( s, f ) char *s, *f; { return 0;}
+
+int	errno;
+char *	sys_errlist[];
+int	sys_nerr;
+char    etext;
+
+/* TrmPS.h.  cps wantonly produces unlintable macros, so we can't shut up
+ * complaints about fflush, fclose.
+ */
+FILE   *PostScript, *PostScriptInput;
+
+#if 0
+This library shuts up the following complaints.  Of course the real problem
+is that llib-lc is not being searched properly, since they are all there
+except for execlp.
+
+_iob used( display.c(438) ), but not defined
+errno used( fileio.c(443) ), but not defined
+_ctype_ used( abbrev.c(476) ), but not defined 
+etext used( 2malloc.c(134) ), but not defined 
+sys_errlist used( D.unix/file.c(114) ), but not defined 
+sys_nerr used( D.unix/file.c(113) ), but not defined 
+#endif

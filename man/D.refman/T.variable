@@ -1,0 +1,31 @@
+.SC 1 "_|_token_|_"
+section( `SYNOPSIS',
+    nofillpara(nroff(`.ta 15m 30m'),
+        ifpresent( `type',
+		`Type:	contentsof(`scope') contentsofnl(`type')'),
+	ifpresent( `defaultvalue',
+		`Default:	contentsofnl(`defaultvalue')'),
+	cond("contentsof(`source')" != "primitive" ,
+		`Source:	contentsofnl(`source')'),
+	nroff(`.TA')),
+    ifpresent( `summary',	contentsofnl(`summary')),
+    ifpresent( `level0description',
+        para(contentsofnl(`level0description'))),
+)\
+ifpresent(`level1description',
+    section( `DESCRIPTION', contentsofnl(`level1description')))\
+ifpresent(`examples',
+    section( `EXAMPLES', contentsofnl(`examples')))\
+ifpresent(`function affected',
+    section( `FUNCTIONS AFFECTED',
+	nofillpara(contentsofnl(`function affected'))))\
+ifpresent( `seealso',
+    section( `SEE ALSO', nofillpara(contentsofnl(`seealso'))))\
+ifpresent( `variable',
+    section( `VARIABLES', nofillpara(contentsofnl(`variable'))))\
+ifpresent( `caveats',
+    section( `CAVEATS', contentsofnl(`caveats')))\
+ifpresent( `bugs',
+    section( `BUGS', contentsofnl(`bugs')))\
+ifpresent( `indexterm', contentsofnl(`indexterm'))\
+.SE 1

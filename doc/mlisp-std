@@ -1,0 +1,161 @@
+Conventions to follow when writing MLisp code
+======================================================================
+
+Naming functions and variables
+------------------------------
+
+To make commonly used function and variable names easy to type, the names
+of "non-interactive" functions and variables should begin with some
+punctuation character so that they do not clutter the list of choices when
+using interactive name completion.   Non-interactive functions and
+variables are only used internally, or are set by the user in an
+initialization file; their names are not normally typed interactively.  The
+punctuation character prefix of the name identifies the type of
+non-interactive function or variable it names, as follows:  
+
+  functions
+    #	auxiliary function, used only by other MLisp
+    @	keymap
+    _	non-interactive system (wired) function
+    .	generated function names
+
+    $	reserved
+    %	reserved
+    &	reserved
+    *	reserved
+    :	reserved
+    ^	reserved
+
+  variables
+    @	buffer-specific variable
+    $	local variable used only within one function
+    %	variable passed between functions by dynamic binding
+    &	"static" global variable used by one function or package
+    *	global scratch variable, useful for loop indices, etc.
+    _	system variable used only by MLisp functions
+
+    #	reserved
+    :	reserved
+    .	reserved
+    ^	reserved
+
+  do not use {} () [] \ ! ~ ; ' "
+
+Further, keymap names have suffix "-keymap" to help distinguish them from
+functions and keyboard macros, whose namespace they share.
+
+Functions that are invoked as "hooks" by other functions should have names
+that end with "-hook".  Typically, no error will be raised if a hook
+function is not defined, but it will be invoked if it does.
+
+The entry point to a package should, where possible, have the same name as
+the package.
+
+Buffer names
+------------
+
+Avoid buffer names that contain spaces -- use '-' instead.
+
+Scratch buffers
+---------------
+
+Scratch buffers should be deleted unless there is a good reason to keep
+them around.  (An exception might be small buffers that are used very
+frequently; the overhead of creating and destroying them may be worse than
+just leaving the around for re-use.)  Scratch buffer names should begin
+with some punctuation character, and traditionally end with the same
+character.  The following characters are recommended:
+
+	*	a scratch buffer that can go away after the function that
+		uses it has exited.  The intent is that it should always be
+		safe to delete a buffer whose name begins with *.  The
+		worst that might happen is that something would have to
+		recreate the buffer the next time it runs.
+
+	_	a "static" buffer that needs to exist while a package
+		is active.  An example of this is the buffer associated
+		with a process that is running continuously, such as the
+		loadst process used by clock.ml.  Deleting such a buffer
+		will almost certainly cause whatever uses it to break.
+		Look for a function in the package that created it that
+		will clean it up.
+
+	%	a "subsystem" buffer which is used to enter commands to a
+		subsystem.  The buffer %INFO%, which holds the text of the
+		node currently being visited, is such a buffer.  These
+		buffers have a subsystem's keymap as their local keymap, so
+		that the keybindings are those set up by the subsystem and
+		are not normal Emacs commands.  Hence, if you deliberately
+		switch to such a buffer, you should expect different
+		keybindings.  You normally wouldn't do this, but would
+		instead use some command provided by the subsystem to enter
+		it.
+
+The name of a scratch buffer should contain the name of the function that
+uses it, or the package name if more than one function uses it.  The buffer
+'*scratch*' is considered globally available for local use by all functions
+(except by asynchronously executed functions, such as process sentinels and
+filter functions).
+
+Reading arguments for MLisp functions
+-------------------------------------
+
+MLisp function arguments are evaluated dynamically (that is, each
+time they are referenced via the arg function).  Most functions want
+to evaluate an argument only once, so they often define a local variable
+and set it to the value returned by that argument; they need only read the
+variable thereafter.
+
+Function argument prompts should preserve the name of the function in
+the minibuffer after an ESC-x.  For instance,
+    (defun (test-func $vorm
+	(setq $vorm (arg 1 ": test-func ")
+    . . . ))
+(words appearing in parens in the prompt are formally known as guide
+words, as in tops-20.)
+This practice can lead to hairy MLisp code, especially for functions that
+try to do it for more than one argument, but it makes things easier on the
+user.  A better mechanism for reading arguments would do this
+automatically, based on what's already in the minibuffer (or was, on the
+last pass, since the minibuffer only has things in it when actually reading
+from the keyboard (its storage actually goes away in between)).
+When reading more than one argument, start the prompt with ":_" to indicate
+that it is indeed a prompt and not a function name.  (This is after VMS
+"continuation" prompts.)
+
+Miscellany
+----------
+
+Don't enclose many function definitions inside of one defun.  This makes it
+easier to locate function definitions, and makes the compiler error
+messages more meaningful.  Place the name of the function on the same line
+as the word "defun" to make it easy to grep a file to see what functions it
+defines.
+
+Put all the autoloads at the beginning of the file, just after the
+library documentation header.  They are the "extern declarations"
+of the file.
+
+Use major and minor modes to tailor behavior of commands, keybindings,
+etc. to a buffer; don't use recursive edits.  This way, you can switch to
+another buffer and come back later without having to worry about what
+recursive edit level you are on.  A major mode should set up a setup hook
+that will be called when the mode is entered, and an exit hook that will be
+called when the mode is changed to a new one (before executing the setup
+hook for the new major mode).
+
+In some applications a recursive edit really is appropriate, typically
+those that allow you to edit some special piece of text and exit right
+away.  edit-tab-stops and edit-variable-value are examples.
+For such applications, use the function edit-in-transient-window, which
+starts a recursive edit inside a transient window that overlays only
+as many lines as necessary without disturbing the rest of the screen.
+When the recursive edit exits, the transient window goes away, leaving the
+screen as it was before.
+
+Asynchronous functions, such as process filters and sentinels, should not
+define new variables (including locals), because that may move certain
+internal structures out from under code that is already executing.
+They should instead use "static" globals (prefixed with '_') to
+save state and communicate with other code.
+

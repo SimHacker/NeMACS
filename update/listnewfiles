@@ -1,0 +1,25 @@
+: "listnewfiles  generates list of files to be included in an update"
+# first arg is name of file to use as timestamp; files newer than that file
+# will be included in the update.
+# Assumes cwd is just below the top-level directory, so 'cd ..' will go to
+# it (i.e., the one above src).
+# Many specific file names are wired into this script, mostly those that
+# are to be eliminated from the final list...
+#
+tmp=update-$$
+except=src/except
+case $1 in
+	/*) timestampfile=$1		;;
+	*)  timestampfile=`pwd`/$1	;;
+esac
+
+sh <<EOF
+(cd ..; find . -type f -newer $timestampfile -print) |
+    sed 's;^\./;;' |
+    `sed "/^#/d;\
+	    s/[	 ][	 ]*/|/g;\
+	    s/'/\\\\'/g;\
+	    s/^[	 ]*/    egrep -v '/;\
+	    s/$/' |/" < ExcludeFiles`
+    sort
+EOF

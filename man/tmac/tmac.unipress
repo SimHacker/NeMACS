@@ -1,0 +1,700 @@
+'# tmac.unipress	UniPress documentation formatting troff macros
+'#----------------------------------------------------------------------
+'# Custom macros for the UniPress documentation.  
+'# See the file README for more complete documentation on this package.
+'# 
+'# All documents use this file.  Some documents may override things defined
+'# here by redefining them in their own troff library that is processed after
+'# this file.
+'#
+'# This package uses the following number registers, which may be set on the
+'# nroff/troff command line by the -r switch (e.g., -rA1):
+'# 
+'#	A	if nonzero, page headers and footers will not be printed.
+'#
+'# When using nroff, the sidebars are printed as paragraphs.
+'# 
+'#	
+'# Document-specific strings.  Each document should define these strings
+'# (with .ds) after this file has been processed.
+'# 
+'#	EV	Short version number, e.g. V2.15
+'#	ED	Release date in dd-mmm-yy form
+'#	]W	inner footer 	initially "Emacs Version \*(EV"
+'#	]L	outer footer	initially blank
+'#	]D	inner header	initially blank
+'#	]H	outer header 	set to section title by .SC 1; may not be
+'#				overridden by document
+'#
+'# Please note that several of these macros replace the standard troff -ms
+'# macros, so be careful when using this package.  The macros in this file
+'# include the following:
+'#
+'#  .Sp -- Sets up margins for a sidebar paragraph: a thin column
+'#         on the left side of the page.
+'#  .Tp -- Sets up margins for a text paragraph: a wide column
+'#         on the right side of the page.
+'#  .Np -- Sets up margins for a normal paragraph: All the way across
+'#         the page.
+'#  --> Note that the .Tp, .Sp and .Np macros have to be invoked after
+'#      the .PP, .LP, or whatever macros because they change the
+'#	default margin settings. Putting them before does weird things.
+'#  .PT -- custom version of -ms page top macro that makes sure margins
+'#         and the font are correct.
+'#  .RS -- custom version that works with two columns.
+'#  .RE -- custom version that works with two columns.
+'#  .Sb -- Starts sidebar text. Put before a block of text you want
+'#         to be a sidebar. It collects the text in a diversion. Use
+'#	   .Se to end the sidebar, or it won't get printed and bad
+'#	   things will happen.
+'#  .Se -- End of sidebar macro. Ends sidebar diversion and puts the
+'#         text in the left-hand sidebar column in boldface. If the text
+'#	   was too long to fit on the page completely, it jumps to the
+'#	   next page.
+'#  .Ip -- Custom version of the -ms indented paragraph macro. This one
+'#         puts the first argument in the sidebar margin as a sidebar,
+'#	   right-justified. (NOTE: changed from .IP to .Ip (Jan 27, 1989))
+'#  .Ix -- Sends the command arguments and the page number to stderr.
+'#         this is used by the shell script ../bin/doindex to make
+'#	   the index.
+'#  .Cr -- <funcname> <args> <key-binding>
+'#	   Command reference. Sets up the standard command description.
+'#         The three arguments are the name of the function,
+'#	   the function arguments (if any) and the key binding or default
+'#	   value. The name is boldfaced and placed in the index,
+'#	   and is followed by
+'#	   the arguments. The last argument is right justified. (Use
+'#	   "\ " instead of regular spaces in the last argument so it
+'#	   doesn't cause a line break.) Follow this macro with a .QP
+'#	   paragraph for a standard command reference entry.
+'#  .Ce	-- End command description begun by .Cr.
+'#  .Vr -- <varname> <bufspec-or-global> <default-value>
+'#	   Variable reference. Sets up the standard variable description.
+'#         The three arguments are the name of the variable, the type
+'#	   (buffer-specific or global), and the default value.
+'#	   The name is boldfaced and placed in the index, and is followed by
+'#	   the default value. The last argument is right justified. (Use
+'#	   "\ " instead of regular spaces in the last argument so it
+'#	   doesn't cause a line break.) Follow this macro with a .QP
+'#	   paragraph for a standard command reference entry.
+'#  .Ve	-- End command description begun by .Vr.
+'#  .PA -- New section macro. Jumps to the next odd-numbered page.
+'#  .Nh -- For a subsection head. If there are 2 arguments, the first
+'#         is the subsection level (1.2.3, 1.2.3.4, etc). It then calls
+'#	   the .NH macro to take care of it. If there is only 1 argument,
+'#	   it just prints the subsection name as a sidebar.
+'#  .SC -- Section begin macro.  Arg 1 is section level number, arg 2 is
+'#	   title of section.
+'#	    level 1 is chapter:
+'#		Uses .PA to go to the next odd page, then
+'#		prints out a line, the chapter number (1st argument) and the
+'#		chapter name (2nd argument). These two arguments also become
+'#		the new page header for the rest of the chapter.
+'#	    level 2 is section:
+'#
+'#  .SE	-- Section end macro.  Argument is number of section level.
+'#  .MS -- Start MLisp example.  This sets font, indented with no fill.
+'#	    This is used to embed MLisp code examples.
+'#  .ME	-- End MLisp example.
+'#  .MT -- MLisp token name. Puts it in boldface and makes sure the name
+'#         of the function goes to the index.
+'#  .FI name -- file name.  Italicizes, places in index.
+'#  .Bf name -- Emacs Buffer name.  Boldfaces, places in index.
+'#  .Nd name -- Info node name.  Boldfaces, places in index.
+'#  .Ev name -- Evironment variable name.  Boldfaces, places in index.
+'#  .KY keystrokes -- keystroke sequence.  Use this for keys typed by
+'#	    the user.
+'#  .UX -- puts UNIX is a registered trademark of AT&T in a footnote.
+'#	   
+'#   The following two macros were added by tara for index -- 6/28/89 
+'#   Changing them may require editing ../bin/doindex.
+'#
+'#  .Lb letter -- set letter in 20 pt bold to mark a new cluster
+'#	    of index entries beginning with letter
+'#  .Ls  -- print "special characters", for special character index
+'#          entries. (currently, doindex cannot figure out special
+'#          character entries, but if this is fixed...)
+'#
+'# Revision history:
+'#
+'#   Greg Brail (gjb@erika) -- Added two-column format with sidebars,
+'#       wrote .Sb, Se, and Cr macros, and customized all the others
+'#	 to make more sense and look better. -- 6/29/88
+'#
+'#  L. Thompson (thom@unipress) -- Edited macros, cleaned up,
+'#  and changed point sizes back to more reasonable sizes.  Also 
+'#  added header and footer specs for Users' Guide -- 9/1/88
+'# 
+'#---------------------------------------------------------------------
+'#-------------------------------------------
+'# String definitions
+'#-------------------------------------------
+'#.ns
+'##ifdef MSDOS
+'#.ds / \e
+'#.ds OS MSDOS
+'##endif MSDOS
+'##ifdef UNIX			\" Define operating system to be Unix.
+.ds / /
+.ds OS UNIX
+'##endif UNIX
+'##ifdef VAXVMS
+'#.ds / []
+'#.ds OS VAX/VMS
+'##endif VAXVMS
+'#.rs
+'#-------------------------------------------
+'# Header and footer strings
+'#-------------------------------------------
+.ds EV V2.20
+.ds ED \n(dy-\*(MO-\n(yr
+.ds ]W Emacs Version \*(EV \*(ED \" inner footer part
+.ds ]L				\" outer footer part
+.ds ]D				\" inner header part
+.ds ]H				\" outer header part
+'#-------------------------------------------
+'# Title counter styles
+'#-------------------------------------------
+.af H1 1
+.af H2 1
+.af H3 1
+.af H4 1
+'#-------------------------------------------
+'# Initialization code
+'#-------------------------------------------
+.ie \nA \{\
+.nr PO 0u
+.nr LL 45P \}
+.el \{\
+.nr PO 6P
+.nr LL 39P \}
+'#-------------------------------------------
+'# Common custom macros
+'#-------------------------------------------
+'#--------------------------------
+'# Tp -- sets margins for body (right-column) text
+'#--------------------------------
+.de Tp
+.po \\n(POu					\" Indent the whole thing
+.ll 39P					\" Fit it in the right column.
+.in 11P
+..
+'#--------------------------------
+'# Sp -- sets margins for sidebar (left-column) text
+'#--------------------------------
+.de Sp
+.po \\n(POu				\" Fit it all in the left column
+.in 0
+.ll 10P
+..
+'#-------------------------------
+'# Np -- sets margins for full-width (single-column) text
+'#-------------------------------
+.de Np
+.po \\n(POu
+.ll 39P
+.in 0
+..
+'#-------------------------------
+'# Custom PT -- set page titles, called from NP (new page)
+'#-------------------------------
+.de PT
+.if !\\nA \{\				\" if not ascii output, do page titles
+.ev 1					\" Switch environment so things
+.Np					\" Aren't messed up.
+.ft R
+.ps 10					\" Why do we need this?
+'#----begin standard PT
+.lt \\n(LTu
+.pc %
+.nr PN \\n%
+.nr PT \\n%
+.if \\n(P1 .nr PT 2
+.if \\n(PT>1 .if !\\n(EH .if !\\n(OH .tl \\*(LH\\*(CH\\*(RH
+.if \\n(PT>1 .if \\n(OH .if o .tl \\*(O1
+.if \\n(PT>1 .if \\n(EH .if e .tl \\*(E2
+.lt \\n(.lu
+'#----end standard PT
+.ps
+.ft
+.ev \}
+..
+'#-------------------------------
+'# Custom BT -- bottom title, installed as page trap
+'#-------------------------------
+.de BT
+.if !\\nA \{\				\" if not ascii output, do page titles
+'#----begin standard BT
+.nr PF \\n(.f
+.nr PX \\n(.s
+.ft 1
+.ps \\n(PS
+.lt \\n(LTu
+.po \\n(POu
+.if \\n(TM .if \\n(CT \{\
+.	tl ''\\n(PN''
+.	nr CT 0
+.\}
+.if \\n% .if !\\n(EF .if !\\n(OF .tl \\*(LF\\*(CF\\*(RF
+.if \\n% .if \\n(OF .if o .tl \\*(O3
+.if \\n% .if \\n(EF .if e .tl \\*(E4
+.ft \\n(PF
+.ps \\n(PX \}
+'#----end standard BT
+..
+'#--------------------------
+'# RS/RE -- relative indent/dedent
+'#--------------------------
+.de RS
+.in +\\n(PIu
+..
+.de RE
+.in -\\n(PIu
+..
+'#--------------------------
+'#.Sb macro -- Start sidebar
+'#--------------------------
+.de Sb
+.br					\" New line
+.ie t \{\			\" If troff, do real sidebar
+.RT				\" undo indent, line len from last paragraph
+.ev 1
+.Sp					\" set indent, line len for sidebar
+.ad l
+.di St 					\" Collect text in diversion
+.ft B					\" Bold
+.ps 10\}					\" force point size
+.el \{\				\" else nroff, do sidebar as paragraph
+.LP \}
+..
+'# dummy definition of St, used by Sb to collect diversion, to keep checknr
+'# happy.
+.de St
+..
+'#--------------------------
+'#.Se -- end sidebar
+'#--------------------------
+.de Se
+.br					\" Finish line
+.ie t \{\			\" If troff, do real sidebar
+.ps
+.ft
+.di					\" End diversion
+.ad
+.if \\n(dn>=\\n(.t .bp			\" New page if no space
+.if \\n(1T .sp \\n(PDu
+.mk Sl					\" Save vertical position
+.St					\" Bring diverted text back
+.br					\" End line
+.rt \\n(Slu				\" Go back to saved spot
+.ev\}					\" return to previous environment
+.el \{\				\" else nroff, do sidebar as paragraph
+.LP \}
+..
+'#-----------------------------
+'# Ip -- indented paragraph
+'#-----------------------------
+.de Ip
+.LP					\" Rest of graph is just a LP
+.Sb					\" Start a sidebar
+.ad r					\" Right justify it
+\&\\$1
+.ad       
+.Se
+..
+'#------------------------------
+'# It -- a left justified indented Ip
+'#------------------------------
+.de It
+.LP
+.Sb
+.ad l
+\&\\$1
+.ad
+.Se
+..
+'#-------------------------------------------
+'#  Ix  --  Send INDEX information to stderr
+'#-------------------------------------------
+'# (6-9-89,tara@unipress - changed Ix and doindex to work with a second
+'# argument, "B" or "I", to format item in index in boldface or italics.
+'# This affects most .Ix calls in these macros.
+.de Ix					\" Send name and page # to stderr
+.tm INDEX\t\\$1\t\\n%\t\\$2
+..
+'#-----------------------
+'# Cr -- command reference
+'#-----------------------
+.de Cr
+.sp 6p
+.ne 4v
+.KS
+.RS
+.LP
+.Ix "\\$1" "B"			\" Index the name of the function
+.Ix "Functions, \\$1" "B"	\" Index the name of the function
+.ta 12PR +1P 39PR		\" Set right-adjusted tab at margin
+.ti 0
+.ie !\\$2\\$3 \{
+.nf
+	\\fB\\$1\\fP	\\fI\\$2\\fP	\\$3
+.fi
+.sp 6p\}
+.el \{
+	\\fB\\$1\\fP	\\c\}
+..
+'#-----------------------
+'# Vr macro -- variable reference
+'#-----------------------
+.de Vr
+.sp 6p
+.ne 4v
+.KS
+.LP
+.Ix "\\$1" "B"	        	\" Index the name of the variable
+.Ix "Variables, \\$1" "B"	\" Index the name of the variable
+.ta 12PR +3P 39PR		\" Set right-adjusted tab at margin
+.nf
+.ti 0
+	\\fB\\$1\\fP	\\fI\\$2\\fP	Default: \\$3
+.br
+.fi
+.sp 6p
+.RS
+..
+'#-----------------------
+'# Ce -- end command reference
+'#-----------------------
+.de Ce
+.RE
+.KE
+.sp 4p
+..
+'#-----------------------
+'# Ve -- end command reference
+'#-----------------------
+.de Ve
+.RE
+.KE
+.sp 4p
+..
+'#-------------------------------------------
+'# PA -- move to new odd page
+'#-------------------------------------------
+.de PA			'# break twice on odd page, once even
+.if o \{
+.bp
+.bp\}
+.if e \{
+.bp\}
+..
+'#-------------------------------------------
+'#  Nh  --  Numbered Section Header, sending TOC info to stderr
+'#-------------------------------------------
+.de Nh
+.if \\n(.$=2 \{				\" IF there are 2 arguments
+'#------ begin standard NH
+.SH
+.nr NS \\$1
+.if !\\n(.$ .nr NS 1
+.if !\\n(NS .nr NS 1
+.nr H\\n(NS +1				
+.if !\\n(NS-4 .nr H5 0
+.if !\\n(NS-3 .nr H4 0
+.if !\\n(NS-2 .nr H3 0
+.if !\\n(NS-1 .nr H2 0
+.if !\\$1 .if \\n(.$ .nr H1 1
+.if \\$1S \{\
+.nr NS \\n(.$-1
+.nr H1 \\$2
+.nr H2 \\$3
+.nr H3 \\$4
+.nr H4 \\$5
+.nr H5 \\$6\}
+.ds SN \\n(H1.
+.if \\n(NS-1 .as SN \\n(H2.
+.if \\n(NS-2 .as SN \\n(H3.
+.if \\n(NS-3 .as SN \\n(H4.
+.if \\n(NS-4 .as SN \\n(H5.
+'#----- end standard NH
+'#.Sb
+.ps 14					\" Be sure it's in 14 point.
+.vs 15p
+.na
+.ft 3
+.hy 0
+\\*(SN
+\\$2
+'#.Se					\" Using standard macro
+.tm TOC\t\\n%\t\\$1\t\\*(SN\t\\$2\}
+.if \\n(.$=1 \{				\" IF only 1 argument
+.Sb					\" Start a sidebar
+.ps 12
+.na
+.ft B					\" 12 point bold, left justified  
+.hy 0					\" Print title with no numbering
+\\$1
+.Se\}
+..
+'#
+'#----------------------------------------------------------------------
+'# .SC	<level>	<title>	    section start macro
+'#----------------------------------------------------------------------
+.de SC
+'#
+'# increment the section number counters
+'#
+.nr NS \\$1
+.if !\\n(.$ .nr NS 1
+.if !\\n(NS .nr NS 1
+.nr H\\n(NS +1				
+.if !\\n(NS-4 .nr H5 0
+.if !\\n(NS-3 .nr H4 0
+.if !\\n(NS-2 .nr H3 0
+.if !\\n(NS-1 .nr H2 0
+.if !\\$1 .if \\n(.$ .nr H1 1
+.ds SN \\n(H1.
+.if \\n(NS-1 .as SN \\n(H2.
+.if \\n(NS-2 .as SN \\n(H3.
+.if \\n(NS-3 .as SN \\n(H4.
+.if \\n(NS-4 .as SN \\n(H5.
+'#
+'# now the section number counters are set; do level-specific stuff
+'#
+.if \\$1=0 \{\	\"------------------ Level 0 section (does nothing with it)
+'br\}
+.if \\$1=1 \{\	\"------------------ Level 1 section
+.ds ]H \\*(SN \\$2
+.ie \\nA \{\			\" if ascii output, no page headers/footers
+.OH ''''
+.EH ''''
+.OF ''''
+.EF ''''\}
+.el \{\				\" if not ascii output, do page headers/footers
+.OH @\\*(]D@@\\*(]H@
+.EH @\\*(]H@@\\*(]D@
+.OF @\\*(]W@\\*(]L@\\\\\\\\n%@	\" krighst!
+.EF @\\\\\\\\n%@\\*(]L@\\*(]W@ \}
+.bp
+.nr \n(IR 0
+.RT				\" undo indent, line len from last paragraph
+.TA				\" set default tabs
+.PA				\" Skip to next odd page
+.Np				\" Use single full-page column
+\l'6.5i'			\" Horizontal line
+.sp 6p				\" 6 points space
+.ft B
+.sp 21p
+.ps 18
+.ad l				\" 18 point bold, left justified
+.tm TOC\t\\n%\tH\t\\*(SN\t\\$2	\" Send to stderr to be table of contentsed
+\\*(SN \\$2			\" section number & chap title
+.br				\" new line
+.ft R
+.ps 10
+.sp 3P					\" 3 picas space
+.Tp\}
+'# 
+.if \\$1=2 \{	\"------------------ Level 2 section
+.sp 1P
+.Np				\" Use single full-page column
+.ft B
+.ps 14				\" Be sure it's in 14 point.
+.vs 15p				\" inter-line spacing
+.ad l				\" left justify section #
+.hy 0				\" Don't hyphenate
+.ne 0.5i+4			\" break page if not this much left
+.tm TOC\t\\n%\t\\$1\t\\*(SN\t\\$2   \" numbered TOC entry
+\\*(SN \\$2
+.ft R
+.sp 10p
+.Tp\}
+'# 
+.if \\$1=3 \{	\"------------------ Level 3 section
+.sp 10p
+.Np
+.ft B
+.ps 12					\" Be sure it's in 12 point.
+.vs 15p
+.hy 0
+.ad l
+.ne 0.5i+4
+.tm TOCUN\t\\n%\t\\$1\t\\*(SN\t\\$2	\" unnumbered TOC entry
+\\$2
+.ft R
+.sp 6p
+.Tp\}
+'# 
+.if \\$1=4 \{	\"------------------ Level 4 section
+.sp 1
+.Np
+.ft B
+.ps 10					\" Be sure it's in 10 point.
+.vs 12p
+.hy 0
+.ad l
+.ne 0.5i+4
+'#.tm TOCUN\t\\n%\t\\$1\t\\*(SN\t\\$2	\" unnumbered TOC entry
+\\$2
+.ft R
+.sp 4p
+.Tp\}
+'#
+.if \\$1=5 \{	\"------------------ Level 5 section
+.ne 4
+'#.tm TOCUN\t\\n%\t\\$1\t\\*(SN\t\\$2	\" unnumbered TOC entry
+.LP
+.Sb
+\\$2
+.Se\}
+..
+'#--------------------
+'# SE -- end section
+'#--------------------
+.de SE
+..
+'#--------------------
+'# CM -- define "do-nothing" version to eliminate those cut marks
+'#--------------------
+.de CM
+..
+'#--------------------
+'# .MS / .ME  -- bracket an MLisp code example
+'#--------------------
+.de MS
+.sp 0.5v
+.KS
+.nf
+.if \\n(VS>=40 .vs \\n(VSu
+.if \\n(VS<=39 .vs \\n(VSp
+.RS
+.ft 5
+..
+.de ME
+'#.DE
+.RE
+.ft P
+.KE
+.sp 0.5v
+.R
+..
+'#---------------------
+
+'# MT -- MLisp token name
+'#---------------------
+.de MT
+'#.lg 0
+'#\\%\\&\\f2\\$1\\fP\c
+'#.lg 1
+\\%\\&\\fB\\$1\\fP\\$2 \\$3 \\$4 \\$5 \\$6
+.Ix "\\$1" "B"
+..
+'#---------------------
+'# FI -- File name
+'#---------------------
+.de FI
+\\%\\&\\fI\\$1\\fP\\$2 \\$3 \\$4 \\$5 \\$6
+.Ix "\\$1" "I"
+.Ix "Files, \\$1" "I"
+..
+'#---------------------
+'# Nd -- Info node name
+'#---------------------
+.de Nd
+\\%\\&\\fI\\$1\\fP\\$2 \\$3 \\$4 \\$5 \\$6
+.Ix "\\$1" "I"
+.Ix "Info Nodes, \\$1"  "I"
+..
+'#---------------------
+'# Bf -- Emacs buffer name
+'#---------------------
+.de Bf
+\\%\\&\\fI\\$1\\fP\\$2 \\$3 \\$4 \\$5 \\$6
+.Ix "\\$1"
+.Ix "Emacs Buffers, \\$1"
+..
+'#---------------------
+'# Ev -- Environment variable
+'#---------------------
+.de Ev
+\\%\\&\\fB\\$1\\fP\\$2 \\$3 \\$4 \\$5 \\$6
+.Ix "\\$1"
+.Ix "Environment, \\$1 variable"
+..
+'#---------------------
+'# KY -- Keystroke Sequence
+'#---------------------
+.de KY
+\\%\\&\\fB\\$1\\fP\\$2 \\$3 \\$4 \\$5 \\$6
+..
+'# Fd defines how a function description will look; arg is function name,
+'# next line is function short description,
+'# following lines are function verbose description. Fe ends the description.
+'# .de Fd
+'# .   sp 1
+'# .   ne 3
+'# .   RS
+'# .   RS
+'# .   ti -4
+'# .   MT \\$1
+'# 	\\
+'# ..
+'# .de Fe
+'# .RE
+'# .RE
+'# ..
+'#----------------------
+'# UX up-to-date UNIX footnote
+'#----------------------
+'# added Jan 30, 1989 AJB
+.de UX
+.ie \\n(UX \s-1UNIX\s0\\$1
+.el \{\
+\s-1UNIX\s0\\$1\(dg
+.FS
+\(dg \s-1UNIX\s0 is a registered trademark of AT&T.
+.FE
+.nr UX 1 \}
+..
+'#-----------------------------------------
+'# cursor macro used here (bracketed letter)
+'# could use something nicer (tara, 6/26/89)
+'# ----------------------------------------
+.de bx
+\\$1\o"\(lf\(lc"\\$2\o"\(rf\(rc"\\$3
+..
+'# ------------------------------------------------------
+'# .Lb -- start new letter in index
+'#
+'# ------------------------------------------------------
+.de Lb	\" new letter starts here
+.di DT	\" start diverted text
+.sp 2
+.ps 20
+.ft B
+\\$1
+.ft P
+.ps 
+.sp
+.di	\" end diverted text
+.ne \\n(dnu+1v	\" get enough space for it
+.DT		\" output it
+..
+'# -------------------------------------------------------
+'#
+'# .Ls  -- start special character entry in index
+'#
+'# -------------------------------------------------------
+.de Ls \" special characters index entry 
+.di DT
+.sp
+.ps 12
+.ft I
+Special Characters
+.ft P
+.ps
+.sp
+.di
+.ne \\n(dnu+1v
+.DT
+.. 

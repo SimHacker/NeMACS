@@ -1,0 +1,16 @@
+
+The answer to this question will be the command that Emacs will use to move
+the library files to the directory that you have specified.  A good answer to
+this question has already been determined by a script that attempts to make a
+hard link (ln) from the distribution directory to the destination directory
+that you have already specified.  If the hard link attempt succeeds then 'ln'
+is offered as a default.  If the hard link attempt fails, then you must use
+file copying and 'cp' is offered as a default.  However, the link will also
+fail if you do not have write permissions for the destination directory.  You
+should make sure you are installing Emacs as root.
+
+You can also use symbolic links to create links across filesystems.  Type the
+answer "ln -s" to this question if your system supports this feature.
+However, "ln -s" is a two word command and must be surrounded by double quotes
+in order for both words to be recognized.
+

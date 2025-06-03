@@ -1,0 +1,24 @@
+Notes on installing Emacs 2.10 on Apollo SR9
+
+buffer.c$ListBuffers
+    string constants must be one line - remove embedded newlines quoted
+    (quoted with '\') from both alternative definitions of HDRLINE.
+
+emacs.c$main
+    Someone suggested changing argv[argp] to argp[argv], but I'll wait to
+    see if it works or not...
+
+fileio.c
+    commented out include <sys/stat.h> and references to stat
+    new function BufferReadTime
+    ConcoctName reduces to strcpy/strcat
+    WriteFile does stat(fn,...) instead of fstat(fd,...)
+       does stat (fn, ...) and sets buffer readtime to modtime of file,
+       instead of doing time call (I think we already do this)
+keyboard.c
+
+simplecoms.c
+    new function xdmc to execute DM command
+ttymodes.h
+    kludgery at end of file to undefine GTTYMOD, STTYNOW, INIT_TTY on
+    apollo.

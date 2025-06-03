@@ -1,0 +1,30 @@
+: "This program tests indent with the given flag"
+
+T_RES=/tmp/T_RES-$$
+T_RES2=/tmp/T_RES2-$$
+T_BAD=/tmp/T_BAD-$$
+T_IND=/tmp/T_IND-$$
+
+if [ $# = 0 ]
+	then echo "usage: ficomp flag file"
+	exit 1
+fi
+
+echo $0": TESTING flag "$1" on file "$2
+echo $0": COPYING "$2" to temporary file"
+
+touch $T_RES
+
+echo $0": INDENTING "$2" with flag "$1
+indent -st $1 <$2 >$T_IND
+
+echo $0": COMPARING versions"
+if ccomp $T_IND $2
+	then echo "They are the same"
+	else echo "They are different"
+	     echo "There is a problem with flag "$1 > $T_BAD
+	     cat $T_RES $T_BAD > $T_RES2
+	     mv $T_RES2 $T_RES
+fi
+
+mv $T_BAD $T_RES2

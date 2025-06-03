@@ -1,0 +1,115 @@
+Emacs extension languages
+
+Here, "the language" refers to the extension language; "Emacs" refers to
+the rest of Emacs that provides editor primitives, etc.
+
+The extension language communicates with the rest of Emacs by
+  - setting and reading system variables		(both ways)
+  - setting and reading the global result variable	(both ways)
+  - calling "wired" Emacs functions			(language -> Emacs)
+  - calling argument reading functions			(Emacs -> language)
+  - evaluating extension language functions		(Emacs -> language)
+  - the global error indicator Emacs_Err		(both ways)
+  - prefix arguments					(both ways)
+
+System variables
+----------------
+System variables are primitives of "the rest of Emacs".  They are C
+language data types.  System variables are either integers, or they are
+zero-terminated strings.  Integer system variables have the type SysIntVar.
+SysIntVar is typedef'ed to be int.  This may pose a problem for three
+system variables, which are bufpos.
+
+	buffer_modified_cache	(used to be modified_buffer_cache)
+	ExecutionRoot.PrefixArgument
+	ExecutionRoot.PrefixArgumentProvided
+
+
+The global result variable
+--------------------------
+The extension language saves its intermediate result values in the global
+result variable.  The actual implementation of this variable is considered
+to be part of the extension language, and is hidden as much as possible
+from the rest of Emacs, which reads and sets it by using macros.  The rest
+of Emacs knows only the following about this variable:
+
+      -	it can assume one of the following types:
+	    integer
+	    string
+	    marker
+	The type of the result is accessible by the ResultType macro;
+	the ResultIsInteger, ResultIsString, and ResultIsMarker
+	macros return non-zero if the expression is of the corresponding
+	type, and return zero otherwise.
+      - the extension language is expected to define a macro PrintResult
+        that will generate a string representation of the current value of
+	the global result value (and, right now, print it in the
+	minibuffer, but later that part will be left to Emacs).
+
+      -	the result value is accesible through the following macros,
+        depending on the type of the result:
+	    ResultInteger   integer value   (bufpos)
+	    ResultString    string value    (char *)
+	    ResultLength    integer value   (bufpos)
+      -	The result value can be set up using the following macros:
+	    SetResultInteger
+	    SetResultString
+	    SetResultLength
+      -	malloc'ed storage may be associated with the value to store
+        its string component.  This storage may be freed by calling
+	FreeResult().
+      -	When setting up a new value that has malloc'ed storage associated
+	with it, SetResultFree must be called so that storage can later be
+	free'ed.
+      -	When setting up a new value, the result is not valid unless
+        a call to SetResultXxxx has been made.
+
+Notes:
+    In MLisp, the result value is an Expression.  Since an
+Expression can have only one type of value in it at a time, some of the
+fields were overloaded.  In particular, the length of a string was stored
+in the integer field.  Watch out for vestiges of this assumption in the
+Emacs code...
+
+The macros that access fields of the result value (ResultInteger, etc.)
+happen to be lvalues; hence things like 'ResultInteger = 4;' are allowed.
+This is not very nice, and will probably be fixed.  Don't rely on being
+able to assign to these in new code.
+
+Calling wired Emacs functions
+-----------------------------
+    Anything that will be linked into the Emacs image may call a "wired"
+emacs function to perform some task, such as creating a new buffer,
+searching for a string, setting a mark, etc.  The wired functions take no
+arguments and normally return a (int) zero.  They may return (int) -1 to
+indicate that the function wants the main Emacs session to exit, but the
+calling function can do anything it wants with that information; it
+doesn't really have to exit.
+
+Evaluating arguments
+--------------------
+Wired Emacs functions can be passed arguments by the extension language.
+These arguments are extension language expressions.  When a wired function
+wants the value of such an argument, it calls on the extension language
+to evaluate the argument for it and leave its value in the result value.
+The extension language provides the following functions for this purpose:
+    StringArg
+    ProcArg
+    NumericArg
+    VNameArg
+    HasArg
+    EvalArg
+
+Note that this implies that the extension language must be able to evaluate
+the arguments in any order at any time.   If this assumption turns out to
+be a problem, Emacs code that depends on it may be revised, for example, so
+that the arguments are evaluated only once, in a fixed sequence.  This is
+not likely to happen, however.  
+
+Evaluating extension language functions
+---------------------------------------
+Emacs can execute extension language functions by invoking the function
+ExecuteBound, which is provided by the extension language.  There is
+presently no way to set up arguments for such a function; communication
+must happen via system variables or a wired function (ugh).  The function
+is expected to leave a value in the global result value upon its return.

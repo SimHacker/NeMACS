@@ -1,0 +1,5 @@
+: " flop.ip32	make floppies on InterPro32 "
+# This expects to be run from the top-level distribution directory.
+
+echo "tar cf - $* | media/to_flop"
+tar cf - `echo $*` | media/to_flop

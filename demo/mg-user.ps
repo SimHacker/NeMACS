@@ -1,0 +1,32 @@
+%! user.ps	NeWS initialization file
+%
+% Copy this initialization file to your home directory, naming it
+% $HOME/user.ps, and make whatever changes you want to it, if any.
+% The next NeWS server you start will read it.
+% This file inserts a menu item "Emacs" which starts an Emacs session.
+% 
+/StartEmacs { (emacs) forkunix } def
+0 (Emacs) { StartEmacs } /insertitem rootmenu send
+
+(NeWS/debug.ps) run
+/NetSecurityWanted false store
+
+/dbe	{dbgbreakenter} def
+/dbx	{dbgbreakexit} def
+/dc	{dbgcontinue} def
+/dcb	{dbgcontinuebreak} def
+/dcc	{dbgcopystack dbgcontinue} def
+/dcs	{dbgcopystack} def
+/de	{dbgenter} def
+/deb	{dbgenterbreak} def
+/dgb	{dbggetbreak} def
+/dk	{dbgkill} def
+/dkb	{dbgkillbreak} def
+/dlb	{dbglistbreaks} def
+/dmp	{dbgmodifyproc} def
+/dp	{dbgpatch} def
+/dpe	{dbgprintfenter} def
+/dpx	{dbgprintfexit} def
+/dw	{dbgwhere} def
+/dwb	{dbgwherebreak} def
+/dx	{dbgexit} def

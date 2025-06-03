@@ -1,0 +1,7 @@
+: "tape		makes media by invoking TapeMakefile"
+#
+# Sun	    NINEDEV=/dev/rmt0 NINBLK=20 STRMDEV=/dev/rst0 STRMBLK=126
+# Masscomp  NINEDEV=/dev/rflp NINEBLK=20 STRMDEV=/dev/rca4 STRMBLK=20 
+
+#make -f TapeMakefile $* MEDIA=disk WRITEDISK='writecpio.pcat'
+make -f TapeMakefile $* MEDIA=disk WRITEDISK='tar cvek 1200'

@@ -1,0 +1,12 @@
+Notes on Emacs V2.15 under Xenix System V (pre-release)
+
+This is a pre-release version of Emacs for Xenix.  There are still some small
+problems that have to be ironed out, arising from the 16-bitness of the
+processor, and from compiler bugs that we have not yet tracked down.
+For instance shell commands report "Killed, signal 0" when they really mean
+"Exited normally".
+
+Emacs needs *lots* of memory.  You must have at least 1.5 M of RAM (total,
+including kernel memory) to run Emacs.
+
+

@@ -1,0 +1,25 @@
+/* telldir	C library extension routine
+ *
+ *	last edit:	09-Jul-1983	D A Gwyn
+ */
+
+/*LINTLIBRARY*/
+#include	"config.h"
+#if !HAS_BSD_DIR			/* not needed on non-bsd systems */
+
+#include	"nonbsddir.h"
+
+extern long	lseek();
+
+long
+telldir( dirp )
+	DIR	*dirp;			/* stream from opendir() */
+	{
+	return lseek( dirp->dd_fd, 0L, 1 ) - (long)dirp->dd_size
+	     + (long)dirp->dd_loc;
+	}
+#else /* not bsd */
+#   ifndef lint
+    DummyTellDir () {}	    /* to keep symbol table from being empty */
+#   endif
+#endif /* not bsd */

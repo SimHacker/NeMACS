@@ -1,0 +1,1560 @@
+UniPress Emacs			Version V2.15 ( 10-Mar-87 )
+Installation Guide
+
+
+Here are the  instructions  for  installing  UniPress  Emacs
+V2.15  under  the  UNIX  operating  system.  If you have any
+problems or questions after reading this document,  or  want
+to report bugs either in Emacs itself or in the installation
+process, please send mail to:
+
+
+              Technical Support
+              UniPress Software
+              2025 Lincoln Highway
+              Edison, NJ  08817  USA
+
+
+or call (201) 985 8000.
+
+
+Electronic mail can be sent to:
+
+
+              rutgers!unipress!emacs
+              or
+              sunrise!unipress!emacs
+              or
+              unipress!emacs@rutgers.rutgers.edu
+
+
+You can  generate  a  troff-formatted  printed  copy of this
+document by executing the 'print' script in the distribution
+root directory and saying 'yes' when it asks if  you want to
+print the Emacs Installation Guide.  If your system does not
+have ptroff as  found in  standard TranScript installations,
+then see the print script itself for instructions  on how to
+use a different formatter/printer.
+
+
+How to use this guide
+
+
+If you have a binary distribution, read the  following  sec-
+tion.   If  you have a source distribution, skip to the sec-
+tion ``Installing a source distribution''.
+
+
+     The binary distribution is designed so  that  you  need
+only read the media into your filesystem, and thereafter you
+can invoke Emacs by simply typing emacs without having to do
+anything  further.  It really does work this way if you want
+to install Emacs in its standard location,  /usr/local.   If
+that is the case, follow the Quick installation instructions
+below.   If  you  want  to  put  Emacs   somewhere   besides
+/usr/local,  you  must  then also follow the instructions in
+Installing binaries in non-standard directories
+
+
+Contents of the Binary Release Kit
+
+
+     The UniPress Emacs V2.15 binary release kit consists of
+a  machine  readable  media,  the  release  notes, and these
+installation instructions.
+
+
+     The binary distribution media contains a  tar  or  cpio
+archive,  depending on whether it is for a Berkeley (4.2) or
+AT&T (System V) system.  The following instructions tell how
+to  install  Emacs in the directory /usr/local, its standard
+location.  If you have some reason to install it  elsewhere,
+read  the  section  on  Installing  Binaries in Non-standard
+Directories.  Otherwise, you  need  only  follow  the  Quick
+Installation  Instructions,  and  can  skip the rest of this
+file.
+
+
+Quick Installation Instructions (binary distribution)
+
+
+     +    Type the following command:
+
+
+                  cd /usr/local
+
+
+     +    Mount the distribution media in your disk or  tape
+          drive.   If  the label on the media indicates that
+          it is a tar archive, (most Berkeley 4.nBSD systems
+          use tar), now type:
+
+
+                  tar xvf device-name
+
+
+          (where device-name is the name  of  the  raw  tape
+          drive  on  your  system - for example, /dev/rmt0).
+          If the media is a cpio(1) archive (most AT&T  Sys-
+          tem V systems use cpio), type:
+
+
+                  cpio -options < device-name
+
+
+          where options are the options listed on the  label
+          of the distribution media.
+
+
+     +    Here we assume that  you  have  /usr/local/bin  in
+          your  shell's  PATH. If you are running a C shell,
+          type
+
+
+                  rehash
+
+
+          Now you can start Emacs:
+
+
+                  emacs
+
+
++    You may want to  make  some  customizations  to  Emacs,
+     though  it  is not strictly necessary to do so.  If you
+     are interested, read the appendix on  Final  Customiza-
+     tions.
+
+
+Installing Binaries in Non-standard Directories
+
+
+     As distributed, Emacs expects to find its libraries and
+databases  in  the directory /usr/local/lib/emacs.  Thus, if
+you were to read the distribution tape  into  the  directory
+/usr/local, everything will be in the right place for you to
+run Emacs -  just  run  /usr/local/bin/emacs.   You  can  of
+course  move /usr/local/bin/emacs anywhere you want it, such
+as /usr/bin, as long as you leave the lib/emacs directory in
+/usr/local.
+
+
+     You may want to keep the library files in  some  direc-
+tory  other than /usr/local/lib/emacs.  Many sites opt to do
+this because they do not have enough room on the  filesystem
+that  contains this directory.  If so, you must arrange that
+Emacs can find the files.
+
+
+     +    If your system supports symbolic (``soft'') links,
+          as  does  4.nBSD  Unix,  you  can move the library
+          files themselves into some  other  directory,  and
+          create  symbolic links so that the files appear to
+          be in /usr/local/lib/emacs.  This is  the  easiest
+          way, and we recommend that you do so if you can.
+
+
+     +    Otherwise, you must configure the Emacs binary  so
+          it will look for its libraries and databases under
+          that directory  instead  of  /usr/local/lib/emacs.
+          The next section describes how to do this.
+
+
+If you can't use symbolic links, you have a  choice  of  two
+ways to configure the Emacs binary:
+
+
+     +    Install a  shell  script  called  emacs  (say,  in
+          /usr/bin/emacs)  which  sets environment variables
+          to point at the new library location  and  invokes
+          Emacs.
+
+
+     +    patch the Emacs binary itself to teach it where it
+
+
+          should look for its libraries.
+
+
+The first way is the most straightforward.  In the lib/emacs
+directory,  there  is  a script called nonstd that does this
+for you.  You must first make sure  the  bin  and  lib/emacs
+directories,  as they came off the distribution tape, are in
+the directory where you want to leave the libraries.  Either
+read  the  tape into that directory, or move the directories
+from wherever you had read them in before.
+
+
+NOTE: During this configuration, the Emacs binary must be in
+th  bin  directory as it came off the tape, but you can move
+everything in the bin directory elsewhere afterwards.
+
+
+     Then cd to lib/emacs and type
+
+
+        nonstd BINDIR=/usr/bin
+
+
+substituting for /usr/bin the directory you want to put  the
+executables.   This  moves the Emacs executable to lib/emacs
+(now your current directory) and  installs  a  shell  script
+that invokes it with the proper environment to tell it where
+to find the libraries.  NOTE: Since  this  script  works  by
+setting  a  special value of the environment variable EPATH,
+this variable is no longer available for users to  set.   If
+they  do, their setting will not have any effect.  Users may
+change the path used by Emacs to find libraries  by  setting
+the    Emacs    variable    library-search-path   in   their
+$HOME/.emacs_pro customization file.   This  is  recommended
+over setting EPATH, since the .emacs_pro can get at its pre-
+vious values if all they want to do is add something to it.
+
+
+     Patching the Emacs image is not as easy, and is  recom-
+mended  only  for  the  brave.   You must change the strings
+within the image that name the library directories.  If  you
+have  enough memory, you can use Emacs to edit itself.  Turn
+on literal-character-mode and overwrite-mode in the  buffer,
+and  search for the strings containing /usr/local/lib, which
+are all close together in the image.  Just  change  them  in
+place,  and make sure each ends with a null character.  Make
+sure you do not insert  or  delete  any  characters  -  only
+overwrite existing ones.  If the strings are not long enough
+already to hold the ones you want to  put  there,  then  you
+can't use this trick.
+
+
+Structure of the binary distribution
+
+
+     The binary distribution contains two  directories,  bin
+and  lib.   The  bin directory contains executable images of
+Emacs and its utilities which are invoked  directly  by  the
+user.   The  lib directory contains a directory called emacs
+which in turn contains the files that Emacs needs during its
+operation,  such  as the MLisp libraries, on-line documenta-
+tion databases, and auxiliary utilities (which are generally
+
+
+not  invoked  directly by the user).  lib/emacs contains the
+following files and directories:
+
+
+     maclib         MLisp libraries
+
+
+     databases      online documentation,  other  databases,
+                    and auxiliary text files (release notes,
+                    news).
+
+
+     doc            documentation of interest to  installers
+                    and maintainers
+
+
+     nonstd         a shell script to install  Emacs  so  it
+                    looks for its libraries and databases in
+                    non-standard locations,  without  having
+                    to recompile Emacs.
+
+
+     emacsw         the prototype of a shell script used  to
+                    run  Emacs  with libraries and databases
+                    in a non-standard location.
+
+
+Installing a Source Distribution
+
+
+     Most users can, and should, use the automatic installa-
+tion  procedure  embodied in the install script found in the
+distribution root (the ``top-level'')  of  the  distribution
+tape.   This procedure asks you where you want to put things
+and what terminals you want, automatically figures out  what
+system you are running on, and configures and installs Emacs
+accordingly.  If you are installing Emacs on your system for
+the  first time, you should use the automatic procedure.  To
+use this procedure, read the Quick Installation Instructions
+below; you needn't bother with the subsequent sections.
+
+
+     If you want to go about installing Emacs a piece  at  a
+time,  perhaps  to avoid conflicts with existing files or to
+satisfy yourself that Emacs really works, read  the  section
+entitled  Detailed installation instructions to find out how
+to install Emacs by hand.
+
+
+Quick Emacs installation instructions (source distribution)
+
+
+The automatic installation  procedure  automatically  senses
+the  type  of machine on which it is running, and configures
+Emacs accordingly.  It  asks  you  where  you  want  to  put
+binaries  and  libraries, etc., and then builds and installs
+them.  It offers default answers to these questions that are
+suitable  for most users; typing RETURN at all the questions
+produces a default configuration.
+
+
+The default  configuration  is  designed  to  work  on  most
+machines,  without  interfering with standard Unix installa-
+tions or with most non-standard software packages.  The exe-
+cutable   binary   programs  are  placed  in  the  directory
+/usr/local/bin, and the Emacs  libraries  (databases,  MLisp
+libraries,    etc.)    are    placed    in   the   directory
+/usr/local/lib/emacs.  If those directories do  not  already
+exist,  the  installation  procedure  creates them.  You can
+specify that different directories be used simply by  giving
+the desired directory name in response to the question.
+
+
+If this default configuration suits you, you  need  only  do
+the following to install Emacs.
+
+
+     +    Choose a directory to hold the Emacs distribution.
+          This  can  be any directory you like; we recommend
+          that it end  with  emacs,  as  in  /usr/src/emacs.
+          This    directory    is   referred   to   as   the
+          distribution root.  It should reside on a filesys-
+          tem  that  has  about 6 megabytes free.  In opera-
+          tion, Emacs takes about 3-4 megabytes with all the
+          databases online.
+
+
+     +    Type the following command:
+
+
+                  cd distroot
+
+
+          where distroot is the directory you have chosen.
+
+
+     +    Make sure you  have  permission  to  write  in  or
+          create  /usr/local/bin,  /usr/local/lib/emacs, and
+          the distribution root itself.  The simplest way to
+          do this is to become root (see su(1)).
+
+
+     +    Mount the distribution media in your disk or  tape
+          drive.   If  the label on the media indicates that
+          it is a tar archive, (most Berkeley 4.nBSD systems
+          use tar), now type:
+
+
+                  tar xvf device-name
+
+
+          (where device-name is the name  of  the  raw  tape
+          drive  on  your  system - for example, /dev/rmt0).
+          If the media is a cpio(1) archive (most AT&T  Sys-
+          tem V systems use cpio), type:
+
+
+                  cpio -options < device-name
+
+
+          where options are the options listed on the  label
+          of  the distribution media.  You can stop the tape
+          (by typing ^C, for instance) when it starts  read-
+          ing  the  sources  for the manuals (files starting
+          with     man/README,     man/db      man/D.refman,
+          man/D.usersguide,  etc.)  if  you don't want them
+          online.
+
+
+     +    Run the automatic installation script by typing
+
+
+                  sh install
+
+
+          The install script will ask  you  some  ques-
+          tions  about  which  directories  you want to
+          hold binaries and library files, which termi-
+          nals  you want to use with Emacs, and whether
+          you want to install man pages  to  make  them
+          accessible  via  the Unix man(1) command.  It
+          may also ask whether you want to install spe-
+          cial  fonts;  unless you have some reason not
+          to, you should say yes.  With  each  question
+          is  offered a default answer in square brack-
+          ets; you can accept  the  default  by  typing
+          RETURN  at  the  question.   If you need more
+          information to answer any of  the  questions,
+          see the rest of the Installation Guide.
+
+
+     +    After you have answered  all  the  questions,  the
+
+
+          install script automatically configure and install
+          Emacs.  It does this in  the  background,  logging
+          the  output  in a file, so you can do other things
+          on your terminal while it is running.
+
+
+Contents of the Source Release Kit
+
+
+     The UniPress Emacs V2.15 source release kit consists of
+a  machine  readable  media,  the  release  notes, and these
+installation instructions.
+
+
+     The source distribution media contains the following:
+
+
+        Emacs C source files
+        MLisp source files
+        Database utilities source files
+        ``Helper'' utility source files
+        Online documentation
+             -  release notes
+             -  the info database
+             -  this installation guide
+
+
+     The directories on the tape are arranged hierarchically
+as follows:
+     src            Main (system-independent) Emacs sources
+          D.helpers Auxiliary utility sources, e.g. dbadd, etc.
+          D.indent  The indent utility sources
+          D.<machine>Machine-specific library sources
+          D.eipc    Libraries and header files for EIPC mechanism
+          D.term    sources for terminal drivers
+
+
+     maclib         Sources for generally useful MLisp packages
+          D.emulate emulation of various other editors
+          D.term    terminal support packages
+          D.uns     miscellaneous unsupported MLisp packages
+          D.public  public-domain MLisp code, e.g., from Usenet
+
+
+     databases      on-line Emacs documentation (info) databases
+          auxiliary text files
+
+
+     man            man pages for Emacs and utilities, sources
+                    for Reference Manual and User's Guide
+
+
+     doc            release notes, change log, etc.
+          D.unix.fixesfixes for bugs in UNIX itself that affect Emacs
+
+
+          V2.15-rel sources for the release notes
+
+
+     bin            Binary images of emacs, helper utilities
+                    (not on some machines)
+
+
+Detailed Installation Instructions
+
+
+     The following are the steps you will  take  to  install
+Emacs.   Each  step  is described in detail in the following
+sections.
+
+
+     +    decide  which  sections  of  Emacs  you  want   to
+          install,  based on how much disk space you want it
+          to use.  The appendix at the end of this  document
+          lists  the  various  sections  of Emacs in detail,
+          along with the disk space they take  up.   If  you
+          have more than about 6 megabytes free, you needn't
+          worry about it.   In  operation,  Emacs  takes  up
+          about 2.5 megabytes, including binaries, libraries
+          and databases.
+
+
+     +    create a directory into which you  will  read  the
+          distribution  tape.   You will compile Emacs here,
+          and move its binaries later during  the  installa-
+          tion  procedure.   This  directory is known as the
+          distribution root.
+
+
+     +    read the distribution tape into distribution  root
+          directory
+
+
+     +    change the configuration parameters  to  customize
+          Emacs  to work the way you want.  This may be done
+          automatically using  the  scripts  in  the  config
+          directory.
+
+
+     +    compile binary images of Emacs and whatever helper
+          utilities you want.
+
+
+     +    Run Emacs and its MLisp packages from the  distri-
+          bution  directories  to  make sure they work prop-
+          erly.
+
+
+     +    When you are satisfied with the way Emacs is  con-
+          figured,  you can install the binaries, libraries,
+          and databases in their normal places.
+
+
+     +    Do the final site-specific customizations by edit-
+          ing  Globalpro.ml and naming the terminal-specific
+          MLisp files according to your conventions for ter-
+          minal names.
+
+
+Create the Distribution Root
+
+
+     You need to create a directory under which the  distri-
+bution directories will reside.  You will read the tape into
+this directory and do the compilation here.  This  directory
+will  be known as the distribution root.  It does not really
+matter what you call this directory, but  we  recommend  you
+call  it  emacs,  as  in  /emacs  or  /new/emacs.   We  will
+
+
+hereafter refer to the distribution  root  by  its  pathname
+relative  to  its parent - e.g., if the distribution root is
+/usr/new/emacs,   we   will   refer   to    the    directory
+/usr/new/emacs/maclib/D.uns as maclib/D.uns.
+
+
+     When you read the distribution tape  into  this  direc-
+tory,  the  files  will be placed in subdirectories.  Again,
+assuming your distribution root directory is  called  emacs,
+the  sources will be placed in emacs/src, the MLisp files in
+emacs/maclib,  and  so  on.   When  you  have  created   the
+binaries, you will move them out from under the distribution
+root to the places where  they  will  reside  during  normal
+usage.   For  example,  you  might  copy (or move) the MLisp
+libraries    you     choose     from     emacs/maclib     to
+/usr/local/lib/emacs/maclib.   Moving  these  binaries  will
+normally be done by the installation procedure, as described
+later in this document.
+
+
+     Once you have installed things the way you  want  them,
+you  may choose to leave the distribution root online on the
+disk, or to copy it onto tape and remove it from disk.
+
+
+Read the Distribution Tape into the Distribution Root
+
+
+     The UNIX distribution tape is usually a tar(1)  archive
+with  a blocking factor of either 8 or 20 for 1/2" (9-track)
+tape and a blocking factor of 126 for  1/4"  streamer  tape.
+There  are  no  symbolic links, or anything else that is not
+portable to both Bell and Berkeley versions of tar.
+
+
+     For systems that  have  only  cpio(1),  it  is  a  cpio
+archive.  This discussion assumes that the distribution tape
+is tar archive; see the label on the distribution  media  to
+tell which type you have and how to read it.
+
+
+     Assuming your raw tape drive  is  named  /dev/rmt0  and
+your distribution root is called /emacs:
+
+
+        # cd /emacs             ;connect to the distribution root
+        # tar xvf /dev/rmt0     ;read the tape in
+        tar: Blocksize=8                ;output from tar.  Will print names
+                                        ;of files as they are read in.
+
+
+Customize the Sources
+
+
+     There are a few files that contain parameters that must
+be changed to compile on a particular system.  Most users do
+not have to  change  these  files  directly;  the  automatic
+installation  script  does this for you.  Even if you aren't
+using the automatic installation script, you can  still  use
+the  scripts  in  the config directory to edit the files for
+you to set various parameters.  We strongly  recommend  that
+you  look there for a script to modify the parameter you are
+
+
+interested in before diving into the source files  yourself.
+Look  in  the file config/README for more information on the
+scripts that are available and how  to  use  them.   If  you
+don't  find  a script for your particular system or machine,
+it is best for you to create one using the existing ones  as
+examples.  This will make sure that you don't miss anything,
+and will make it easy to repeat the configuration.  Once you
+have  written  the script for your system, please send it to
+UniPress so we can include it in future  distributions,  and
+you won't have to do it again next time!
+
+
+     In practice, you usually have to change four files, for
+a  total  of about a dozen lines.  These files reside in the
+src directory.
+
+
+The files that must be changed  to  configure  Emacs  for  a
+given system are:
+
+
+     config.h       Contains flags that identify the  system
+                    and machine type.
+
+
+     Makefile       determines   which    directories    the
+                    binaries  will be installed in, the com-
+                    pilation flags used  to  compile  Emacs,
+                    which   system   libraries   are  to  be
+                    searched, etc.
+
+
+     config.c       defines   initialized   variables   that
+                    determine  the  directory in which MLisp
+                    files  and  auxiliary  utility  programs
+                    reside,  and  default values for certain
+                    MLisp-accessible  variables.   If   your
+                    system  has  no  hostname(2) or uname(2)
+                    system call (or equivalent),  this  file
+                    also  defines  what Emacs will think the
+                    system name is.
+
+
+     D.term/Trm.c   determines which terminal drivers are to
+                    be  built  into  Emacs.  You may want to
+                    edit Trm.c to eliminate terminal drivers
+                    for terminals that you won't be using or
+                    to select drivers for ones that  you  do
+                    have.   There  are  instructions  at the
+                    front of this file describing  what  you
+                    may want to change.  If you have a vt100
+                    or an HP  terminal  then  you  certainly
+                    need  to use a special terminal driver -
+                    make sure the  lines  for  TrmVT100  and
+                    TrmHP  are  uncommented.   All terminals
+                    that have no special driver are  handled
+                    by        the       termcap       driver
+                    (D.term/TrmTERM.c).
+
+
+NOTE: Be sure to read the  comments  in  each  configuration
+
+
+file  carefully.   They contain hints on which parameters to
+set for which system, and indicate which parameters you must
+set and which you can leave alone.
+
+
+     The default key bindings  (i.e.,  which  functions  are
+bound  to  which  keys  when  Emacs starts up) can be set in
+either of two places.  The C source file  bindings.c  deter-
+mines  the  bindings  that are compiled into the Emacs image
+itself.  Default bindings can also be set in the  site  cus-
+tomization MLisp file Globalpro.ml, but this takes longer at
+runtime if there are lots of bindings to be set.
+
+
+     Scattered throughout the rest of the sources  are  some
+other  parameters that you can change if you want to experi-
+ment, but be sure you understand exactly what their implica-
+tions   are  before  doing  so.   To  help  you  find  these
+``hacker'' parameters, they  are  enclosed  between  comment
+lines  that  contain  the  strings '+++ CONFIG +++' and '---
+CONFIG ---' respectively.  The  script  src/findconfig  will
+find them for you and print them on standard output.
+
+
+Compile and install Emacs
+
+
+     At this point, Emacs is ready to be compiled.   If  you
+do  not  already  have an existing Emacs on your system, you
+could now type 'make install' to  compile  all  the  various
+pieces  of  Emacs  and move them to their working locations.
+If you already have a version  of  Emacs,  this  will  still
+work,  provided that you have chosen the directory names for
+the new distribution (the  ones  you  just  set  up  in  the
+Makefile,  BINDIR and LIBDIR) so that the new files will not
+accidentally overwrite files that are part of the Emacs  you
+already have.  If you decide to do this, you can now type
+
+
+        make install
+
+
+This procedure may take anywhere from  20  minutes  to  more
+than  two  hours  depending on your system and load average.
+Most systems take about an hour.  You probably want  to  run
+this  make in the background with its output redirected into
+a file, say, one called OUT; for csh
+
+
+        make install >&OUT&
+
+
+or for sh
+
+
+        make install >OUT 2>&1&
+
+
+You can then watch its progress by typing
+
+
+        tail -f OUT
+
+
+     While  compiling  Emacs  you  may  get  some   harmless
+
+
+warnings.   You  can  ignore warnings such as ``mchan.o:  no
+symbol table''  and  ``warning:   statement  not  reached.''
+Also,  some  UNIX  utilities return bogus status information
+which make interprets as failure.  The makefile is set up to
+ignore  such  errors, but make still generates spurious mes-
+sages about them.
+
+
+     While the installation is going on, you may continue on
+to make some site-specific changes as describe in the appen-
+dix, Final customizations.
+
+
+     If you would rather not just install the Emacs  without
+testing  it first, or if you don't want to install the whole
+distribution, you can compile Emacs ``by hand.'' Consult the
+appendix  to  see  how to do this.  If you are very short on
+disk space, you may not want to install the databases or the
+helpers, although this is not recommended unless it is abso-
+lutely necessary.  Another appendix covers disk  space  con-
+siderations.
+
+
+     You may also want to compile Emacs separately and  test
+it  before  installing  it if you have changed more than the
+configuration options described above.
+
+
+Appendix                                Final Customizations
+
+
+Appendix:  Final Customizations
+
+
+     The file Globalpro.ml in the MLisp library directory is
+the  site customization MLisp file that every Emacs executes
+upon startup.  It sets up default  key  bindings,  autoloads
+MLisp  libraries.  Most sites do not have to change anything
+in this file.  If you have extensive site-specific modifica-
+tions,  you  should put them in a file called site.ml in the
+system  MLisp  directory  (/usr/local/lib/emacs/maclib,   by
+default).  Globalpro.ml loads this file if it is present, so
+you do not have to modify Globalpro.ml each time you install
+a  new  release  of Emacs -- you need only copy your site.ml
+into the MLisp directory.
+
+
+     There are several MLisp files that set Emacs up to work
+with  specific  terminals, by setting up keybindings for the
+special  keys,  defining  abbreviations  for  their   keytop
+legends,  etc.  These files are distributed in the directory
+maclib/D.term (source distribution) or maclib  (binary  dis-
+tribution).   Each such file is named term.ml, where term is
+the name of the terminal it is designed for as given by  its
+termcap  name (i.e., the value the TERM environment variable
+has for that terminal).  When it starts up, Emacs  tries  to
+load a file called $TERM.ml, hoping to get the customization
+file for the terminal you are using.  There may not  be  one
+at  all for your terminal, or there may be one but it may be
+called something other than  you  expect  because  of  local
+differences  in  termcap  naming conventions.  In the latter
+case, you can create a link to the distributed file,  giving
+it  the new name that the terminal is known by at your site.
+For instance, suppose  you  have  a  visual  200,  and  your
+termcap  entry for it is called ``vi200''.  There is already
+a file v200.ml for the visual, but Emacs will be try to load
+vi200.ml.   You  could  create  a  link  so it will find the
+correct file by moving to the maclib  directory  and  typing
+the command:
+
+
+        ln v200.ml vi200.ml
+
+
+Other  files  you  may  want  to  change  are  installed  in
+LIBDIR/emacs/databases  where LIBDIR is the value you set in
+the src/Makefile.
+
+
+     startup.txt    If you  set  the  variable  &startup-no-
+                    message  to  0  (in  Globalpro.ml), then
+                    whatever you put in startup.txt will  be
+                    displayed when Emacs starts up, provided
+                    it was invoked with no arguments.
+
+
+     news.txt       The contents of this file are  displayed
+                    by  the ^_n command (a subcommand of the
+                    help  command).   As  distributed,  this
+                    file  contains  a  formatted copy of the
+
+
+Appendix                                Final Customizations
+
+
+                    Emacs Release Notes, which is  available
+                    in   source   form   in   the  directory
+                    doc/V2.15-rel,  and  is  distributed  in
+                    printed  form  with  the  Emacs release.
+                    You can add your own site-specific  mes-
+                    sages  to  this file (or replace it com-
+                    pletely with them); this is a  good  way
+                    to  tell  users about new libraries that
+                    have been installed, bugs that have been
+                    fixed, etc.
+
+
+     The man pages, supplied in man/*.1, can be installed in
+the  system  man  page directory.  You can just copy or link
+them into /usr/man/man1 (Berkeley  (bsd)  UNIX  systems)  or
+/usr/man/u_man/man1 (System V), or you can set MANDIR in the
+Makefile to the destination directory and type
+
+
+        make installman
+
+
+Appendix                            Symbol Name Restrictions
+
+
+Symbol Name Length Restrictions
+
+
+     Most systems  do  not  have  the  name-length  problems
+described here.  The Emacs sources use symbol names that are
+unique to within 16 characters.  Some linkers  require  that
+symbol  names  be  unique  to within 8 characters.  For such
+linkers, a file map.h can be included by every  source  file
+to  map  the  long  names into shorter names that the linker
+will like.  Unfortunately, on some systems  based  on  older
+versions of UNIX, even the preprocessor cannot stand prepro-
+cessor symbols that are not unique within eight  characters,
+so  the map.h trick does not work.  Also, some preprocessors
+just can't handle the large number of macros required to  do
+this.  For these systems, you can either
+
+
+     +    use the DECUS C Preprocessor instead  of  the  one
+          provided by your system
+
+
+     +    use a set of sources that have been passed through
+          the  m4 macro processor to shorten the names right
+          in the source text.
+
+
+     The DECUS C Preprocessor is a public-domain C  program,
+provided   in   the  Emacs  distribution  in  the  directory
+src/D.helpers/D.cpp.  To build it, you may  have  to  modify
+cppdef.h;  see  the documentation in that directory for more
+details.
+
+
+     If you can't or don't want to use the alternative  cpp,
+you have to use the ``shortnamed'' sources.  You may already
+have such a set of sources in the  directory  shortsrc.   If
+you  do not, you can generate them yourself (if you are on a
+USG  system)  by  typing  the  command  (assuming  you   are
+currently connected to the distribution root directory)
+
+
+        cd src/D.short; make short
+
+
+This will create a directory called shortsrc in the  distri-
+bution root (i.e., alongside the src directory).  The short-
+naming program will only work on USG (System III and  System
+V)  UNIX, because the m4(1) macro processor on v7-based sys-
+tems (such as 4.1bsd,  4.2bsd)  cannot  use  multi-character
+quote  strings.   Berkeley  systems,  however,  do  not need
+shortnamed sources anyway, so you are likely to  have  prob-
+lems only if you have a non-bsd v7-based system.
+
+
+     If you are sure you need shortname sources, and you  do
+not  already  have  a shortsrc directory in the distribution
+root, and you cannot create one, then call the Emacs support
+number (201) 985 8000.
+
+
+Appendix                                   Hand Installation
+
+
+Appendix:  Installing Emacs ``by hand''
+
+
+Compile the Binaries of Emacs and Helper Utilities
+
+
+     In this step you compile a new Emacs to see if you have
+configured it properly.
+
+
+     The Makefile is set up so that you need only connect to
+emacs/src  and  type  'make  compile' to compile a temporary
+copy of emacs and the helper utilities.  There are  separate
+Makefiles  in  the src/D.* directories; these are invoked by
+the main Makefile.  (See the appendix on how  the  makefiles
+work  for  more  details).   The helpers will be left in the
+src/D.helpers directory, and the main Emacs  image  will  be
+called src/temacs.
+
+
+NOTE:  There is a bug in some versions of make  that  causes
+it  to leave some of its files open.  When compiling temacs,
+this bug causes make to run out of open file descriptors and
+die with a strange (i.e., bizarre and surprising) error mes-
+sage.  If this happens, just type the make command again and
+it will continue with no problems.
+
+
+Test Drive the New Emacs
+
+
+     Test the new Emacs by running emacs/src/temacs.
+
+
+     When you run emacs now, the MLisp files it  expects  to
+find  are not yet in their final resting place, because they
+won't get installed until the next step.  To allow Emacs  to
+find  the MLisp files in the distribution directory, set the
+search path environment variable to include that  directory.
+Suppose  the  distribution root is /usr/new/emacs.  Then you
+would type (assuming csh)
+
+
+        setenv EPATH "/usr/new/emacs/maclib"
+
+
+Now run emacs/src/temacs to see if it will put up  an  empty
+buffer  ``main''  on the screen, with a modeline at the bot-
+tom.  Try  typing  some  characters  and  see  if  they  are
+inserted  into  the  buffer.   Inserting the first character
+should cause a * to appear after the word main in the  mode-
+line.   This  is a quick test intended to detect major prob-
+lems in the newly compiled Emacs.  If Emacs doesn't echo the
+characters  you  type  in  some reasonable time, or it exits
+immediately before you have a chance to type anything, or if
+it  core  dumps,  then  something  is wrong.  Verify that no
+errors occurred during compilation.  Check the permission of
+your terminal to make sure you can write to it.  If you can-
+not figure out what  went  wrong,  call  the  Emacs  support
+number 201 985 8000.
+
+
+     If you are not familiar with Emacs yet,  you  can  just
+exit now by typing ^C and go on to the next step.
+
+
+Appendix                                   Hand Installation
+
+
+     If you are familiar with Emacs, you can try out some of
+the  features  you are interested in that you have set up in
+the configuration step.  Try  the  system-name,  users-full-
+name, users-login-name; you might also want to try shell.
+
+
+     If this Emacs turns out not to be  configured  the  way
+you want, change config.h, Makefile,
+ etc., and run make again.
+
+
+Install the Binaries, Libraries, and Databases
+
+
+Installing Binaries
+
+
+     Move the Emacs binary from emacs/src/temacsand from the
+directory  emacs/src/helpers  to whatever directory you want
+them to reside.  Most  people  put  them  in  /usr/local/bin
+/usr/bin.   You  can  use make with the special dependencies
+provided in the Makefile to install the binaries for you.
+
+
+        make installem          # installs the Emacs binary
+        make installhl          # installs the helpers
+
+
+You can set some parameters in the Makefile to  specify  the
+directories in which the utilities are to be placed, and how
+they are to be put there.  You don't need to reset these  if
+they have already been set in src/Makefile.You config direc-
+tory to change these parameters for you.  The  scripts  have
+uppercase  names that are the parameter names as shown here,
+with a .sh suffix.
+
+
+     LIBDIR         where to put the library files,  includ-
+                    ing  MLisp  files  and  databases.  This
+                    also   includes   utilities   that   are
+                    intended  to  be  invoked  only ``inter-
+                    nally'' by Emacs, and are  not  supposed
+                    to  be  visible  to  users, such as col-
+                    lectmail, emacsedit, loadst, and indent.
+                    indentis  BSD  indent program.  Defaults
+                    to /usr/local/lib.  The files will actu-
+                    ally be stored in a subdirectory of LIB-
+                    DIR, LIBDIR/emacs.  If you  change  this
+                    directly  in  the  Makefile  (instead of
+                    using the  config/LIBDIR.sh  script,  as
+                    you  should), be sure to change config.c
+                    accordingly.
+
+
+     BINDIR         where to put utilites that are  intended
+                    to be invoked directly by users, such as
+                    dbadd,   dbbuild,   dbcreate,   dbprint,
+                    dblist,     filesort.     Defaults    to
+                    /usr/local/bin.
+
+
+     BINMOVE        gives the command to use to install  the
+                    executable  binary files, e.g.  mv or ln
+
+
+Appendix                                   Hand Installation
+
+
+                    .  Be careful that you don't try to  use
+                    ln when your Emacs distribution and BIN-
+                    DIR  are   on   different   filesystems.
+                    Defaults to cp .
+
+
+     LIBMOVE        gives the command to use to install  the
+                    library  files,  e.g.   mv  or  ln .  Be
+                    careful that you don't  try  to  use  ln
+                    when  your Emacs distribution and LIBDIR
+                    are on different filesystems.   Defaults
+                    to cp .
+
+
+     If you don't like the default destination  directories,
+specify the directories you want instead, as in
+
+
+        make installem BINDIR=/usr/bin  LIBDIR=/usr/local/lib
+        make installhl BINDIR=/usr/bin  LIBDIR=/usr/local/lib
+
+
+     The installem dependency will try to create the  direc-
+tories     LIBDIR,     LIBDIR/emacs,    LIBDIR/emacs/maclib,
+LIBDIR/emacs/databases, and LIBDIR/emacs/doc if they do  not
+exist.  There are more obscure parameters you can set if you
+really want to - see the appendix for more  details  on  how
+the makefiles work.
+
+
+Installing MLisp Libraries
+
+
+     The MLisp libraries reside in the directory maclib  and
+some subdirectories:
+
+
+     maclib         Sources for generally useful MLisp pack-
+                    ages
+
+
+     D.emulate      emulation  for  various   text   editors
+                    (alternate text editor subsystems)
+
+
+     D.term         terminal support packages
+
+
+     D.uns          miscellaneous unsupported MLisp packages
+
+
+     You should move the packages you want from these direc-
+tories  to  the directory you chose in config.c (Dfl_EPATH).
+You can either copy them, move them, or link them  (symboli-
+cally,  if you intend to keep the distribution online).  You
+can use the makefile dependency installml to do this for you
+(the make macros are as described above):
+
+
+        make installml  LIBDIR=/usr/local/lib  LIBMOVE=mv
+
+
+You can choose to keep the hierarchical directory  structure
+in  your final maclib directory, or you can move the all the
+
+
+Appendix                                   Hand Installation
+
+
+files into one directory (the default).   If  you  want  the
+hierarchy,  uncomment  the  MACDIRTREE  macro  in  the  main
+makefile in src.  Remember that you must set your  EPATH  to
+search all the directories in the tree if you do this.
+
+
+     The  Makefile  in  maclib  (which  is  invoked  by  the
+installml dependency) uses a file called update in each sub-
+directory to tell which files have changed  since  the  last
+make update.  If not all the files get moved the first time,
+or make says "'update' is up to date."  instead, it is prob-
+ably  because  those files were not removed.  You can remove
+them by doing (assuming you are connected to src)
+
+
+        (cd ../maclib; make unupdate)
+
+
+Installing Databases
+
+
+     The distribution directory databases contains databases
+and  some  text  files.   The text files are used by various
+MLisp packages, as follows:
+
+
+     startup.txt - exithook.ml     The contents of this file
+                                   are   displayed   by  the
+                                   default startup  hook  if
+                                   you enable this "feature"
+                                   in by  setting  &startup-
+                                   no-message to 0.
+
+
+     release.txt - help.ml         The release notes for the
+                                   current version of Emacs.
+
+
+     news.txt - help.ml            Displayed by the ^_n com-
+                                   mand,  this  is a file of
+                                   Emacs news.  You can  use
+                                   this  file  to tell users
+                                   about new MLisp packages,
+                                   etc.
+
+
+     tutorial.txt - learn.ml       The Emacs tutorial.   The
+                                   learn   command   inserts
+                                   this file into a  scratch
+                                   buffer so the user can do
+                                   things  to   it   without
+                                   hurting the real file.
+
+
+     Four database files are supplied with Emacs, which  are
+used by various help facilities: info, quickinfo, nroff, and
+termcap.  These databases take up about 1 megabyte  of  disk
+space,  and are not absolutely essential.  However, they are
+so useful that you should install at least the info database
+if  at  all  possible;  this  is  the database that contains
+descriptions of all the Emacs commands, and is  the  primary
+
+
+Appendix                                   Hand Installation
+
+
+Emacs  learning  tool.  If you have inexperienced users, you
+should do your best to keep this database on  line  so  they
+have access to these descriptions.
+
+
+     The databases are supplied  as  a  shell  script  which
+invokes  dbadd  for  each  entry in the database.  You could
+execute this shell script directly, but it is faster to  use
+the  dbbuild utility provided with Emacs, which the Makefile
+uses by default.  The results of this process are the  three
+files  per  database that contain the actual data, pointers,
+and allocation information.  For example, the info  database
+consists of info.dat, info.dir, and info.pag.
+
+
+     You can use  make  with  the  installdb  dependency  to
+create the databases, for example
+
+
+        make installdb  LIBDIR=/usr/local/lib  LIBMOVE=mv
+
+
+would  create  the  database  files  and  move   them   into
+/usr/local/lib/emacs/databases.   If  you don't want all the
+databases, you can specify which ones you do want by  giving
+their  names as values to the DBS macro in the make command,
+as in
+
+
+        make installdb  LIBDIR=/usr/lib DBS=info
+
+
+Appendix                                           Makefiles
+
+
+Appendix:   How  the  Makefiles  Work  (source  distribution
+only)
+
+
+     There are actually several Makefiles involved in build-
+ing  Emacs  and all its helpers.  Almost all the directories
+in the distribution have a Makefile.  The  Makefile  in  the
+emacs/src  directory is the master Makefile.  It invokes the
+Makefiles in the other top-level directories, and in its own
+subdirectories.    Those  Makefiles  in  turn  invoke  other
+Makefiles  in  their  subdirectories,  etc.   For  instance,
+D.helpers/Makefile       in       turn      invokes      the
+D.helpers/D.indent/Makefile.  Thus, only  emacs/src/Makefile
+needs  to be invoked to compile Emacs and its helpers.  Each
+Makefile is self-contained, and will build its  files  prop-
+erly  if  invoked  on  its  own.   However,  the  ``parent''
+makefiles pass some parameters to the ``child'' makefiles as
+command-line macro definitions.  Thus, the macros defined in
+the primary emacs/src/Makefile propagate  down  to  all  the
+other  Makefiles.  Each Makefile has default definitions for
+these macros, which can be overridden by  macro  definitions
+placed  on  the  command  line,  as  is  done  by the parent
+makefiles.
+
+
+     There are several special dependencies defined  in  the
+Makefile.  A dependency is invoked by giving its name on the
+make command line, as in
+
+
+        make installem
+
+
+The special dependencies are:
+
+
+     temacs         compiles the emacs binary and leaves  it
+                    in src/temacs.  This is the default, and
+                    will be executed if you invoke make with
+                    no argument.
+
+
+     helpers        compiles the emacs helper  binaries  and
+                    leaves them in src/D.helpers.
+
+
+     compile        compiles emacs and helper  binaries  and
+                    leaves  them  in the distribution direc-
+                    tories.  makecompile  is  equivalent  to
+                    make temacs helpers.
+
+
+     installem      install the emacs binaries.
+
+
+     installhl      install the emacs helper binaries.  Must
+                    be   done   before   the   databases  or
+                    installdb dependency.
+
+
+     installml      install the MLisp libraries
+
+
+     installdb      install the database files
+
+
+Appendix                                           Makefiles
+
+
+     installdoc     install maintainer and hacker documenta-
+                    tion
+
+
+     installman     install man pages into  system-wide  man
+                    page directory
+
+
+     installmach    install machine-specific files, such  as
+                    fonts (not all machines have such files)
+
+
+     install        does all the above installations in  the
+                    correct order
+
+
+     destdirs       creates the destination  directories  if
+                    they do not already exist.
+
+
+     databases      creates the database  files.   installhl
+                    must  be  done before this dependency to
+                    install the  helper  utilities  used  by
+                    this procedure.
+
+
+     clean          removes all object and binary files from
+                    the  distribution  directories,  leaving
+                    them as they were before
+
+
+     cleanall       removes rubbish from all  the  distribu-
+                    tion directories, including src, maclib,
+                    and databases, leaving them as they were
+                    before compilation/installation.
+
+
+     If you thought you had set up config.h and the  system-
+dependent  parts of the makefile properly, you could install
+all of Emacs (the  Emacs  and  helper  binaries,  the  MLisp
+libraries,   and  the  database  files)  by  cd'ing  to  the
+emacs/srcdirectory and typing
+
+
+        make install
+
+
+However, it is a good idea to compile a new emacs first  and
+then  test  it  as  recommended in the section on compiling.
+The dependencies above are provided if you want  to  install
+pieces of the Emacs system independently of one another.
+
+
+     The makefiles use macros to control where the binaries,
+MLisp  libraries,  and database files will be installed, and
+what command will be used to install them there.  The macros
+are  given  default  values in the makefiles themselves, but
+these values may be overridden by specifying values for them
+on  the command line.  The macros that determine the instal-
+lation directories and command to move the files there (BIN-
+DIR, LIBDIR, etc) are discussed in the previous appendix.
+
+
+HELPERS        This defines the set of ``generally  useful''
+
+
+Appendix                                           Makefiles
+
+
+               utilities  that  will be installed in BINDIR.
+               Defaults to ``indent dbadd  dbcreate  dbprint
+               dblist filesort''
+
+
+EHELPERS       Defines the set of ``Emacs-specific''  helper
+               utilities   that   will   be   installed   in
+               LINDIR/emacs.   Defaults   to   ``collectmail
+               emacsedit loadst''
+
+
+CFLAGS         cc flags used to compile Emacs  and  helpers.
+               You  will  usually  set this only when debug-
+               ging.
+
+
+     If you use a series of install* dependencies, you  must
+use  the  same  parameter  (macro)  values  for all of them,
+except for LIBMOVE and BINMOVE.
+
+
+Some Examples (assume you are connected to emacs/src):
+
+
+     To install all of Emacs by moving the general utilities
+into  /usr/local/bin  and the rest into /usr/local/lib/emacs
+(i.e., the defaults)
+
+
+        make install    BINMOVE=mv LIBMOVE=mv
+
+
+     To install the ``general'' utilities  by  copying  into
+/usr/local/bin  and  the emacs utilities, MLisp and database
+files by mv'ing into /usr/local/lib/emacs (using csh)
+
+
+        set defs='BINDIR=/usr/local/bin  LIBDIR=/usr/local/lib'
+        make installem BINMOVE=cp $defs
+        make installhl LIBMOVE=mv $defs
+
+
+Appendix                                          Disk Space
+
+
+Appendix:  Disk Space Considerations
+
+
+     This section tells you how to decide  which  pieces  of
+Emacs  you  want to install, and in what order, based on how
+much disk you have to spare.  If you are not  worried  about
+disk space, you can skip this section altogether.
+
+
+     The Emacs distribution tape occupies  about  2.5  mega-
+bytes when loaded onto disk in its entirety.  To build Emacs
+using the default procedure about 7 megabytes of  free  disk
+space.   You  can get by with much less than that, but 'make
+install' is the easiest if you have that  much  disk  space.
+After  installation,  without  the sources, Emacs uses about
+1.5 megabytes of disk space.
+
+
+     What we call ``Emacs'' is really a system that consists
+of  several  sections.   Not all the sections are absolutely
+necessary, so you may want to leave them  out  if  you  have
+limited disk space.  For example, while the Info database is
+helpful to new users, it may take up too much space on small
+disks,  so  many people remove it.  You first need to decide
+which pieces of Emacs you want to use,  based  on  how  much
+disk space each part requires.  When deciding this, you need
+to consider
+
+
+     1)   how much disk space that section takes  up  during
+          operation,
+
+
+     2)   how much disk space you will need build that  sec-
+          tion of Emacs.
+
+
+     For the purposes of estimating disk  usage,  there  are
+five  sections  to  consider.   They are listed in the table
+below, along with their approximate sizes.   More  space  is
+needed  during  installation for temporary files, such as .o
+files, and for the database generation files  combined  with
+the databases they produce.  This is reflected in the 'addi-
+tional size' column.
+
+
+                                           additional
+                            size during   size during
+           Section           operation    installation
+     _________________________________________________
+     the Emacs sources         800k           800k
+     the Emacs binary          220k           220k
+     the helper utilities      200k           200k
+     the MLisp libraries       600k           350k
+     the databases             530k           360k
+
+
+Here is a more detailed description of each of the sections.
+
+
+Appendix                                          Disk Space
+
+
+the Emacs sources
+
+
+     The Emacs sources take up about  800k  of  disk  space.
+     You  will  need  about  750k more than this to hold the
+     compiled object files.  The compiler  and  linker  will
+     need  some  space  in  /tmp  or /usr/tmp while they are
+     working as well, but how much they use depends on  your
+     system.   Once  you have compiled Emacs, you can remove
+     the sources.
+
+
+the executable Emacs binary itself
+
+
+     Obviously, this is necessary.  The Emacs  binary  takes
+     about 220K on a Sun 68000, and slightly less for a VAX.
+     Although there are some  configuration  parameters  you
+     can  set  that affect the size of the Emacs image, they
+     do not affect it by more than about 10%.  See the  sec-
+     tion on configuring Emacs for details.
+
+
+the Emacs ``helper'' utility binaries
+
+
+     Emacs includes several utilities that perform auxiliary
+     functions,  such  as  manipulating databases outside of
+     Emacs.  The binaries of  all  the  distributed  helpers
+     take  up  about  200k.  You can get rid of the ones you
+     aren't going to use; for example, if you are not  going
+     to be doing anything with databases, you can remove the
+     db* utilities.  The helper utilities,  along  with  the
+     approximate  sizes of their binaries (without stripping
+     symbols), are listed below.  (Sizes are  for  a  68010-
+     based Sun; they will be slightly less on a VAX).
+
+
+                        collectmail   25k
+                        dbadd         23k
+                        dblist        23k
+                        dbprint       23k
+                        emacsedit     19k
+                        filesort      22k
+                        indent        37k
+                        loadst        26k
+
+
+the MLisp libraries
+
+
+     The MLisp libraries define various functions  that  are
+     not  inherently part of the compiled Emacs image.  Some
+     of these functions, such as justify.ml, are so basic to
+     its  operation  that  Emacs  loads  them automatically.
+     (Actually, you  select  which  ones  are  automatically
+     loaded by editing the site-specific Globalpro.ml file.)
+     Other libraries, such as  debug.ml,  are  not  used  by
+     everyone and are loaded by by each user only as needed.
+     You can of course remove the MLisp files no one at your
+     site will ever use, if you know this ahead
+
+
+Appendix                                          Disk Space
+
+
+             of time.  In practice, it is easiest  to  leave
+     all  the  MLisp files online for a while.  You can then
+     tell which ones are being used
+             by seeing which ones have associated .mo files.
+
+
+     All the distributed MLisp  source  (.ml)  files  occupy
+     about 350K of disk space.  As Emacs loads .ml files, it
+     creates MLisp object (.mo) files from  them.   The  .mo
+     files  generated  from  all the distributed MLisp files
+     collectively occupy about 200K more.
+
+
+the database files
+
+
+     Emacs has an  online  documentation  subsystem,  called
+     Info,  which  stores  its  documentation in a database.
+     There are other databases included in the  distribution
+     as  well,  and you can create your own easily.  You can
+     remove the ones you don't want to use to save space.The
+     databases and their sizes are as follows:
+
+
+               size during   size during
+    name        operation    installation            description
+__________________________________________________________________________
+info              800K           750K	    online documentation tree.
+                                            Used   by   describe-function,
+                                            info documentation reader.
+
+quickinfo          20K            50K	    one-line descriptions of
+                                            words,   such   as  functions.
+                                            Used   by   /describe-word-in-
+                                            buffer.
+tutorial.txt       20K			    Though not a database, this is
+                                            lumped into this category.  It
+                                            is a ``hands-on'' introduction
+                                            to Emacs for beginners.
+
+

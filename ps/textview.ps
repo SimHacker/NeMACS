@@ -1,0 +1,116 @@
+%! textview.ps  two-column relatively-squonched-style literal print handler.
+%%% Adapted from printfile.ps by Glenn Reid at Adobe; he is owed most of
+%%% the credit since the whole idea and impetus started with his original.
+%%% Mods to this include using a *proportional* font instead of Courier,
+%%% and a hack to handle tabs in a reasonably correct fashion.
+%%% This little hack was mounds of fun and is quite useful.  _H* 860926
+%%%
+%%% This does have the %%ps%% mechanism.
+%%% If a data line consisting of "%%ps%%" by itself is encountered, this
+%%% ceases reading the incoming file as text data and starts executing it as
+%%% postscript code again.  Executing "printfile" again resumes line mode.
+%%% This was originally added to handle the equal access thing.
+%%%
+%%% Page rate is approx 5 ppm -- just a teense slower than maximum at full
+%%% 9600 baud input.
+
+/inch	{72 mul}	def
+/line	512	string def	% for input line buffering
+/buff	10	string def	% for page number conversion
+
+% Original definitions, somewhat changed.  Diked the "header" business.
+% Since this is a learning effort, I have hardwired these unchangeably
+% in here for the moment.
+
+% You will probably have to mess around with tabstop for other fonts and maybe
+% even for pieces of text with lots of numbers or capital letters.
+
+/magic (%%ps%%) def		% magic line that halts this
+/tabstop 22 cvi def		% found okay with 7-point Times
+/leftmargin .5 inch def		% leave a little to staple to
+/bottom .15 inch def		% we *really* hate whitespace here...
+/startX leftmargin def
+/startY 10.6 inch def
+/fontname /Times-Roman def	% Palatino is just a bit too wide
+/pointsize 7 def		% if you cant read this you're SOL
+/col2 false def			% column-two flag
+% /leading removed, using pointsize instead. [see "crlf".]
+/page where not
+    { /page 1 def } {pop} ifelse
+/pagenumber where not
+    { /pagenumber true def } {pop} ifelse
+
+% Shortened "printheader"; only does page numbers
+/printheader {
+  gsave
+    pagenumber {
+      8.1 inch 10.7 inch moveto
+      fontname findfont pointsize 2 add scalefont setfont
+      page buff cvs show
+      /page page 1 add def
+    } if
+  grestore
+  startX startY moveto
+} bind def
+
+% Move to next line, or next column, or next page if appropriate
+/crlf {
+  leftmargin currentpoint exch pop	% replace X with leftmargin
+% If you don't like squished text, use "pointsize sub n sub" where n is a
+% small number to separate the lines by that many more points.
+  1 pointsize sub add			% generate new [small!!] Y
+  dup bottom le
+    { col2
+      { pop pop showpage		% if off end of column 2
+	/leftmargin .5 inch def		% back to column 1
+	/col2 false def			% clear the flag
+        printheader  			% Generate next page header and go
+      }
+      { pop pop				% if off end of column 1
+	/leftmargin 4.5 inch def	% new column
+	/col2 true def			% show we're there
+	leftmargin startY moveto	% set up to get there
+      } ifelse				% col2
+    } { moveto } ifelse			% bottom
+} bind def				% crlf
+
+% tab-hacking SHOW frontend, behaves like regular show as far as the stack's
+% concerned.  A tab in the incoming string causes this to simply move to the
+% calculated next tab stop, which is the "correct" way to do it.  Recurses
+% until all the tabs have been dealt with.
+%
+% Note that this still has a chance of screwing up a tab stop here and there.
+% The current "column" is not at all predictable with a proportional font,
+% unless you want to try and figure things from the string length.  That
+% would probably still lose given a lot of uppercase chars which are a sight
+% wider than lowercase [the majority of most text you'll be printing].
+
+/tshow {				% usage: string tshow --
+  (\t) search				% look for a tab
+    { show currentpoint exch		% yes: must calculate new x position
+      leftmargin sub ceiling		% how far out in the line we are
+      cvi				% *bugfix* for cretinous lps40
+      tabstop idiv 1 add tabstop mul	% calculate next tab stop
+      leftmargin add ceiling		% fix for current lm and fenceposts
+      exch moveto pop			% get there and dump the found tab
+      tshow }				% process the rest of the string
+    { show } ifelse			% no: just print it and pop back
+} bind def				% /tshow
+
+/printfile {			% slightly worked over
+  /intrup false def		% initially everything is data
+  { currentfile			% grab a line from %stdin
+    line readline
+    not {exit} if		% show and cease on EOF
+    dup magic eq		% is it a magic line?
+      {/intrup true def exit}	% yes! go do postscript code.
+      { tshow crlf } ifelse	% no, show it
+  } loop
+  intrup not {showpage} if	% finish up unless this is magic
+  clear				% zap the stack for the new stuff
+} bind def			% /printfile
+
+fontname findfont pointsize scalefont setfont
+printheader		% execute header first time thru, and go for it!
+printfile
+

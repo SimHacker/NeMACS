@@ -1,0 +1,30 @@
+% psdemo.ps	    creates a window that displays a simple image
+% 
+% Try formatting
+	% this comment with ESC-j.  Emacs will maintain the comment prefix at
+	% the start of each line.  If you move the first comment prefix in the
+	% paragraph, ESC-j will align the rest of the comment to match it.  A
+	% comment behaves as if you were in text-mode; try edit-ruler and
+	% fill-with-exdent (ESC-^F).
+% 
+
+/win framebuffer /new DefaultWindow send def
+{
+  /PaintClient {
+    ClientCanvas setcanvas
+    erasepage
+    gsave
+      clippath pathbbox scale pop pop
+      random random random setrgbcolor
+      .5 .5  .25  0 360 arc
+      fill
+      /Times-Roman findfont 24 scalefont setfont
+      0 0 0  setrgbcolor
+      .5 .5 moveto
+      (A sample string) show
+    grestore
+  } def
+} win send
+/reshapefromuser win send
+/map win send
+/win null def	    % help stamp out unused references

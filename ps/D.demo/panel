@@ -1,0 +1,33 @@
+
+; Emacs
+
+MLispBegin
+(define-panel-from-resource "PanelPs")
+(execute-resource "PanelItems")
+
+MLispEnd
+
+PanelItemsBegin
+(define-key "#key-select" "\e[P220\n" "select"    "kbd-point-select")
+(define-key "#key-open" "\e[P221\n" "Open"  "open-frame")
+(define-key "#key-close" "\e[P222\n" "Close"    "close-frame")
+(define-key "#key-kill" "\e[P223\n" "Kill"    "kbd-point-delete")
+(define-key "#key-help" "\e[P224\n" "Help"    "kbd-point-help")
+(define-key "#key-split" "\e[P225\n" "Split"    "split-current-window")
+
+PanelItemsEnd
+
+PanelPsBegin
+/NextItemKeyCode 220 def
+/PanelSpaceX 4 def
+/PanelSpaceY 4 def
+/PanelBorder 4 def
+
+/Select { /ItemRadius 5 def} button
+/Open {} button
+/Close {} button
+/Kill {} button
+/Help {} button
+/Split {} button
+
+PanelPsEnd

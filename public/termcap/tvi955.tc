@@ -1,0 +1,21 @@
+vj|tvi955|955|Televideo Model 955:\
+	:al=\EE:am:bl=^G:bs:bt=\EI:cd=\Ey:cb=\E.2:ce=\Et:\
+	:ci=\E.0:cl=\E*:cm=\E[%i%d;%dH:co#80:cr=^M:\
+	:ct=\E3:cu=\E.4:cx=\E.3:cz=\E.1:\
+	:dc=\EW:dl=\ER:do=^V:ei=\Er:ho=^^:im=\Eq:\
+	:if=/usr/lib/tabset/stdcrt:\
+	:is=\EDF\EX\E[=2l\EG0\Er\E[10;0v\E[=9l\E[=7l\E[=5l\EF1\E[=11h:\
+	:k1=^A@\r:k2=^AA\r:k3=^AB\r:k4=^AC\r:k5=^AD\r:k6=^AE\r:\
+	:k7=^AF\r:k8=^AG\r:k9=^AH\r:KA=^AI\r:KB=^AJ\r:KC=^AK\r:KD=^AL\r:\
+	:KE=^AM\r:KF=^AN\r:KG=^AO\r:kC=^Z:kD=\EW:kE=\ET:kS=\EY:kL=\ER:\
+	:kI=\EQ:kA=\EE:kP=\EJ:kn#32:kN=\EK:\
+	:KH=^A`\r:KI=^Aa\r:KJ=^Ab\r:KK=^Ac\r:KL=^Ad\r:KM=^Ae\r:\
+	:KN=^Af\r:KO=^Ag\r:KP=^Ah\r:KQ=^Ai\r:KR=^Aj\r:KS=^Ak\r:KT=^Al\r:\
+	:KU=^Am\r:KV=^An\r:KW=^Ao\r:kb=^H:kd=^V:kl=^H:kr=^L:\
+	:ku=^K:le=^H:li#24:ma=^Vj^Kk^Hh^Ll:mb=\EG2:\
+	:me=\E[=5l:mh=\E[=5h:mr=\EG4:nd=^L:nl=^J:ps=\EP:pt:\
+	:sa:se=\EG0:so=\EG4:sr=\Ej:st=\E1:ue=\EG0:up=^K:us=\EG8:\
+	:vb=\Eb\200\200\200\200\200\200\200\200\200\200\200\200\200\200\200\Ed:\
+	:vs=\E.2:ve=\E.4:xu=\E[=3l:xw=\E[=3h:hs:\
+	:ts=\Eg\Ef:fs=\r:ds=\Eg:xn:xz=\E7:  # used to have :xs:
+

@@ -1,0 +1,5 @@
+'\" the first few lines of index.nr to define format
+.af PN I
+.P1
+.TI "" "INDEX"
+.2C

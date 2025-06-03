@@ -1,0 +1,16 @@
+s4.ml is really hairy.  What to do about all of those special keys?
+
+tand.ml is like s4.ml.
+
+wyse.ml really blows.  BIGtime.  It is not in any way easy to turn into simple
+sets of (define-key <><><><>)'s.
+
+xenix-ansi.ml consists of only two functions, and holds no special keys.
+
+sun.ml has loads of special keys that never seem to get declared anywhere.
+Don't tell me that (define-key) will declare globals if they're not found...
+
+xterm.ml has some abbrevs that need cleaning, but I daren't fuck with them
+yet.
+
+hp9837

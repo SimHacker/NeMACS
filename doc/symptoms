@@ -1,0 +1,44 @@
+This file lists some ways Emacs may fail when brought up on a new system or
+architecture.  Most users will be using versions that were already ported
+elsewhere, and will not encounter these problems.  The list is still
+growing but is by no means complete.  Unless otherwise specified, symptoms
+described occur when Emacs is invoked with no arguments.
+
+Symptom:    Hangs upon startup, does not draw the initial screen (modeline,
+	    empty buffer).
+
+Cause:	    the pending input check blocks
+
+		If NONBLOCKREAD is set in ttymodes.h, the pending input
+		check is supposed to work by placing the tty in a mode
+		wherein read operations will return an error if no
+		character is then available, rather than waiting until
+		there is as it normally would.  Then, it tries to read a
+		character.  If it succeeds, it places the character in a
+		buffer, from which it will later be read by fill_chan, and
+		returns true.  If it incurs an error, then no character was
+		available and it returns FALSE.
+
+		If the "non-blocking" read does actually wait, however,
+		then the characters typed will be always be read by the
+		pending input check rather than by fill_chan, as they
+		should be.  If this is the case, the screen update will lag
+		behind by one keystroke as you type command characters.
+		
+
+Cause:	    the pending input check always returns true
+
+		When Emacs draws the screen, it checks the keyboard for
+		pending input.  If a character has been typed, it pauses
+		the screen update and processes the character.  This avoids
+		having to display intermediate results as commands are
+		typed rapidly.  In particular, if you have "typed ahead"
+		characters as Emacs was starting up, the initial screen
+		update will not be done until it has processed all the
+		commands so typed.  (Note that the first commands may be
+		missed if they were typed to soon, before Emacs managed to
+		set up the tty.
+
+		If the pending input test always returns TRUE, then the
+		redisplay will always be paused, which causes the screen
+		to remain undisplayed.

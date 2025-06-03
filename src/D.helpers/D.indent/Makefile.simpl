@@ -1,0 +1,30 @@
+# src/D.helpers/D.indent/Makefile
+#
+#		Copyright(c) 1984	Unipress Software, Inc.
+#
+# Makefile for indent utility
+#
+EBINDIR	= /usr/lib/emacs
+MOVE	= cp
+CFLAGS	= -O
+OBJS	=	indent.o io.o lexi.o parse.o pr_comment.o
+
+indent: 	$(OBJS)
+	cc $(CFLAGS) -o indent $(OBJS)
+
+indent.o: indent.c
+io.o: io.c
+lexi.o: lexi.c
+parse.o: parse.c
+pr_comment.o: pr_comment.c
+$(OBJS): indent_globs.h indent_codes.h
+
+install:
+	$(MOVE) indent $(EBINDIR)
+
+clean:
+	rm -f *.o indent
+
+
+
+

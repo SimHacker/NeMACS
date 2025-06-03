@@ -1,0 +1,7 @@
+
+If you answer TRUE to this question you will customize your sources to
+generate an Emacs that will have a screen size of 24 lines by 132 columns.
+This is suitable for vt100's in wide-screen mode.  If you answer FALSE to
+this question, it will configure Emacs for a large screen.  The default 
+answer to this question is FALSE, allowing for a large screen.
+

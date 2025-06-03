@@ -1,0 +1,8 @@
+echo "The binstall procedure is not supported on the IBM-RT"
+echo 
+echo If you have installed UniPress Emacs V2.20 in a directory
+echo other than /usr/local/, then you must use the "nonstd"
+echo procedure in this directory.
+echo 
+echo See pages 5 and 31 of the Installation Guide.
+echo 

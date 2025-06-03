@@ -1,0 +1,134 @@
+/hoard/master/src/D.eipc/tcpport.c
+#define	IPPORT_EMACS	4096335
+#define DEFAULT_PORT	IPPORT_EMACS + 17   /* can you say "magic number"? */514
+EmacsPort (ttyptr)606
+/hoard/master/src/D.eipc/svcexample.c
+extern char *getenv ();564
+main (argc, argv)589
+#define EDITSERVICE	"eipcedit"1992
+main ()3395
+/hoard/master/src/D.eipc/service.c
+open_svc (sessionName, svc)2303
+close_svc (eipcd)3343
+abort_svc (eipcd)3772
+write_svc (eipcd, bp, count)3944
+read_svc (eipcd, bp, count)4186
+/hoard/master/src/D.eipc/rawexample.c
+char bb[] = "(Process-edit-message \"junk.c\")";1128
+main ()1178
+/hoard/master/src/D.eipc/pipeEmacs.c
+#define	    MAXPIPENAMELEN  501727
+#define	    MAXCHAN	    71758
+make_named_pipes (tname)2135
+AcceptEIPCConnection ()2846
+#	    define PIPENAME "/0"3476
+EIPCStartListener (sessionName)3658
+CloseEIPC ()4313
+SuspendEIPC (ch)4664
+ResumeEIPC (ch)5001
+ListenerDescribe (ch, desc)5297
+ListenerChanClass (ch)5416
+InitEIPC ()6260
+/hoard/master/src/D.eipc/pipeClient.c
+pipeconnect(session)1440
+pipewrite (idx, buf, nbyte)2778
+piperead (idx, buf, nbyte)3095
+pipeclose (idx)3402
+/hoard/master/src/D.eipc/pipe.h
+#define DefaultSessionName	    "@localhost"900
+#define DefaultListenerName	    "@localhost"944
+#define SessionNameDescription	    "ttyname@host;port"989
+/hoard/master/src/D.eipc/mpxClient.c
+static al () {}			/* To break out of open */984
+#define	ALWAIT	81030
+mpxconnect (tty)1048
+#define	NULL	02164
+ttyname (f) int f; {2256
+/hoard/master/src/D.eipc/eipcserver.c
+static char *___what = "@(#)eipcserver.c	1.4	9/1/84";81
+#define EPORT	2005	/* Default used if not recorded in /etc/services */1801
+main (argc, argv)2172
+ProcessClientRequest (f)5507
+/hoard/master/src/D.eipc/eipcconnect.c
+char	*ttyname ();1105
+#define EPORT	2005	/* Default used if not recorded in /etc/services */1124
+EIPCconnect (host, term)1287
+/hoard/master/src/D.eipc/eipcchan.c
+EIPCchan (client)1380
+EIPCaccept (fd, addr, addrlen)2282
+EIPCsuspend ()3252
+EIPCresume ()3510
+EIPCquit ()3732
+EIPCsuspend ()4005
+EIPCresume ()4025
+EIPCquit ()4044
+/hoard/master/src/D.eipc/eipc.h
+#define TCPconnect	(SYS_4_2 || MACH_SGI)1693
+#define UDPconnect	FALSE	    /* not yet implemented */1734
+#define PIPEconnect	FALSE	    /* SYS_V */1789
+#define MPXconnect	MPXcode1831
+#   define EIPC	    FALSE1943
+#define BSDconnect  (TCPconnect || UDPconnect)2051
+#   define EIPCconnect(session)	    bsdconnect(session)2134
+#   define EIPCread		    read2190
+#   define EIPCwrite		    write2220
+#   define EIPCclose		    close2252
+#   define EIPCconnect(session)	    pipeconnect(session)2329
+#   define EIPCread		    piperead2386
+#   define EIPCwrite		    pipewrite2420
+#   define EIPCclose		    pipeclose2456
+#   define EIPCconnect(session)	    mpxconnect(session)2515
+#   define EIPCread		    read2571
+#   define EIPCwrite		    write2601
+#   define EIPCclose		    close2633
+#define	    ESVCOPEN	5122693
+#define	    ESVCCLOSE	5132718
+extern char *LocalHostName ();2897
+/hoard/master/src/D.eipc/eipc.c
+#define	BASE_PORT	4096715
+#define DEFAULT_PORT	BASE_PORT + 17   /* can you say "magic number"? */738
+EmacsSessionName (name, s)819
+EmacsSessionAddress (s, name)1013
+NodePort (s)1878
+ResolveSessionAddress (s)2516
+/hoard/master/src/D.eipc/bsdTcpListen.c
+OpenListenerSocket (laddr)1542
+AcceptSocket (listener, incomingsock)3346
+/hoard/master/src/D.eipc/bsdTcpAddr.c
+GetListenerAddress (laddr, s)2089
+GetClientAddress (laddr, s)3476
+SocketName (s, sock)4068
+#   define SOCKNAMEFMT	"%.40s/%d"4126
+RAddr (ip)4376
+rhost (nm)5029
+/hoard/master/src/D.eipc/bsdEmacs.c
+EIPCStartListener (sessionName)1165
+AcceptEIPCConnection (lch)2675
+ListenerDescribe (ch, desc)3406
+ListenerChanClass (ch)3525
+InitEIPC ()5031
+/hoard/master/src/D.eipc/bsdClient.c
+#define SPAWN		FALSE	    /* TRUE to spawn new Emacs upon failure */961
+#define DEBUGSTDERR	TRUE	    /* uncomment to enable debug logging */1030
+#define	ATIME		((unsigned) 20)1166
+int    *alrmser ();1198
+OpenClientSocket (caddr)1231
+bsdconnect (sessionp)1548
+DEBUG2 ("bsdconnect: Connection failed on port %d\n",lsock->sin_port);2511
+#define NotFromEmacs	    (getenv ("EMACSEDIT_TTY") == NULL)2710
+EIPCopen (sessionName, verbose, spawn)3025
+static int *alrmser (sig)4051
+/hoard/master/src/D.eipc/bsd.h
+#define SysSocket   struct sockaddr_in957
+#   define DoHtoNS(h)1011
+#   define DoNtoHS(n)1033
+#   define DoHtoNS(h)	(h) = htons (h)1061
+#   define DoNtoHS(n)	(n) = ntohs (n)1099
+#define EIPC_Family	AF_INET1217
+#define EIPC_Type	SOCK_STREAM1245
+#define DefaultSessionName	    "@localhost"1276
+#define DefaultListenerName	    "@localhost"1320
+#define SessionNameDescription	    "ttyname@host;port"1365
+extern char *RAddr ();		/* Returns official host name of the given1421
+extern long rhost ();		/* rhost returns the internet address of the1567
+#   define BUFSIZ   5121784

@@ -1,0 +1,34 @@
+systemdict begin
+/getanimated {
+    10 dict begin
+    /proc exch  def /y0 exch def /x0 exch def
+    currentcursorlocation /y exch def /x exch def
+    GA_constraint null ne GA_value null eq and {
+	/GA_value currentcursorlocation GA_constraint 1 eq {exch} if pop store
+    } if
+    .033333 blockinputqueue
+    {   createevent dup begin
+	  /Name [LeftMouseButton MiddleMouseButton RightMouseButton] def
+	  /Action [UpTransition DownTransition] def
+	  /Exclusivity true def
+	  end expressinterest
+	createevent dup /Name /MouseDragged put expressinterest
+	unblockinputqueue
+	{   
+	    GA_constraint 0 eq {/x GA_value def} if
+	    GA_constraint 1 eq {/y GA_value def} if
+	    erasepage x0 y0 moveto x y /proc load exec stroke
+	    awaitevent begin
+	      Action UpTransition eq { end exit } if
+	      /x XLocation store /y YLocation store
+	    end
+	} loop
+	erasepage
+	/GA_constraint null store
+	/GA_value null store
+	[x y] 
+    } fork
+    end
+} def
+
+end % systemdict

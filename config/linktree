@@ -1,0 +1,6 @@
+DESTDIR=$1
+shift
+for i in $*
+do
+    find $i -exec doln {} $DESTDIR ";"
+done

@@ -1,0 +1,177 @@
+Changes in Emacs configuration system
+----------------------------------------------------------------------
+24-Aug-89   broderic
+    TCPCONNECT.sh    UDPCONNECT.sh    PIPECONNECT.sh
+	added this scripts to modify D.eipc/eipc.h
+    sysv.sh	sys42.sh    machiris.sh
+	TCPconnect is FALSE but PIPEconnect is TRUE in sysv.sh.  
+	TCPconnect is TRUE, but UDPconnect and PIPEconnect are FALSE 
+	in sys42.sh and machiris.sh
+    machapollo.sh
+	EIPC set to FALSE.
+
+16-Aug-89   broderic
+    EIPC.sh
+	This used to look in Chan.h, but now looks in ChanDefs.h
+    ASYNCPROC.sh
+	This used to look in asyncproc.h, but now looks in ChanDefs.h
+	asyncproc.h does not exist.
+    PIPE.sh
+	This used to look in asyncproc.h, but now looks in ChanDefs.h
+	asyncproc.h does not exist.
+    HPDRIVER.sh IRISDRIVER.sh PSDRIVER.sh SUNDRIVER.sh X10DRIVER.sh
+    X11DRIVER.sh GENDRIVER.sh XDRIVER.sh (XDRIVER.sh is OBSOLETE!)
+	These used to change things in D.term/Trm.c, now change config.c
+
+24-Jul-89   broderic
+    machxxx.sh
+	Any machxxx.sh file that did not take a '-f' option
+	to force it to execute, now does.  This change includes almost 
+	all of the machxxx.sh scripts.
+
+6-Jul-89    broderic
+    interview.sh
+	The X11 question now gets asked before the X10 question.
+    settings.sh 
+	OLDNAMES, X10DRIVER, and X11DRIVER have been added to the
+	default list.
+
+3-Jul-89    broderic
+    IRISDRIVER.sh   SUNDRIVER.sh
+	Now these ENABLE the driver when given no arg like they	
+	were supposed to.
+    config.sh
+	Now handles the separate X10DRIVER.sh and X11DRIVER.sh 
+	configuration files.
+    interview.sh
+	Now handles X10 and X11 completely separately.
+    X10DRIVER.sh    X11DRIVER.sh
+	New config files derived from the old XDRIVER.sh config file.
+	The old XDRIVER.sh file is obsolete but not deleted until
+	X10DRIVER and X11DRIVER have been fully proven.
+
+21-Jun-89   broderic
+    proc68k.sh
+	no longer sets MACH_68K true if on any kind of Sun because all
+	Suns are not 680x0 series anymore.
+
+16-Jun-89   broderic
+    mkdir.sh
+	makes directories by making their parents first.
+	similar to mkdir -p on the SGI
+    interview.sh
+	now uses mkdir.sh
+
+12-Jun-89   broderic
+    OLDNAMES.sh 
+	turns on and off loading of compat.ml in Globalpro.ml
+    oldnames.help
+	the helpfile explaining OLDNAMES compatibility.
+    Globalpro.ml
+	added a +++ CONFIG +++ section containing 
+	(load "compat.ml")
+    interview.sh
+	asks installer for value for OLDNAMES
+    config.sh
+	now calls OLDNAMES.sh	
+
+26-May-89   broderic
+    machiris.sh
+	Moved rehmi's new machiris.sh into the master.
+
+18-May-89   broderic
+    interview.sh
+	I saw that $XDRIVER was set TRUE (in Settings) since X support
+	is working.  This caused compilation on the SGI to fail because
+	there are no X libraries there.  I changed interview.sh so that
+	if /usr/include/X (or /usr/include/X11) does not exist, then
+	$XDRIVER will be set to FALSE.
+
+05-May-89   broderic
+    einstall	canlink.sh
+	changed all occurances of 'echo -n' to use prompt.sh
+
+    einstall
+	because 'test' on the Sony News machine does not support the
+	'-x' option to see if a file exists and is executable, 'test'
+	was reporting 'test: too many arguments'.  einstall was changed
+	to do a -r instead of a -x.  This is not the best way to get
+	around this, but it will work for now.
+
+27-Feb-89   broderic
+    machiris.sh 
+	the fix for the indent problem on the SGI has been refined
+	slightly.
+
+02-Feb-89   broderic
+    machiris.sh
+	due to a problem with indent coredumping on an SGI
+	dmk rewrote a while loop in D.indent/io.c.  This
+	rewritten section (around line 325..) is conditionally
+	included when compiled on an SGI.
+
+01-Feb-89   broderic
+    DEBUGTRM.sh
+	added this config script.
+
+22-Dec-88   broderic
+    confirm.sh 
+	changed so that it will take a "?" and return the string
+	HELP.  This is so that the interview script can respond to the
+	"?" appropriately.
+
+    interview.sh
+	changed so that it will take "?" and emit a helpful paragraph
+	on the question that is being asked.
+	also, a friendly banner is printed before any questions are asked.
+
+01-Dec-88   broderic
+    BSDDIR.sh	    DOPRNT.sh    FCNTL.sh     FDSET.sh    KILLPG.sh
+    NAMEDPIPE.sh    PUTENV.sh    SELECT.sh    SYMLINKS.sh
+    
+    All these files are new.  They set the variables with the name name
+    as the shell file in config.h to TRUE or FALSE.
+
+    mach3b.sh   machcrds.sh    machhp9k3.sh     machiris.sh    machmc500.sh
+    machntdv1.sh  machpyr.sh     machstride.sh    machsun.sh
+    machxnx86.sh  sys42.sh   machcray.sh(this one is skeletal and UNTESTED)
+
+    All these machxxx.sh files have been changed to include the appropriate
+    calls to the above configuration scripts.  machstride.sh and machcray.sh
+    are new.
+
+    applyedit.sh    canlink.sh     interview.sh
+	This was changed awhile ago so that the Emacs configuration procedure
+	can determine whether or not to use ln or cp.  canlink.sh tries to 
+	soft-link itself and chooses cp if the soft-link fails, ln if it 
+	succeeds.
+    config.h
+	(this is a src file but it is affected by the above scripts)
+	The part that used to do boolean expression evaluation to set things
+	like HAS_BSD_DIR has been changed to only have TRUE and FALSE.  These
+	variables will be changed by the config scripts that have the same 
+	name.
+
+15-Jul-88   mg
+    SMALLTERM.sh
+	Removed SMALLTERM parameter; removed SMALLTERM.sh.
+    interview.sh
+	Now asks about character terminal driver (GENDRIVER).	
+
+12-Jul-88   mg
+    TERMINFO.sh
+	If given no arguments, uses TERMINFO if /usr/lib/terminfo exists,
+	otherwise uses termcap.
+
+    GENDRIVER.sh
+	Added; enables and disables the generic terminal (termcap/terminfo)
+	driver.
+
+    IRISDRIVER.sh
+	Added; enables and disables the Mex window driver.
+
+    XDRIVER.sh
+	Now decides whether to use X or not if given no first arg.
+	The second argument may be X10 or X11 to specify which to use.
+	If given no second argument, decides which to use based on which
+	libraries are found.

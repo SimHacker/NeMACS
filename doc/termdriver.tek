@@ -1,0 +1,404 @@
+% ``How to write Emacs terminal drivers''
+%\input section
+\font\titlefont=amssbx10 scaled \magstep2
+%\font\titlesmall=amr10 scaled \magstep1
+\font\titlesmall=amr10 scaled 1262 % the 1262 is for the Imagen 8/300
+\font\tencsc=amcsc10
+
+\def\Emacs{{\tencsc Emacs}}
+\def\Unix{{\tencsc Unix}}
+
+\chardef\lb=`\{
+\chardef\rb=`\}
+
+\def\p#1{\par\vskip .5\baselineskip plus 2pt minus 1pt
+    \line{\hskip\parindent{\tt t\_#1}\hfil}\nobreak\vskip-\parskip
+    \noindent\hskip\parindent\ignorespaces}
+
+\def\grouphead#1\par{\par\vskip .5\baselineskip
+    \line{{\bf#1}\hfil}\nobreak\vskip-\parskip
+    \noindent\hskip\parindent\ignorespaces}
+
+\headline={\ifnum\pageno>1
+    \hfil \tenrm \Emacs\ Terminal Drivers\hfil\llap{\folio}\else
+    \hfil\fi}
+%\footline={\ifnum\pageno=1
+%    \hfil \tenrm \Emacs\ Terminal Drivers\hfil\llap{\folio}\else
+%    \hfil\fi}
+\footline={\hfil}
+
+\parskip=.5\baselineskip plus 2pt minus 1pt
+
+\null\vskip 2cm
+\centerline{\titlefont Writing Terminal Drivers for EMACS}
+\vskip 1.5cm
+\centerline{\titlesmall Chris Torek}
+\vskip .7cm
+\centerline{Department of Computer Science}
+\centerline{University of Maryland}
+\centerline{College Park, Maryland 20742}
+\vskip .5cm
+\centerline{Copyright \copyright\ 1984 Chris Torek}
+\vskip 1cm
+
+\grouphead Overview
+
+This document is intended to explain what all the funny fields in the
+\Emacs\ include file {\tt Trm.h} are, and how to use them.  This is not
+a tutorial on bizarre terminals, nor on screen update algorithms, but
+simply a short document to describe how to write an \Emacs\ terminal
+driver.
+
+\Emacs\ requires only three things of a terminal.  {\it Primus}, it
+must be capable of clearing its screen.  {\it Secundus}, it must be
+able to position its cursor anywhere within its screen.  {\it Tertius},
+it must be able to destructively write text anywhere on its screen.
+(This may sound silly, but not all terminals can do all three!)  If the
+terminal has other features, they will come in handy, but nothing else
+is required.
+
+The \Emacs\ display driver has a table of ``known'' terminal names and
+initialization routines.  These are invariably named ``Trm{\it X\/}''
+(where {\it X\/} is a short form of the actual name of the terminal).
+This routine should fill in the relevant fields in {\tt tt} and return.
+To accomodate similar terminals that are nonetheless not entirely
+compatible, the initialization routine is given the name of the
+terminal as an argument.  (The value is simply that returned by {\tt
+getenv("TERM")}.)
+
+\grouphead Terminal Driver Routines
+
+The following is a short explanation of each field in the {\tt
+struct TrmControl} structure {\tt tt}.  All function parameters are of
+type {\tt int} unless otherwise specified.
+
+\p{topos ({\it row}, {\it col\/})}
+This routine should move the cursor to row {\it row}, column {\it
+col\/}.  (1,~1) is the upper left corner of the screen.
+
+\p{reset ()}
+The terminal is in an unknown state (i.e., the user has just started
+\Emacs\, resumed after suspending it, or just hit control-L).
+Insert mode (if any) should be set to
+a known state (usually off), highlighting (if any) should be
+set to a known state, and the screen should
+be cleared (usually by calling the {\tt wipescreen} routine).
+
+\p{INSmode ({\it on\/})}
+If {\it on\/} is true (nonzero), turn insert mode on; otherwise, turn
+insert mode off.  Insert mode may already be correctly set; it is the
+responsibility of the terminal driver to do any desired optimization.
+
+This routine must be set, even if the terminal does not have insert
+mode.  It may be set to the external function {\tt NoOperation} in this
+case.
+
+\p{HLmode ({\it on\/})}
+If {\it on\/} is true (nonzero), turn highlight mode on (and this
+should affect all characters written via {\tt writechars} and {\tt
+blanks} until the next call to {\tt HLmode}).  If {\it on\/} is zero,
+turn highlight mode off.  Like {\tt INSmode}, {\tt HLmode} must be set
+even if it not being used, and it must do its own optimization.
+
+\p{inslines ($n$)}
+If the terminal supports line insert, this function should insert $n$
+lines at the current cursor position (the cursor will always be at the
+beginning of a line).  The new lines should be completely blank (and
+thus the line containing the cursor should be blank).  If the terminal
+retains lines that are forced off the bottom of the screen, this
+routine may have to arrange that any such lines will {\it not} be so
+held, so that future calls to {\tt dellines} will bring up completely
+blank lines.  Note that \Emacs\ won't care if the cursor is
+repositioned by this routine.
+
+\p{dellines ($n$)}
+If the terminal supports line delete, this function should delete $n$
+lines at the current cursor position (the cursor will always be at the
+beginning of a line).  The new lines at the bottom of the screen should
+be completely blank.  Note that \Emacs\ won't care if the cursor is
+repositioned by this routine.
+
+\p{blanks ($n$)}
+This routine should write $n$ blanks (spaces) at the current cursor
+position.  The blanks should be inserted if the last call to {\tt
+INSmode} said so, and should overwrite (i.e., blank out) otherwise.
+The cursor should move right $n$ columns.
+
+\p{init ({\it baudrate}, {\it tabok\/})}
+This routine is called after {\tt reset} to finish initializing the
+terminal.  The {\it baudrate\/} parameter contains the terminal's baud
+rate (e.g., for 9600 baud, {\it baudrate\/} is simply 9600).  The {\it
+tabok} parameter is true (nonzero) if the original ``stty'' settings
+were such that tabs were sent directly to the terminal.
+
+If the terminal requires baud-rate-dependent padding, {\tt init} should
+compute the required delays and initialize the relevant cost factors
+(see below).  If the terminal does not require any padding whatsoever,
+the cost factors can either be initialized here or in the main terminal
+initialization routine ({\tt Trm\it X}).
+
+If the terminal has settable autowrap, wrapping should be turned off
+here.  Otherwise, the last column of the screen cannot be used, because
+\Emacs\ might try to write a character in the last column of the last
+line, which would scroll the top line of the screen away.  (If the
+terminal driver can restore the ``lost line'' then it should do so, to
+allow the last column to be used.  But beware of cursor positioning
+optimizations that are invalid after line wraps.)
+
+\p{cleanup ()}
+This routine should undo anything done by {\tt init}; e.g., turn
+autowrap back on or take the terminal out of ``full-screen'' mode.
+
+\p{wipeline ($h$, $n$)}
+This routine is called to erase to the end of the current line.  The
+$h$ parameter is true if and only if the highlight status for the
+current line is about to change (only complete lines are ever
+highlighted).  The $n$ parameter is provided for terminals which lack
+clear-to-end-of-line codes, and is the last position in the current
+line that contains a nonblank character.  All characters from the
+current cursor position to the end of the line (or the character in
+column $n$) should be erased.
+
+\p{wipescreen ()}
+This routine is never actually called from the display driver, but it
+should erase the entire screen and should normally be called from {\tt
+reset}.  The cursor should be left in the upper left corner, though
+\Emacs\ itself won't care.
+
+\p{delchars ($n$)}
+This routine is called to delete $n$ characters at the current cursor
+position.  The cursor position should not be changed after the
+characters are deleted.
+
+\p{writechars ({\it start}, {\it end\/}) char *{\it start}, *{\it end\/};}
+This routine should write to the terminal the characters beginning at
+{\tt *\it start} and up to and including {\tt *\it end}.  The
+characters should be inserted if the last call to {\tt INSmode} said
+so, and should overwrite otherwise.  The cursor should moved right
+$\hbox{\it end}-\hbox{\it start}+1$ columns.
+
+\p{window ($n$)}
+If the terminal supports ``windowed'' line insert and delete
+operations, this routine may be set up.  It will be called with the line
+number of the last line that should be allowed to participate in line
+insertion and deletion (1 being the topmost line on the screen).  The
+cursor position may change.
+
+\p{flash}
+If the terminal can flash the screen or provide an otherwise more
+attractive bell than that provided by printing an ASCII 7 (BEL), this
+routine should be set up to do so.  The cursor position should not
+change.
+
+\p{UpdateBegin ()}
+This routine, if set, is called by the display driver before changing
+the display.  This is used on terminals like the Sun{$^{\hbox{\fiverm
+TM}}$}, where it is helpful to remove the cursor before displaying
+text.
+
+\p{UpdateEnd ()}
+This routine, if set, is called by the display driver after finishing a
+display update.  This is used on terminals like the Sun, to restore the
+cursor.
+
+\p{ReSize ()}
+The {\tt ReSize} routine is, if set, called by the window manager
+before beginning to lay out and display a screen.  If the screen can
+change size, for example in windows on a Sun, this routine should
+decide whether it needs to resize the screen, and if so, call the
+external routine {\tt ChangeScreenSize~($l$,~$w$)} where $l$ is
+the new screen length and $w$ is the new width.  (Both parameters are
+integers.)  {\tt ChangeScreenSize} will rearrange the windows and fix
+{\tt tt.t\_length} and {\tt tt.t\_width} as appropriate.
+
+\grouphead Cost Factors
+
+Any operation on a terminal takes a certain amount of time.  In \Emacs,
+the time is measured in characters to be transmitted.  \Emacs\ needs to
+know how expensive the various operations are in order to compute the
+most optimal screen update sequence.  So for each the operations {\it
+insert line, delete line, insert character,} and {\it delete
+character}, the {\tt TrmControl} structure has an associated cost
+field.  (Insertion and deletion costs are computed the same way; as far
+as \Emacs\ is concerned, the only differences are the routines called
+to do the work and the names of the cost fields used in the
+computations.  Wherever it says ``insert'' below, the word ``delete''
+may be substituted.)
+
+Character insertion costs are computed as follows.  Assume that there
+is a constant overhead $k$ and a variable cost factor $f$.  The cost
+for an insertion (as far as \Emacs\ is concerned) is $n \cdot f + k$,
+where $n$ is the number of character being inserted.  So if a terminal
+requires no padding, and has an insert mode which is turned on (or off)
+by writing four characters, you should set $k = 4$ and $f = 0.0$.  Many
+terminals either require padding or have an escape sequence that
+inserts one empty character space (and thus must be sent for each
+character to be inserted); for these $f$ would be some positive value.
+If a terminal has an insert mode, but requires 5 milliseconds of
+padding per character inserted, then at 9600 baud $f$ would be $9600
+\cdot 5.0 / 10000.0$.  (This figure is arrived at as follows:  9600
+bits per second, times $5/1000$ seconds, divided by 10 bits per
+character.)  These last calculations show why the {\tt init} routine is
+given the terminal's baud rate:  it may be an integral part of the cost
+factors.
+
+The computations for line insert and delete factors are not as simple
+as those for characters.\footnote{$^1$}{In fact, when used properly, the
+line costs can represent the exact cost for almost any terminal, while
+the character costs cannot.  The reason for the dichotomy is twofold.
+First, the line costs are more important in determining the most
+optimal update.  Second, the basic algorithm used when computing the
+best sequence of line insertions and deletions is $O(n^2)$, and the
+computations used happen to fit into that algorithm fairly painlessly;
+the algorithm used to compute the ``best'' character I/D operations
+when updating a line is linear, and a table lookup is used.  To
+implement exact character costs would further reduce the speed with
+which \Emacs\ redraws the screen, and it is already slow enough.}
+Here is the formula that is used:
+
+$$\eqalignno{
+    \big[ n &\cdot ( k' + a \cdot p' ) \big] +
+    \big[            k  + a \cdot p    \big] ,\cr
+\noalign{\hbox{where}}
+    a &= L + 1 - l \rlap{\quad (but see below).}
+}$$
+
+Here, $L$ is the screen length ({\tt tt.t\_length}), $l$ is the current
+row ($1 \le l \le L$), $n$ is the number of lines being inserted, $k$
+is the basic insert overhead, $p$ is the padding requirement, $k'$ is
+the per-line insert overhead, and $p'$ is the per-line padding
+requirement.  The idea is that the padding requirements are based on
+the number of screen lines $a$ that are being moved (normally $L + 1 -
+l$ lines are {\it a\/}ffected) times some constant ($p$ or $p'$).  The
+two bracketed expressions represent the two typical kinds of terminals:
+those that can insert $n$ lines at once (most ANSI standard terminals
+can), and those that must insert one line repeatedly until $n$ lines
+have been inserted.  For an ANSI style terminal, $k'$ and $p'$ will
+both be 0, and $k$ and $p$ will contain the overhead and pad factors;
+for the other style, $k'$ and $p'$ will contain the overhead and pad
+factors, and $k$ and $p$ will be zero.\footnote{$^2$}{There exist
+terminals which do not fit either of these analogies.  The Heath/Zenith
+H19 is a particularly good (bad?\spacefactor=999) example.  In ANSI
+mode, the H19 needs only four characters to tell it to insert 9 lines,
+but it works internally by inserting one line 9 times.  However, the
+equation still works with $k$ set to 4 and $p'$ being about 100
+milliseconds.}
+
+If the terminal driver has a {\tt window} routine, the same formula is
+used, except $a$ becomes $w + 1 - l$, where $w$ is the current window
+size.  (In other words, the last line of the window is effectively the
+last line of the screen.)
+
+As with character insert and delete, the pad values should be converted
+from a number in milliseconds---or at least, usually in
+milliseconds!---to characters, by multiplying by the baud rate and
+dividing by 10000.0.  (Don't forget to do this in floating point!)
+Terminal manufacturures are usually reluctant to reveal just how slow
+their terminals really are; the pad values are, for the most part,
+derived by trial and error.
+
+\grouphead If You Don't Have Insertion and Deletion
+
+If the terminal doesn't have a particular feature, the overheads {\tt
+t\_ILov}, {\tt t\_DLov}, {\tt t\_ICov}, and {\tt t\_DCov}
+should be set to {\tt MissingFeature}.  This will ensure that
+\Emacs\ never tries to make use of that feature.
+
+\p{ILnpf}
+This is the $p'$ factor discussed above, for line insertion.  (The name
+stands for Insert Line N-times Pad Factor.)  Note that this is a {\tt
+double}, not an {\tt int}.
+
+\p{ILnov}
+This is the $k'$ factor discussed above, for line insertion.
+
+\p{ILpf}
+This is the $p$ factor discussed above, for line insertion.
+(Type is {\tt double}.)
+
+\p{ILov}
+This is the $k$ factor discussed above, for line insertion.
+
+\p{DLnpf}
+\dots and {\tt t\_DLnov}, {\tt t\_DLpf}, and {\tt t\_DLov} are the
+factors for line deletion.
+
+\p{ICmf}
+This is the $f$ factor discussed in the paragraph on character
+insertion.
+(Type is {\tt double}.)
+
+\p{ICov}
+This is the $k$ factor discussed in the paragraph on character
+insertion.
+
+\p{DCmf}
+\dots and {\tt t\_DCov} are the factors for character deletion.
+
+\p{length}
+This should be set to the number of lines on the terminal screen.  (If
+the number is variable, use the current value if known, or the
+``optimal'' value otherwise.)
+
+\p{width}
+This should be set to the number of columns on the terminal screen
+(minus one if autowrap from the last line will lose a line from the top
+of the screen).
+
+\p{needspaces}
+This should be set true (any nonzero value will do) if the terminal
+distinguishes spaces from unwritten screen locations when inserting
+text.  (This is true on the Concept 100, for example.)
+
+\p{padc}
+If the terminal needs a character other than NUL for padding (assuming
+that the terminal needs padding), {\tt t\_padc} should be changed to
+that character.  This {\tt char} variable defaults to ASCII NUL (0).
+
+\grouphead More on Padding
+
+In order that each terminal driver not have to duplicate the code in
+another, there is an external routine called {\tt pad} which should
+suffice for most applications.  This routine takes two arguments.  The
+first is a repeat value $n$, and should be an integer.  The second is
+the length of time, in microseconds, during which the terminal should
+be kept idle (aside from receiving {\tt t\_padc} padding characters).
+This should be a {\tt long}.  For example, after deleting 32
+characters, a terminal might invoke {\tt pad} with the parameters 32
+and 1000L, which would cause a delay of 32 milliseconds.  The second
+value is typically a constant (how long the terminal takes to do one
+operation), and the first is usually a variable (the number of
+operations performed).
+
+\grouphead Meta Key
+
+If the terminal has a meta key, it should be enabled and the external
+variable {\tt MetaFlag}---which is defined in the include file {\tt
+keyboard.h}---should be set.  (The meta-key-enabling should be in the
+{\tt reset} routine, if this is under program control.)  If {\tt
+MetaFlag} is not set, \Emacs\ will strip off incoming parity (meta)
+bits.  \Emacs\ never generates parity on output; the terminal driver
+must do this if it is required.
+
+\grouphead Getting Things Started
+
+Once the terminal driver is written, the display code must be told
+about it.  The table of terminal drivers is contained in the file {\tt
+Trm.c}; it should be relatively obvious how to add a terminal name to
+this file.  I recommend that case {\it not} be ignored for two
+character names (or even some three character names) as the termcap
+file has names that don't mix.  For example, termcap calls ``D5'' a
+Datamedia (VT100 lookalike) but ``d5'' a VT50.
+
+\grouphead Some Final Words
+
+You are now armed with enough information to write a terminal driver.
+It will probably help to read one or more of the existing drivers.  I
+would recommend that you look at {\tt TrmBG.c} first.  While the VT100
+is ``very standard,'' the driver itself can be confusing because the
+VT100 does not have line insert and delete, but can be made to perform
+windowed line I/D by using scrolling regions.  The H19 driver would be
+a good one to look at if you can ignore the odd values given to the
+insert and delete line costs.  Finally, if you're masochistic, look at
+{\tt TrmTERM.c} to find out how termcap is used within Emacs.
+

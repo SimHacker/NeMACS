@@ -1,0 +1,20 @@
+: "This program is made so that a person can test Indent"
+# NOTE: This program should only be called in the directory of
+# the program you are testing.  Otherwise, it won't find
+# .h files, and things which are not different will be marked
+# as such.
+
+if [ $# = 0 ]
+	then echo "usage: tester file"
+	     exit 1
+fi
+
+for i in `cat instruct`
+do
+	ficomp $i $1
+done
+
+mv /tmp/T_RES* /tmp/$1.res
+rm /tmp/T_*
+
+

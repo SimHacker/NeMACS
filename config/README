@@ -1,0 +1,184 @@
+Emacs configuration utilities
+
+This directory contains scripts that configure the Emacs sources for different
+machines, systems, and configurations.  It is intended to be used by the
+install script supplied in the distribution root directory.
+
+Many of the files in this directory edit the Emacs source files to configure
+some parameter in them.  You can invoke any of these files directly; it will
+edit the source files immediately.  Files will not be modified unless they
+actually change as a result of the editing; if you change the same parameter
+twice in the same way, nothing will happen the second time.  When invoked by
+the config.sh script, however, these parameter-editing scripts save their
+editing commands in a file, which is then applied to the source files all at
+once.  This avoids unnecessary modifications to the source files by scripts
+that undo things that previous ones have done.
+
+The config.sh script modifies the Emacs sources as necessary to configure it
+for the current system and then according to the user/site preference
+settings.  The system-dependent parameters are derived automatically by
+examining the current system.  The user/site preferences are taken from the
+file Settings, or are given wired defaults if there is no Settings file.  (See
+settings.sh for how the settings are derived.)  The interview.sh script may be
+used to generate a Settings file based on the answers to questions it asks
+about how the user would like Emacs to be configured.
+
+======================================================================
+Below is a list of the files found in this directory.
+----------------------------------------------------------------------
+
+Settings		holds the settings that will be used to configure the
+			Emacs sources.  This is automatically set by the
+			interview.sh program, based on the responses to its
+			questions.
+
+The following make settings to particular options in the Emacs sources.  These
+options are user or site preferences:
+
+BINDIR.sh		specify where generally useful binaries will go
+LIBDIR.sh		specify where Emacs-specific utilities will go
+MANDIR.sh		specify where Emacs man pages will go
+BINMOVE.sh		specify the command used to install binaries
+LIBMOVE.sh		specify the command used to install libraries
+INSTALLMACH.sh		specify whether to install machine-specific files
+
+ASYNCPROC.sh		enable or disable asynchronous processes
+ASYNCSIGCHLD.sh		asynchronous processes will use SIGCHLD if TRUE
+BSDDIR.sh		set TRUE if machine has bsd directory structure
+CFLAGSOPT.sh		gives the flag that turns on optimization
+CHANGEFONT.sh		compile code to allow font to be changed on the fly
+COLOR.sh		to support multiple colors
+DOPRNT.sh		???
+DUMPABLE.sh		enable or disable dumpable Emacs (unsupported)
+ECHOKEYS.sh		echo input keystrokes
+EFFECTS.sh		???
+EIPC.sh			enable or disable services to foreign processes
+EMACSNAME.sh		takes the name of the executable emacs image
+FCNTL.sh		???
+FDSET.sh		???
+FRAMEMGR.sh		provide functions for managing multiple display frames
+GENDRIVER.sh		use generic terminal driver (termcap/terminfo)
+GENERATE.sh		generates MLisp code equivalent to typed keystrokes
+GUARDLINES.sh		to enable guarded lines (lines that resist trespass)
+INTRKEY.sh		set TRUE for key interrupt support
+INVISLINES.sh		enable invisible lines (lines that are not displayed)
+IRISDRIVER.sh		configure Emacs to use Mex bitmap driver
+KILLPG.sh		set TRUE if killpg(2) system call exists
+LDFLAGS.sh		the flags used to link Emacs (the "final" cc command)
+LINENUMBERS.sh		set TRUE to maintain line number display 
+MAXFONTS.sh		set to maximum number of fonts per terminal
+MAXFRAMES.sh		set to maximum number of frames per terminal
+MAXTERMS.sh		set to max number of terminals per session
+MAXTTCOLS.sh		change amount subtracted from MaxDspColumns in DspTrm.c
+MAXTTLINES.sh		change amount subtracted from MaxDspLines in DspTrm.c
+MEMCHK.sh		is set TRUE, enables full malloc checking
+MEMLOG.sh		turn malloc logging on (if TRUE) or off (if FALSE)
+MEMSTATS.sh		enable or disable memory usage stats collection
+MINTTCOLS.sh		set variable MINTTCOLS to numerical parameter
+MINTTLINES.sh		set variable MINTTLINES to numerical parameter
+MLISPARRAYS.sh		if TRUE handle arrays as MLisp primitive data types.
+MORSE.sh		if TRUE, compile commands for sending morse code.
+MOUSE.sh		if TRUE, compile procedures to support mice
+NAMEDPIPE.sh		set TRUE if system has Named Pipes
+PIPE.sh			force use of pipes for async process communication
+PSDRIVER.sh		configure Emacs to use PostScript (NeWS) driver
+PUTENV.sh		if system does not have PUTENV, include Emacs version
+PTY.sh			force use of ptys for async process communication
+RENDERBYTE.sh		experimental feature
+ROOTDIR.sh		sets the value of $ROOTDIR in Makefile and config.c
+SELECT.sh		set TRUE if system has the select(2) system call
+SMALL.sh		produce the smallest Emacs possible
+SMALLSCREEN.sh		allow for screens up to 135 columns x 34 rows
+SUNDRIVER.sh		configure Emacs to use SunView/SunWindows driver
+SYMLINKS.sh		set TRUE if system supports symbolic links
+SYNCSIGCHLD.sh		if TRUE, synchronous processes rely on SIGCHLD signal
+TILDES.sh		set TRUE to display tildes on non-lines 
+USESTDIN.sh		use stdin for keyboard; disallows async processes
+VISITREV.sh		set TRUE to visit files in the reverse order 
+XDRIVER.sh		configure Emacs to use X windows driver
+
+doln			utility ???
+linktree		utility	???
+newtrmdesc		list of pairs of terminal types and terminal drivers
+
+The following are machine-specific; the user generally doesn't have a choice
+about them.
+
+MACHINE.sh		configure Emacs to set the machine name in config.h
+FUNCPEQCHARP.sh		specify whether func ptrs are same size as char ptrs
+NEWMALLOC.sh		use power-of-two malloc instead of system's one
+RANLIB.sh		run ranlib(1) on libraries when compiling Emacs
+CFLAGSALL.sh		apply given cc(1) flags to all modules when compiling
+TERMINFO.sh		use terminfo rather than termcap
+
+
+The machxxx, procxxx, and sysxxx files are the "sniffer" scripts that
+examine the system to determine its type, and invoke the proper
+system-specific scripts and edit the sources directly to configure for that
+particular system.  Some scripts accept a -f flag argument to force them to
+perform their configuration modifications even if they don't think they are
+really on the particular machine/system; this is useful if the test they use
+fails to identify the system properly.
+
+mach3b.sh		3b series processor
+machcrds.sh		Charles River Data Systems UNOS 8.0
+machcray.sh		Cray SuperComputer
+machapollo.sh		the Apollo Workstation
+machhp9k3.sh		Hewlett-Packard 9000 series 300 HPUX
+machhp9k5.sh		Hewlett-Packard 9000 series 500 HPUX
+machi386.sh		Intel 80386 Series processor
+machibmrt.sh		IBM RT-PC running AIX or 4.2bsd
+machip32.sh		InterPro32
+machiris.sh		Silicon Graphics Iris
+machmc500.sh		Masscomp
+machntdv1.sh		Northen Telecom DV 1
+machncr.sh		NCR Tower
+machpyr.sh		Pyramid
+machstride.sh		Stride
+machsun.sh		Sun Microsystems workstation
+machusft50.sh		Unisoft System V 5.0
+machusft52.sh		Unisoft System V 5.2
+machxnx86.sh		Microsoft Xenix
+
+Macintosh.sh		configure EMACS for a Macintosh (configure on UNIX)
+
+proc286.sh		Intel 80286 processor
+proc32k.sh		Nat.  Semi.  32000 processor
+proc386.sh		Intel 80386 series processor
+proc68k.sh		68000 processor
+procSPARC.sh		Sun SPARC chip
+procvax.sh		vax processor
+procMIPS.sh		MIPS processor
+
+sco.sh			customize Emacs for SCO Xenix (obsolete)
+sys41.sh		generic bsd 4.1 (obsolete)
+sys42.sh		generic 4.2
+sysv.sh			generic System V
+
+
+These are utilities that are part of the configuration and installation
+procedure.  You shouldn't have to invoke these yourself.
+
+autoconfig.sh		configure Emacs automatically on Unix
+config.sh		configure Emacs according to parameter settings
+
+addcmacs.sh		addon product installation (cmacs only)
+addviplus.sh		addon product installation (viplus only)
+addadamacs.sh		addon product installation (adamacs only)
+applyedit.sh		apply the editor commands saved by editor.sh
+
+canlink.sh		determine if links (ln) can be made.
+confirm.sh		ask the user a question, return TRUE or FALSE.
+distperm.sh		change permissions and ownership in distribution
+editor.sh		save ed commands for later processing by applyedit.sh
+getline.sh		read a line from the user with default
+interview.sh		build config parameters from user responses
+prompt.sh		print a prompt without newline
+settings.sh		make default config parameter setting
+sniffcpp.sh		returns TRUE if cpp predefines as 1 the given symbol
+
+The following are reserved.
+
+CF.ed
+CF.edlin
+

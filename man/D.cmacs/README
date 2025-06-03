@@ -1,0 +1,11 @@
+This is the directory containing the latest version of the C-macs User's
+Guide.
+
+>>>TO ADD A MENU CHOICE<<<
+
+Enter the appropriate function definition in the appropriate chapter,
+and list it in the Command Summary at the end of the chapter (make
+sure to mark it with an asterisk to show that it is a menu choice).
+Enter it in the menu summary in Appendix E.
+
+

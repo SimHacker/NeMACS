@@ -1,0 +1,15 @@
+db=$1
+entry=$2
+refman=$man/D.refman
+fulldb=$refman/db/$db
+tmpl=$refman/$db.tmpl
+
+cd $man
+if fe $fulldb $entry $tmpl
+   then true
+   else if [ ! -f $tmpl ]
+	    then echo "Generating $tmpl from $refman/T.$db"
+		 cd $refman; make $db.tmpl
+	fi
+fi | more
+

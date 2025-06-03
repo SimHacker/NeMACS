@@ -1,0 +1,6 @@
+ed /usr/suntool/src/emacstool.c << OOOF
+/emacstool_main/
+s;em.*_;/* & */;
+w /usr/suntool/src/emacstool.c
+q
+OOOF

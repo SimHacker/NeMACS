@@ -1,0 +1,5 @@
+
+The directory name that you give as the answer to this question will be the
+directory that Emacs will store its library files.  Usually, Emacs libraries
+are kept in the directory /usr/local/lib but you can specify another location.
+

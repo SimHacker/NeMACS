@@ -1,0 +1,70 @@
+This directory contains facilities for processes to send things to an Emacs
+session; they need not be children of that Emacs.  There are two different
+schemes here, neither of which has been tested.
+
+Some example programs are included to demonstrate how to write EIPC client
+programs.
+
+    rawexample.c	a very simple example of the lowest layer of EIPC
+    svcexample.c	an example of a client that uses the service layer
+
+Other examples are the utility programs supplied with Emacs that use the EIPC
+service facility:
+
+    D.helpers/emacsedit.c   asks Emacs session to edit a file
+    D.helpers/eipccat.c	    passes data between stdin/stdout and an Emacs
+
+
+Most EIPC clients use the high-level service interface implemented in
+service.c.  This is the layer which routes requests from remote clients to the
+proper handler within the Emacs session.  See the file maclib/eipc.ml for more
+information on the service protocol.  The emacsedit utility supplied with
+Emacs in src/D.helpers/emacsedit.c is a simple example of a program that uses
+the service facility.
+
+    service.c	    Implements the client side of the EIPC service layer
+
+
+EIPC may be implemented using any of several mechanisms.  The filename prefix
+identifies the EIPC mechanism that the file is part of:
+
+    bsd		Any of the berkeley protocols	(bsd 4.[23])
+    pipe	Named pipes			(System V)
+    mpx		mpx files			(V7, bsd 4.1)
+
+For each of these mechanisms, the library provides both an Emacs-side
+interface (linked into Emacs) and a client-side interface (linked into the
+client program that wants to talk to Emacs sessions).  The main client-side
+module has the suffix "Client".  The main Emacs-side module has the suffix
+"Emacs".
+
+Modules internal to an EIPC family share the distinctive prefix but have
+all-lowercase suffixes other than those given above.
+
+The "Client side" modules initiate EIPC connections by issuing a connection
+request to some session that is listening for one.
+
+    bsdClient.c		client side using Berkeley networking
+    pipeClient.c	client side using named pipes (System V)
+    mpxClient.c		client side using MPX files (V7, 4.1bsd)
+
+The "Emacs side" modules listen for EIPC connections.  They are linked into
+the Emacs image and become active when the session becomes available for
+remote connections.
+
+    bsdEmacs.c		Emacs side using Berkeley networking
+    pipeEmacs.c		Emacs side using named pipes (System V)
+    mpxEmacs.c		Emacs side using MPX files (V7, 4.1bsd)
+
+The following are internally used by the bsd (Berkeley) protocol modules:
+
+    bsdTcpAddr.c	TCP address functions shared by client and listener
+    bsdTcpListener.c	TCP listener socket functions
+
+The following are not presently used.
+
+    eipcchan.c		the BSD EIPC session nameserver by Glenn Skinner
+    eipcconnect.c	    "
+    eipcserver.c	    "
+
+

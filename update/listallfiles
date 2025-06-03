@@ -1,0 +1,11 @@
+: "listallfiles	     generate list of files below current directory"
+# Requires no arguments.  Assumes cwd is just below top-level directory.
+direxcept='/src\.|/minisrc|/local/'
+ls=/bin/ls
+lsflags=-ldo
+cd ..
+list=`find . -type d -print|egrep -v "$direxcept"`
+for i in $list
+    do $ls $lsflags $i/*
+    done | egrep -v '^[d]|\.mo$|\.BKP$|\.CKP$'
+

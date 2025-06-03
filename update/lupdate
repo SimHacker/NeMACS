@@ -1,0 +1,20 @@
+: "lupdate	updates emacs distribution on remote machine"
+#
+# usage: lupdate machine
+
+uup=/usr/spool/uucppublic	# directory where udpates are created
+upd=/usr/emacs/master/update	# dist directory on remote machine
+MACHINE=$1
+UPDATE=$MACHINE-`date|awk '{print $3$2}'`
+UPDATEFILE=$uup/$UPDATE.tar.Z
+TIMESTAMP=`rsh $MACHINE \
+		    'cd /usr/emacs/master/update;/bin/ls -t list-*|head -1'`
+
+echo "updating $MACHINE from timestamp file $TIMESTAMP"
+./mkupdate $TIMESTAMP $UPDATE
+
+echo "copying $UPDATEFILE to ${MACHINE}:$UPDATEFILE"
+rcp $UPDATEFILE ${MACHINE}:$UPDATEFILE && rm $UPDATEFILE
+
+echo "installing update $UPDATE on $MACHINE"
+rsh $MACHINE "cd $upd; ./instupdate $UPDATE && rm $UPDATEFILE"

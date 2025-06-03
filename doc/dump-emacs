@@ -1,0 +1,43 @@
+This file describes the dump-emacs facility for creating executable images
+of running Emacs sessions.  For some general notes on reducing the time it
+takes Emacs to start up, see the file doc/startup-time.
+
+The dump-emacs facility isn't officially supported because it depends on some
+non-standard properties of various Unix implementations.  It usually doesn't
+help to speed startup much anyway because the larger dumped image takes longer
+to page in -- see the file doc/startup-time for more information.  It is
+supplied because it may be useful to some people for building specialized
+applications on specific machines where it does work.  dump-emacs is known to
+work on 4.[23] Vaxes Pyramids, and Sun Unix 2.n and 3.n, except that the Sun
+bitmap driver cannot yet be used in a dumped Emacs because the SunWindows
+library apparently doesn't like being dumped and reanimated.
+
+The steps to create a dumped image are:
+
+    1) cd /usr/emacs/src    (or whereever you keep the distribution)
+    2) make temacs
+    3) ./temacs -d
+    4) load any libraries, etc. that you want to be in the dumped image
+	(the fewer the better, preferably none)
+    5) ESC-x dump-emacs
+    6) ^C (i.e., exit-emacs)
+    7) mv dmacs /usr/local/bin	(or whereever you want to run it)
+
+The -d command-line option tells Emacs that it is being prepared for
+dumping, and that it should not do certain things that are undesirable for
+a dumped Emacs to have done.  For instance, -d inhibits the loading of
+$TERM.ml and the user's profile.
+
+The dump-emacs command creates a file called 'dmacs' in the current
+directory which is an image of the Emacs in which it was executed.  It
+assumes that the session in which it is executing was run from the file
+'temacs' in the current directory.
+
+When you execute dmacs, you will find yourself in an Emacs with the same
+environment as the session from which it was dumped.  This includes all
+buffers and their contents and associated files, MLisp functions and
+variables, loaded libraries, and most other things that you would expect.
+When it is re-animated, the dumped image does not load Globalpro (since it
+effectively already has it built-in) but it does load the terminal-specific
+file and the user's profile.
+

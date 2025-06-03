@@ -1,0 +1,16 @@
+: 'find configuration parameters in Emacs sources'
+: 'a stopgap until the autoconfiguration mechanism is in place'
+
+files="D.unix/*.[ch] *.[ch] Makefile"
+confstart="+++ CONFIG +++"
+confend="--- CONFIG ---"
+confre="[-+] CONFIG"	    # an re that matches either confstart or confend
+
+for i in `fgrep -l "$confstart" $files`
+    do	echo '========================================================='
+	echo $i
+	echo '---------------------------------------------------------'
+	sed -n "/$confstart/,/$confend/p" $i |grep -v "$confre"
+	echo
+    done
+

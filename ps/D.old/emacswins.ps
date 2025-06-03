@@ -1,0 +1,148 @@
+%! emacswins.ps	    window classes used by Emacs
+%
+%		Copyright (c) 1988 UniPress Software, Inc.
+% 
+% Mac-style windows
+%   documentProc    title bar, space for scrollbars, grow area
+%		    optional go-away region and/or zoom region
+%   noGrowDocProc   title bar, no scrollbars nor grow area
+%		    optional go-away region and/or zoom region
+%   rDocProc	    solid black title bar with white lettering, rounded
+%		    corners
+%   dBoxProc	    thick inside border inset from thin outside border
+%   plainDBox	    thin single border
+%   altDBoxProc	    thin single border, shadow to lower right
+
+%----------------------------------------------------------------------
+% Bordered subclasses of LiteWindow
+% 
+% This is just like LiteWindow except that the frame and frame controls are
+% drawn differently, and different interests are expressed.
+%----------------------------------------------------------------------
+
+%   documentProc    title bar, space for scrollbars, grow area
+%		    optional go-away region and/or zoom region
+
+/documentProc	LiteWindow
+dictbegin
+dictend
+classbegin
+
+    /BorderThickness	4 def
+    /BorderLeft		6 def
+    /BorderBottom	6 def
+    /BorderRight	6 def
+    /BorderTop		18 def
+    /FrameFont		/Times-Bold findfont 15 scalefont def
+classend def
+
+
+%   noGrowDocProc   title bar, no scrollbars nor grow area
+%		    optional go-away region and/or zoom region
+
+/noGrowDocProc	LiteWindow  def	    % stub for now...
+
+%   rDocProc	    solid black title bar with white lettering, rounded
+%		    corners
+
+/noGrowDocProc	LiteWindow  def	    % stub for now...
+
+%----------------------------------------------------------------------
+% Borderless subclass of LiteWindow
+% 
+% This is just like LiteWindow except it has a narrow border with no frame
+% controls or frame label.
+%----------------------------------------------------------------------
+
+%   dBoxProc	    thick inside border inset from thin outside border
+% 
+% NOTE:  the implementation below draws the thick border on the outside rather
+% than the inside
+
+/dBoxProc LiteWindow
+dictbegin
+    /Prompt null def
+dictend
+classbegin
+
+    % Outer border is BorderThickness pixels wide, painted solid
+    % FrameBorderColor.
+    % Inner border is one pixel wide, inset from *outer* edge of outer border
+    % (i.e., the frame boundary) by BorderLeft, etc. pixels.
+    % 
+    /BorderThickness	4 def
+    /BorderLeft		7 def
+    /BorderBottom	7 def
+    /BorderRight	7 def
+    /BorderTop		7 def
+
+    /CreateFrameControls nullproc def
+    /MoveFrameControls nullproc def
+    /PaintFrameControls nullproc def
+    /PaintFrameLabel nullproc def
+    /PaintFocus nullproc def
+    /CreateFrameInterests { % - => - (Create frame control interests)
+        FrameInterests begin
+	    /FrameTopEvent
+	        PointButton /totop
+	        DownTransition FrameCanvas eventmgrinterest def
+	    /FrameMoveEvent
+	        AdjustButton /slide
+	        DownTransition FrameCanvas eventmgrinterest def
+	    /FrameMenuEvent
+		MenuButton {/popup FrameMenu send}
+	        DownTransition FrameCanvas eventmgrinterest def
+	    /FrameDamageEvent
+		/Damaged /FixFrame
+		null FrameCanvas eventmgrinterest def
+	    /FrameEnterEvent
+		/EnterEvent /EnterFrame
+		[0 2] FrameCanvas eventmgrinterest def
+	    /FrameExitEvent
+		/ExitEvent /ExitFrame
+		[0 2] FrameCanvas eventmgrinterest def
+	    /FrameDoItEvent
+		/DoItEvent {gsave /ClientData get cvx exec grestore}
+		/Window null eventmgrinterest def
+	    /FrameIconicFcnKeyEvent
+		/WindowFunction /flipiconic
+		/FlipIconic FrameCanvas eventmgrinterest def
+	    /FrameFrontFcnKeyEvent
+		/WindowFunction /totop
+		/FlipFront FrameCanvas eventmgrinterest def
+        end
+    } def
+
+    /PaintFrameBorder {
+	FrameFillColor fillcanvas
+	FrameBorderColor setshade
+	BorderThickness clippath pathbbox rectframe eofill
+
+	BorderLeft .5 sub BorderBottom .5 sub
+	FrameWidth BorderLeft BorderRight add sub 1 add
+	FrameHeight BorderBottom BorderTop add sub 1 add
+	rectpath stroke
+    } def
+    /PaintFrame {
+	PaintFrameBorder
+    } def
+
+classend def
+
+%   plainDBox	    thin single border
+%   
+/plainDBox	dBoxProc def
+
+
+%   altDBoxProc	    thin single border, shadow to lower right
+%   
+/altDBoxProc	dBoxProc def
+
+%----------------------------------------------------------------------
+% Now assign "logical names" to the actual window styles defined above.
+% Clients refer to the window classes by these names, so they can be easily
+% shuffled.  You can quickly make alerts be presented in altDBoxProc style
+% windows, etc., just by changing the definition below.
+% 
+/AlertBox   dBoxProc	    def
+/DocWin	    documentProc    def

@@ -1,0 +1,2876 @@
+The material in this database is copyright 1987 by Unipress Software, Inc.
+int	abort() Generate a fault.
+
+Abort executes an instruction which is illegal in user mode.  It
+causes an IOT signal to be sent to the process.  This signal normally
+causes termination with a core dump.  The core dump can be used for
+debugging.  If SIGIOT is caught or ignored, however, the value
+returned by abort is that of the kill system call.
+
+Abort does not flush the standard I/O buffers.
+int	atoi(nptr) char *nptr;
+Converts the string pointed to by nptr to an integer.
+
+Atoi converts the string pointed to by nptr to an integer.  The first
+unrecognized character ends the string.
+
+Atoi recognizes an optional string of white-space characters, then an
+optional sign, and a string of digits.
+
+Overflow conditions are ignored.
+
+SEE ALSO
+atof
+atol
+long	atol(nptr) char *nptr;
+Converts the string pointed to by nptr to a long integer.
+
+Atol converts the string pointed to by nptr to a long integer value.
+The first unrecognized character ends the string.
+
+Atol recognizes an optional string of white-space characters, then an
+optional sign, and a string of digits.
+
+Overflow conditions are ignored.
+
+SEE ALSO
+atof
+atoi
+char	*crypt(key, salt) char *key, *salt;
+Password encryption routine.
+
+Crypt is a password encryption routine based on the NBS Data
+Encryption Standard (DES).
+
+key	user's typed password
+salt	2-character string chosen from the set [a-zA-Z0-9./].
+	The string is used to perturb the DES algorithm, after which
+	the password is used as the key to encrypt repeatedly a
+	constant string.
+
+Crypt returns the encrypted password, the first two characters of
+which are the salt itself.  The return value points to static data
+which is overwritten by each call.
+void	setkey(key) char *key;
+Provides primitive access to the NBS Data Encryption Standard algorithm.
+
+key	character array of length 64 containing only characters with
+	numerical value 0 or 1.
+
+The key is divided into groups of 8; the low order bit in each group
+is ignored, leaving a 56 bit key which is set into the machine.  This
+key will then be used by the NBD DES algorithm for encryption/decryption
+by the function encrypt.
+void	encrypt(block, edflag) char *block; int Edflag;
+Argument array "block" is encrypted (edflag=0) or decrypted (edflag!=0).
+
+block	character array of length 64 containing only characters with 
+	numerical values of 0 or 1.
+
+The array block is modified in place, producing a similar array
+representing the bits of the argument after having been subjected to
+the NBS Data Encryption Standard algorithm using the key set by the
+function setkey.
+char	*ecvt(val, ndig, decpt, sign) double val; int ndig, *decpt, *sign;
+Converts val to string of ndig ASCII digits, returns pointer to the string.
+
+The low order bit of the value is rounded.  The position of the
+decimal point relative to the beginning of the string is stored in
+the location pointed to by the argument decpt.  If this value is
+negative, the decimal point is to the left of the returned digits.
+If the result is negative, the value pointed to by sign will be
+non-zero.
+
+The return value points to static data, which is overwritten with
+each call.
+
+SEE ALSO
+fcvt
+gcvt
+char	*fcvt(val, ndig, decpt, sign) double val; int ndig, *decpt, *sign;
+Converts val to string of ndig ASCII digits rounded for Fortran F-format.
+
+Fcvt rounds the correct digit for Fortran F-Format output of the
+number of digits specified by ndig.  The position of the
+decimal point relative to the beginning of the string is stored in
+the location pointed to by the argument decpt.  If this value is
+negative, the decimal point is to the left of the returned digits.
+If the result is negative, the value pointed to by sign will be
+non-zero.
+
+The return value points to static data, which is overwritten with
+each call.
+
+SEE ALSO
+ecvt
+gcvt
+char	*gcvt(value, ndigit, buf) double val; int ndigit; char *buf;
+Converts val to null-terminated string of ndigit ASCII digits stored in buf.
+
+Gcvt returns a pointer to buf.  It attempts to produce ndigit
+significant digits in Fortran F-format if possible, otherwise it
+produces E format, ready for printing.  Trailing zeros may be 
+surpressed.  The position of the decimal point relative to the beginning
+of the string is stored in the location pointed to by the argument decpt.  
+If this value is negative, the decimal point is to the left of the returned 
+digits.  If the result is negative, the value pointed to by sign will be
+non-zero.
+
+The return value points to static data, which is overwritten with
+each call.
+
+SEE ALSO
+fcvt
+ecvt
+void	exit(status) int status;
+Terminates a process after performing cleanup.
+
+void	_exit(status) int status;
+Terminates a process without performing any cleanup.
+
+char	*getenv(name) char *name;
+Returns a pointer to the value of the environment variable "name", if set.
+
+struct group	*getgrent()
+Reads next entry from group file /etc/group; stores info in group structure.
+#include <grp.h>
+
+Getgrent returns a pointer to a group structure with the following form:
+    struct  group {
+	    char    *gr_name;	/* name of the group */
+	    char    *gr_passwd;	/* encrypted group password */
+	    int	    gr_id;	/* numerical group ID */
+	    char    **gr_mem;	/* vector of pointers to member names */
+    };
+
+A NULL pointer is returned on EOF or error.  The return value points
+to static data which is overwritten by each call.
+struct group	*getgrgid(gid) int gid;
+Searches in file /etc/group for entry with matching gid field.
+#include <grp.h>
+
+If an entry with a matching gid field is found, getgrgid returns a
+pointer to the group structure containing the entry.  The structure
+has the following form:
+
+    struct  group {
+	    char    *gr_name;	/* name of the group */
+	    char    *gr_passwd;	/* encrypted group password */
+	    int	    gr_id;	/* numerical group ID */
+	    char    **gr_mem;	/* vector of pointers to member names */
+    };
+
+A NULL pointer is returned on EOF or error.  The return value points
+to static data which is overwritten with each call.
+struct group	*getgrnam(name) char *name;
+Searches in file /etc/group for entry with matching name field.
+#include <grp.h>
+
+If an entry with a matching name field is found, getgrgid returns a
+pointer to the group structure containing the entry.  The structure
+has the following form:
+
+    struct  group {
+	    char    *gr_name;	/* name of the group */
+	    char    *gr_passwd;	/* encrypted group password */
+	    int	    gr_id;	/* numerical group ID */
+	    char    **gr_mem;	/* vector of pointers to member names */
+    };
+
+A NULL pointer is returned on EOF or error.  The return value points
+to static data which is overwritten by each call.
+void	setgrent()
+Rewinds the group file, /etc/group.
+#include <grp.h>
+
+void	endgrent()
+Closes the group file, /etc/group.
+#include <grp.h>
+
+char	*getlogin();
+Returns a pointer to the login name as found in /etc/utmp.
+
+If getlogin is called within a process that is not attached to a
+terminal, it returns a NULL pointer.  The return value points to
+static data which is overwritten with each call.  If the login name
+is not found, NULL is returned.
+int	getopt(argc, argv, optstring) int argc; char **argv, *optstring;
+extern char *optarg; extern int optind;
+Returns the next option letter in argv that matches a letter in optstring.
+
+optstring   String of recognized option letters.  A letter followed by a 
+	    colon indicates the option is expected to have an argument 
+	    which may or may not be separated from it by whitespace.
+
+If an option has an argument, getopt will set the external variable 
+optarg to point to it.  Getopt sets the external variable optind to
+the argv index of the next argument to be processed.  Before the
+first call to getopt, optind will have been initialized to 0.
+
+When all options have been processed (up to the first non-option
+argument), getopt returns EOF.  The special option -- may also be used
+to delimit the end of the options; EOF is returned and -- is skipped.
+int	getpw(uid, buf) int uid; char *buf;
+Searches password file for uid; if found, the line is copied to buf.
+
+Note:  Getpw is obsoleted by the getpwent routine.
+SEE ALSO
+getpwent
+int	setpwent();
+Rewinds the password file, /etc/passwd, to the beginning.
+#include <pwd.h>
+
+SEE ALSO
+getpwent
+getpwuid
+getpwnam
+endpwent
+int	endpwent();
+Closes the password file, /etc/passwd.
+#include <pwd.h>
+
+SEE ALSO
+getpwent
+getpwuid
+getpwnam
+setpwent
+char	*mktemp(template) char *template;
+Replaces contents of template (containing 6 trailing X's) with unique filename.
+
+Mktemp replaces the contents of template, which should look like a
+filename with six trailing X's, with a unique filename.  It returns
+the address of template.  The six X's will be replaced by a unique
+letter and the current process ID.
+
+Note that because mktemp actually changes it, you cannot use the same 
+template string more than once.  A new template string is needed for each
+unique file name desired.  It is also not advisable to use the same 
+root template for multiple invocations of mktemp.
+void	monitor(lpc, hpc, buf, bufsz, nfunc) 
+int (*lpc)(), (*hpc)(); short *buf; int bufsz, nfunc;
+Prepares an execution profile.  See the monitor(3C) entry in your manual.
+
+int	nlist(filename, nl) char *filename; struct nlist *nl[];
+Selectively extracts values from name list of specified executable file.
+#include <a.out.h>
+
+ nl	   Pointer to an array of nlist structures containing names,
+           types, and values.  The list is terminated by an entry with a
+	   NULL name field.
+ filename  The name of an executable file.
+
+Each variable name in the nlist array is looked up in the name table
+of the specified file.  If found, the type and value of the name are
+inserted into the next two fields of the nlist structure, otherwise,
+0 is inserted.
+
+All type entries are set to 0 if the specified file cannot be read,
+or does not contain a valid name list.
+
+Nlist returns 0 upon successful completion, -1 otherwise.
+void	perror(s) char *s; 
+extern int errno; extern char *sys_errlist[]; extern int sys_nerr;
+Writes message on stderr, prepended by string s, describing most recent error.
+
+The message consists of the string s, followed by a colon and a
+space, the message describing the last error encountered during a
+call to the system from a C program, and a newline.  The argument
+string should contain the name of the program that incurred the
+error.  The error number is taken from the external variable errno.
+
+A vector of message strings, sys_errlist, is provided to simplify
+formatting of messages.  The variable errno may be used as an index
+into this array to get the message string without the newline.
+Sys_nerr is the number of messages provided for in the array.
+	openpl( )
+Graphics interface subroutine - Opens the graphic output device for writing.
+See the plot(4) entry in your users manual.
+
+	erase( )
+Graphics interface subroutine - see the plot(4) entry in your manual.
+
+	label(s) char *s;
+Graphics interface subroutine - see the plot(4) entry in your manual.
+
+	line(x1, y1, x2, y2) int x1, y1, x2, y2;
+Graphics interface subroutine - see the plot(4) entry in your manual.
+
+	circle(x, y, r) int x, y, r;
+Graphics interface subroutine - draws circle of radius r, center (x,y).
+See the plot(4) entry in your manual.
+
+	arc(x, y, x0, y0, x1, y1) int x, y, x0, y0, x1, y1;
+Graphics interface subroutine - draws arc of circle with center (x,y),
+between points (x0, y0) and (x1, y1).
+See the plot(4) entry in your manual.
+
+	move(x, y) int x, y;
+Graphics interface subroutine - see the plot(4) entry in your manual.
+
+	cont(x, y) int x, y;
+Graphics interface subroutine - see the plot(4) entry in your manual.
+
+	point(x, y) int x, y;
+Graphics interface subroutine - see the plot(4) entry in your manual.
+
+	linemod(s) char *s;
+Graphics interface subroutine - see the plot(4) entry in your manual.
+
+	space(x0, y0, x1, y1) int x0, y0, x1, y1;
+Graphics interface subroutine - must be used first - declares space needed.
+See the plot(4) entry in your manual.
+
+	closepl( )
+Graphics interface subroutine - flushes the output.
+See the plot(4) entry in your manual.
+
+FILE	*popen(cmd, type) char *cmd, type;
+Creates a pipe between the calling program and the shell command 'cmd'.
+#include <stdio.h>
+
+ cmd	A null terminated string containing a shell command line.
+ type	A null terminated string containing an I/O mode:
+	"w" for writing, "r" for reading.
+
+A pipe is created between the calling process and the command to be
+executed, returning a stream pointer that can be used to write to the
+standard input of the command ("w"), or read from the standard output
+("r").  A stream opened with popen should be closed with pclose.
+
+Popen always calls sh, never csh.
+
+Popen returns a NULL pointer if files or processes cannot be created,
+or the shell process cannot be accessed. 
+
+Processes using buffered I/O may cause problems.
+
+SEE ALSO
+pclose
+int	pclose(stream) FILE *stream;
+Closes an open stream created by the function popen.
+#include <stdio.h>
+
+Pclose waits for the associated process to terminate and returns the
+exit status of the command.  Pclose returns -1 if the stream is not 
+associated with a "popen-ed" command.
+
+SEE ALSO
+popen
+void	setbuf(stream, buf) FILE *stream; char buf[BUFSIZ];
+Assigns a buffer to an open, but as yet unaccessed, stream.
+#include <stdio.h>
+
+The character array buf is used instead of an automatically allocated
+buffer.  If the value of buf is NULL, input/output will be unbuffered.
+The constant BUFSIZ is defined in the header file, <stdio.h>.
+int	setjmp(env) jmp_buf env;
+Saves stack enviroment in env in preparation for a call to longjmp.
+#include <setjmp.h>
+
+Setjmp and its companion function longjmp are useful for dealing with
+errors and interrupts encountered in a low-level subroutine of a
+program.
+
+Setjmp saves its stack environment (including the signal mask) in env
+for later use by longjmp.  It also saves the register environment.
+Setjmp returns 0.  The routine which called setjmp should not return
+until after the longjmp (if a call was made) has returned control.
+
+SEE ALSO
+longjmp
+void	longjmp(env, val) jmp_buf env; int val;
+Restores environment saved by last call of setjmp with corresponding env arg.
+#include <setjmp.h>
+
+After restoring the environment saved by the last call to setjmp,
+longjmp returns in such a way that execution continues as if the
+corresponding call of setjmp had just returned the value val to the
+funtion that invoked setjmp.  The calling function or setjmp must not
+have returned in the meantime.
+
+SEE ALSO
+setjmp
+int	system(string) char *string;
+Causes the string to be passed to sh(1) as input, which executes it.
+#include <stdio.h>
+
+The current process will wait until the shell has completed, then
+returns the exit status of the shell.
+	tgetent(bp, name) char *bp, *name;
+char PC; char *BC; char *UP; short ospeed;
+Extracts the entry for terminal name into the buffer at bp.
+
+Bp should be of size 1024 and must be retained through all subsequent
+calls to tgetnum, tgetflag, and tgetstr.
+
+Tgetent returns 1 upon succesful completion, -1 if the termcap file
+can not be opened, and 0 if the terminal name given does not have an
+entry.
+
+Tgetent looks in the environment for a TERMCAP variable.  If it is
+found, and it does not begin with a '/', and the terminal type 'name'
+is the same as the TERM environment string, the TERMCAP string is
+used instead of reading the termcap file.  If it does begin with a '/',
+the string is used as a path name rather than /etc/termcap.
+
+SEE ALSO
+tgetnum
+tgetflag
+tgetstr
+tgoto
+tputs
+	tgetflag(id) char *id;
+char PC; char *BC; char *UP; short ospeed;
+Returns 1 if specified capability is present in terminal's entry.
+
+Otherwise, 0 is returned.
+
+SEE ALSO
+tgetent
+tgetnum
+tgetstr
+tgoto
+tputs
+	tgetnum(id) char *id;
+char PC; char *BC; char *UP; short ospeed;
+Gets numeric value of capability id, returning -1 if not given for terminal.
+
+SEE ALSO
+tgetent
+tgetflag
+tgetstr
+tgoto
+tputs
+char	*tgetstr(id, area) char *id, **area;
+char PC; char *BC; char *UP; short ospeed;
+Gets string value of capability id, stores it in area, advances area pointer.
+
+It decodes the abbreviations for this field described in termcap(5),
+except for cursor addressing and padding information.
+
+SEE ALSO
+tgetent
+tgetnum
+tgetflag
+tgoto
+tputs
+char	*tmpnam(s) char *s;
+Generates a file name that can be used as a temporary file.
+#include <stdio.h>
+
+If the argument s is NULL, tmpnam leaves the result in a static area
+and returns a pointer that area.  Otherwise, s is assumed to point to
+an array of at least L_tmpnam bytes (L_tmpnam is defined in the
+header file <stdio.h>); tmpnam will place the result there and return s.
+
+A different filename will be generated with each call.
+
+It is the user's responsibility to use unlink(2) to remove the file
+when it is no longer needed.
+char	*ttyname(fildes) int fildes;
+Returns the pathname of the terminal device associated with fildes.
+
+The return value points to static data, which is overwritten by each call.
+int	isatty(fildes) int fildes;
+Returns 1 if fildes is associated with a terminal device, 0 otherwise.
+
+int	acct(file) char *file;
+Enable (file is non-zero) or disable (file is 0) system process accounting.
+
+int	chdir (path) char *path;
+Causes directory 'path' to become current working directory.
+
+int	chmod(path, mode) char *path; int mode;
+Sets the access permission of the file 'path' according to 'mode'.
+
+Chmod sets the access permission portion of the mode of the file
+'path' according to the bit pattern given by 'mode'.  The mode is
+constructed by or-ing together some combination of the following:
+
+    04000   set user ID on execution
+    02000   set group ID on execution
+    01000   save text image after execution
+    00400   read by owner
+    00200   write by owner
+    00100   execute (search on directory) by owner
+    00070   read, write, execute (search) by group
+    00007   read, write, execute (search) by others
+
+Only the owner of the file or the super-user may change the mode.
+
+Upon successful completion, chmod returns 0; otherwise a value of -1
+is returned and the external variable errno is set indicating the error.
+int	chown(path, owner, group) char *path; int owner, group;
+Owner and group IDs of the specified file are set to 'owner' and 'group'.
+
+int	chroot(path) char *path;
+Causes the named directory to become the root directory.
+
+int	close(fildes) int fildes;
+Closes (deletes) the file descriptor fildes.
+
+SEE ALSO
+open
+int	dup(fd) int fd;
+Returns a file descriptor duplicated from the given file descriptor, fd.
+
+int	fork() 
+Creates a new process with a unique process, and parent process, ID.
+
+Fork causes creation of a new process.  This child process is an
+exact copy of the parent process except that the child process has 
+a unique process ID and a different parent process ID (ie, the 
+process ID of the parent process.)  The child process also has its 
+own copy of the parent's descriptors.  For more information on how
+the child process differs from the parent process, consult the
+fork(2) entry in your manual.
+
+Upon successful completion, fork returns a value of 0 to the child
+process and returns the child's process ID to the parent process.
+Otherwise, -1 is returned to the parent process, no child process is
+created, and the external variable errno is set indicating the error
+condition.
+int	getgid()
+Returns the real group ID of the current process.
+
+SEE ALSO
+getegid
+int	getegid()
+Returns the effective group ID of the current process.
+
+SEE ALSO
+getgid
+	sethostname(name, namelen) char *name; int namelen;
+Sets the name of the host processor to be name, which has namelen characters.
+
+SEE ALSO
+gethostname
+int	getuid()
+Returns the real user ID of the current process.
+
+SEE ALSO
+geteuid
+int	geteuid()
+Returns the effective user ID of the current process.
+
+SEE ALSO
+getuid
+int	unlink(path) char *path;
+Removes the entry for the file path from its directory.
+
+SEE ALSO
+link
+int	link(path1, path2) char *path1, *path2;
+A hard link to path1 is created; the link has name path2.
+
+SEE ALSO
+unlink
+int	mount(spec, name, rwflag) char *spec, *name; int rwflag;
+Mounts removable file system from block special file spec onto directory name.
+
+Mount requests that a removable file system contained on the block
+special file identified by spec be mounted on the directory specified
+by name.  References to the file name will now refer to the root file
+of the newly mounted file system.  Name, a directory, must exist -
+its contents are inaccessible while the file system is mounted.
+
+If the value of rwflag is 1, writing is forbidden on the mounted file
+system, otherwise it is allowed according to individual file
+accessibility.  Physically write-protected and magnetic tape file 
+systems must be mounted read-only or errors will occur when access times 
+are updated.
+
+Only the super-user may use this function.
+
+Upon successful completion, mount returns 0, otherwise -1 is returned.
+int	nice(incr) int incr;
+The scheduling priority of the calling process is augmented by incr.
+
+int	pause()
+Suspends the calling process until a signal is received.
+
+int	pipe(fildes) int fildes[2];
+Creates I/O mechanism called a pipe; returns two file descriptors: 
+fildes[0] for reading, fildes[1] for writing.
+
+When the pipe is written using fildes[1], up to 5120 bytes of data
+are buffered before the writing process is suspended.  A read using
+fildes[0] will pick up the data on a fifo basis.
+
+If the pipe was created, 0 is returned; otherwise -1 is returned and
+the external variable errno is set indicating the error condition.
+int	ptrace(request, pid, addr, data) int request, pid, addr, data;
+Provides a way for a parent process to control execution of a child process.
+Primarily used for implementation of breakpoint debugging.
+
+int	stat(path, buf) char *path; struct stat *buf;
+Obtains information about the file path, placing it in the stat structure buf.
+#include <sys/types.h>
+#include <sys/stat.h>
+
+path	The file - all directories listed in the path name must be reachable.
+buf	Pointer to a stat structure into which information about the
+	file will be placed.  See the include file <sys/stat.h> or the
+	stat(2) entry in your manual for a description of the structure.
+
+If path is a symbolic link, stat returns information about the file
+the link references.
+
+Upon successful completion, stat returns 0, otherwise -1 is returned
+and the external variable errno is set indicating the error condition.
+
+SEE ALSO
+fstat
+int	fstat(fildes, buf) int fildes; struct stat *buf;
+Stores information in buf about the open file specified by fildes.
+#include <sys/types.h>
+#include <sys/stat.h>
+
+fildes  File descriptor.
+buf	Pointer to a stat structure into which information about the
+	file will be placed.  See the include file <sys/stat.h> or the
+	stat(2) entry in your manual for a description of the structure.
+
+Upon successful completion, fstat returns 0, otherwise -1 is returned
+and the external variable errno is set indicating the error condition.
+
+SEE ALSO
+stat
+void	sync( )
+Causes all information in core memory that should be on disk to be written out.
+
+long	time(tloc) long *tloc;
+Returns the time in seconds since 00:00:00 GMT, January 1, 1970.
+
+If tloc is non-zero, the return value is also stored in the location
+to which tloc points.  Upon error, time willl return -1.
+long	ulimit(cmd, newlimit) int cmd; long newlimit;
+Provides for control over process limits.
+
+The available cmds are:
+
+1   Get process's file size limit.  The limit is in 512-byte block
+    units and is inherited by child processes.  Files of any size can
+    be read.
+2   Set the process's file size limit to newlimit.  Although any
+    process may decrease a limit, an effective user ID of super-user
+    is required to raise the limit.  
+3   Get the maximum possible break value.  (See brk(2).)
+
+Upon successful completion, a non-negative value is returned;
+otherwise, -1 is returned and the external variable errno is set to
+indicate the error condition.
+int	umask(numask) int numask;
+Sets the process' file mode creation mask to numask, returning old mask. 
+
+int   instr(s, set) char *s, *set;
+Searches in "s" for the first occurrence of a character from "set".
+#include <?>
+
+Instr searches in the string "s" for the first occurrence of a
+character that is contained in the string "set".  Both "s" and "set" 
+are null-terminated.  Characters in "s" that are not in "set" are
+skipped over.  The function returns the length of the longest initial 
+substring of "s" that is made up of characters that are NOT contained 
+in "set".  
+
+"Set" is regarded as a set of characters - the order, or whether there
+are duplications, is irrelevant.  If no characters from "set" occur
+in "s", then the length of the string "s" (not counting the terminating
+null) is returned; this will occur if "set" is the empty string.
+
+ALSO KNOWN AS
+strcspn
+
+SEE ALSO
+strspn
+strpbrk
+int	lenstr(s) char *s;  
+Returns the length of the string "s".
+#include <string.h>
+
+Lenstr returns the length of the string "s", not including the
+terminating null character.  The length of an empty string is 0.
+
+ALSO KNOWN AS
+strlen
+int	strpos(s, c) char *s, c;
+Searches the string "s" for the first occurrence of the character "c".
+#include <string.h>
+
+Strpos searches the null-terminated string "s" for the first
+occurrence of the character c, returning its position in the string
+if found, and -1 otherwise.  The first character of "s" is said to be
+at position 0.
+
+For the purposes of the search, the terminating null character is 
+considered as part of "s"; therefore, searching for the
+null character will return its position (which is equal to the length
+of the string), not the value -1.
+
+ALSO KNOWN AS
+scnstr (a variant of this function)
+
+SEE ALSO
+strrpos
+strchr
+int	strrpos(s, c) char *s, c;
+Searches the string "s" for the last occurrence of the character "c".
+#include <string.h>
+
+Strpos searches the null-terminated string "s" for the last
+occurrence of the character c, returning its position in the string
+if found, and -1 otherwise.  The first character of "s" is said to be
+at position 0.
+
+For the purposes of the search, the terminating null character is 
+considered as part of "s"; therefore, searching for the
+null character will return its position (which is equal to the length
+of the string), not the value -1.
+
+SEE ALSO
+strpos
+void	clearerr(stream) FILE *stream;
+Resets any error condition on the stream.
+#include <stdio.h>
+
+Clearerr clears any error indication on the specified stream.
+The function "ferror" is used to test the error condition of a stream.
+After clearerr has been used, ferror will indicate that no error has
+occurred for the stream until and unless another error occurs.
+
+SEE ALSO
+ferror
+int	fclose(stream) FILE *stream;
+Closes the open stream.
+#include <stdio.h>
+
+Fclose takes a stream, which should be open for input or output, 
+empties any internal data buffers, closes the file, and frees any
+buffers allocated for input/output.
+
+If an error occurs (stream is not associated with an output file, or
+buffered data cannot be transferred to that file), fclose returns EOF;
+otherwise, it returns 0.
+int	feof(stream) FILE *stream;
+Detects whether EOF has been detected while reading from the input stream.
+#include <stdio.h>
+
+Feof takes an input stream and returns a nonzero value if EOF has
+been detected while reading from the input stream; otherwise, 0 is
+returned.
+int	ferror(stream) FILE *stream;
+Detects whether an error has occurred reading or writing from the file.
+#include <stdio.h>
+
+Ferror returns a non-zero value if an error has occurred while
+reading from or writing to the stream; otherwise 0 is returned.
+
+Unless clearerr is used, an error indication lasts until the file is
+closed.
+
+SEE ALSO
+clearerr
+int	fflush(stream) FILE *stream;
+Writes any internally buffered data to the output stream.
+#include <stdio.h>
+
+Fflush causes any internally buffered data to be written to the file.
+The stream should be open for output and will remain open after the
+operation is completed.  
+
+If an error is detected, EOF is returned; otherwise, it returns 0.
+int fgetc(stream) FILE *stream;
+Reads a character from the stream, returns it as a value of type int.
+#include <stdio.h>
+
+Fgetc reads the next character from the stream, which must be open
+for input, and returns it as a value of type int.  Successive calls
+return successive characters from the input stream.
+
+If an error occurs or end-of-file is reached, fgetc returns EOF.
+The function feof should be used to determine if end-of-file was 
+really reached.
+
+SEE ALSO
+getc
+char	*fgets(s, n, stream) char *s; int n; FILE *stream;
+Reads up to n-1 characters from the stream, storing them in the string s.
+#include <stdio.h>
+
+Fgets reads characters from the stream, which must be open for input, 
+and stores them in the string s.  It reads up to n-1 characters, 
+or until a newline is read, whichever comes first.  A terminating null 
+character is appended to s.  If the newline was read, it is stored in s 
+just before the terminating null.  S is assumed to point to the
+beginning of an array.
+
+If successful, fgets returns s.  If EOF is the first character read,
+then no characters are stored in s, not even the terminating null,
+and a null pointer is returned.  If an input error occurs, then a
+null pointer is returned and the string (array) s may be unaltered,
+partially altered, or may contain invalid data.
+
+SEE ALSO
+gets
+int	fileno(stream) FILE *stream;
+Returns the integer file descriptor associated with the stream.
+#include <stdio.h>
+
+Fileno returns the integer file descriptor associated with the stream.
+FILE	*fopen(pathname, type) char *pathname, *type;
+Opens the file "pathname" and associates a stream with it.
+#include <stdio.h>
+
+Fopen opens the file named by pathname (pathname often includes a
+directory path to the file), and associates a stream with it
+according to the type argument.  It returns a file pointer which is 
+used to identify the stream in subsequent operations.  If an error
+occurs, a NULL pointer is returned and an error code stored in the
+external variable errno.
+
+Type is a character string and may have the following values:
+
+    "r"	    Open and existing file for reading.  Return an input
+	    stream.
+    "w"	    Create a new file, or truncate an existing one, for
+	    writing.  Return an output stream.
+    "a"	    Create a new file, or append an existing one, for
+	    writing.  Return an output stream.
+
+Appending a "+" to the type opens the file for reading and writing.
+"r+" positions the stream at the beginning of the file, and
+"a+" positions it at the end.  If the "+" is used, fseek or rewind
+must be used between an output and input operation, and an fseek,
+a rewind, or reading an end-of-file must occur between an input and
+output operation.
+
+SEE ALSO
+fdopen
+freopen
+FILE	*fdopen(fildes, type) int fildes; char *type;
+Associates a stream with an open file whose file descriptor is fildes.
+#include <stdio.h>
+
+Fdopen associates a stream with the file descriptor, fildes, from a
+file that has already been opened by one of the functions open, dup,
+creat, or pipe.  The type of the stream specified by the second
+argument must agree with the mode of the open file.
+
+Type is a character string and may have the following values:
+
+    "r"	    Open and existing file for reading.  Return an input
+	    stream.
+    "w"	    Create a new file, or truncate an existing one, for
+	    writing.  Return an output stream.
+    "a"	    Create a new file, or append an existing one, for
+	    writing.  Return an output stream.
+
+Appending a "+" to the type opens the file for reading and writing.
+"r+" positions the stream at the beginning of the file, and
+"a+" positions it at the end.  If the "+" is used, fseek or rewind
+must be used between an output and input operation, and an fseek,
+a rewind, or reading an end-of-file must occur between an input and
+output operation.
+
+SEE ALSO
+fopen
+freopen
+int  fprintf(stream, format, arg1, arg2, ...) FILE *stream; char *format;
+Writes formatted output to the named output stream.
+#include <stdio.h>
+
+Conversion Operators
+d   Signed decimal conversion from type int or long.
+    (# flag not relevant)
+u   Unsigned decimal conversion from type unsigned.
+    (# and + flags are not relevant)
+o   Unsigned octal conversion from type unsigned.
+    (+ and space flags not relevant)
+x,X Unsigned hexadecimal conversion from type unsigned.  The x
+    operator uses abcdef, whereas the X operator uses ABCDEF.
+    (+ and space flags not relevant)
+c   Argument is printed as a character.
+    (+,#,and space flags, and the l and precision specifications not relevant)
+s   Argument is printed as a string.  The argument must be of type
+    pointer to char.
+    (+,#,space, and l flags not relevant)
+f   Signed decimal floating point conversion of the form [-]ddd.dddd.
+    (l flag not relevant)
+e,E Signed decimal floating point conversion of the form
+    [-]d.ddddde+dd (for e) and [-]d.dddddE+dd (for E).
+    (l flag not relevant)
+
+    If a precision is not specified, 6 digits are used.
+
+g,G Signed decimal floating point conversion using whichever of d, e,
+    or f requires less space.
+    (l flag not relevant)
+%   Print a '%' sign.
+    (+,#,and space flags, and the l and precision specifications not relevant)
+
+Conversion Specifications
+A conversion specification begins with a "%".  Following the % may
+appear in the following order:
+1.  0 or more optional flag characters:
+	-   Left justify within the field width rather than right-justify
+	+   Always produce a sign ('+' or '-')
+    space   Always produce either a the sign '-' or a space.
+	#   Use an alternate form of the main conversion operation.
+	0   Use '0' as the pad character, instead of a space.
+2.  An optional minimum field width, expressed as a decimal integer
+    constant.  If the value is smaller than the field width, then pad
+    characters are used.  The field width will always be expanded to
+    accomodate larger values.  
+3.  An optional precision specification, expressed as a '.' followed
+    by an optional decimal integer.  It specifies the number of
+    digits that should follow the decimal point in an "e" or "f"
+    conversion, or the maximum number of characters to be printed for
+    a string.
+
+    A "*" may also be used to specify the field width or precision.
+    In this case, an integer argument supplies the value to be used.
+
+4.  An optional long size specification, expressed as 'l', indicating
+    that the argument is long.  (Used with 'd','o','u','x', and 'X')
+5.  A required conversion operator:
+    c, d, e, E, f, g, G, o, s, u, x, X, and %
+
+Fprintf places output on the named output stream according to the
+specifications of the format control string.  Depending on the contents 
+of the format control string, the additional arguments arg1, arg2 ... 
+may be required.  Fprintf is just like printf except that it allows you 
+to specify the output stream.  In most implementations, the function 
+returns the number of characters written to the output.  If an output 
+error occurs, EOF or a negative value is returned.
+
+The format control string is a character string which contains two
+types of objects:  plain characters, which are copied directly to the
+output stream, and conversion specifications, each of which requires
+a corresponding argument (arg 1, ..) which it converts and prints.
+
+SEE ALSO
+printf
+sprintf
+int	fputc(c, stream) char c; FILE *stream;
+Writes a character to the stream, and returns it as a value of type int.
+#include <stdio.h>
+
+Fputc writes the character c to the stream, which must be open for
+output.  It also returns the character as a value of type int.  
+Successive calls will write the characters successively to the output
+stream.
+
+If an error occurs, fputc returns EOF.  Ferror should be used to
+test whether an error has actually occurred.
+
+SEE ALSO
+putc
+int	fputs(s, stream) char *s; FILE *stream;
+Writes the string s to the stream.
+#include <stdio.h>
+
+Fputs writes the null-terminated string s to the stream, which must
+be open for output.  It does not write the terminating null, nor does
+it append a newline character after writing out the characters in the
+string, as does puts.
+
+If an error occurs, fputs returns EOF; otherwise, it returns a value
+other than EOF.  This value is dependent on the implementation.
+If the string is empty, it is possible that fputs will return an
+unpredictable value.
+
+SEE ALSO
+puts
+int	fread(ptr, size_of_ptr, count, stream) 
+char *ptr; unsigned size_of_ptr; int count; FILE *stream;
+Reads a block of data from the stream into a specified buffer.
+#include <stdio.h>
+
+Fread reads a block of data from the input stream.  The first
+argument, ptr, points to the first position of the destination 
+buffer.  The second argument is the size of the items read and 
+should be computed as  sizeof(*ptr) .  A maximum of count items 
+is read from the stream, which must be open for input.
+
+Data is read from the stream until EOF is reached, an error occurs,
+or until count number of items have been read.  If count is less than
+1, then no input is done and the destination buffer is unmodified.
+
+Fread returns the number of items actually read.  The stream is left 
+positioned after the data read.  Use the functions fseek, ftell, and
+rewind to set and read the position of the stream.  If count is
+greater than 0, but fread returns 0, then either an immediate EOF
+or an error occurred; ferror and feof should be used to determine the
+cause.  If an error occurs, the resulting stream position is
+unpredictable.
+FILE	*freopen(pathname, type, stream) char *pathname, *type; FILE *stream;
+Substitutes the named file in place of the open stream.
+#include <stdio.h>
+
+Freopen essentially closes the original stream, which must be open, 
+and reassociates it with the file specified by pathname.  It is like
+a call to fclose, followed by a call to fopen, except that it is the
+same stream, instead of a new one.  Only the file associated with the
+stream has changed.  This function is commonly used to reassociate
+one of the standard streams - stdin, stdout, and stderr - with a
+different file.  If successful, freopen returns the original
+value of stream; otherwise, an error code is stored in the external
+variable errno and a NULL file pointer is returned.  In either case, 
+the original stream is closed.
+
+Type is a character string and may have the following values:
+    "r"	    Open and existing file for reading.  Return an input
+	    stream.
+    "w"	    Create a new file, or truncate an existing one, for
+	    writing.  Return an output stream.
+    "a"	    Create a new file, or append an existing one, for
+	    writing.  Return an output stream.
+Appending a "+" to the type opens the file for reading and writing.
+"r+" positions the stream at the beginning of the file, and
+"a+" positions it at the end.  If the "+" is used, fseek or rewind
+must be used between an output and input operation, and an fseek,
+a rewind, or reading an end-of-file must occur between an input and
+output operation.
+
+SEE ALSO
+fdopen
+fopen	
+int	fscanf(stream, format, ptr1, ptr2, ...) FILE *stream; char *format;
+Performs parsing of formatted input text from the stream.
+#include <stdio.h>
+
+Conversion Operators
+d   a signed decimal integer is expected; the corresponding argument should
+    be a pointer of type int, short, or long, depending on the size
+    specification.
+u   An unsigned decimal integer is expected.
+o   Unsigned octal conversion is performed.
+x,X Unsigned hexadecimal conversion is performed.  x and X are identical.
+    A prefix 0x or 0X may appear in the input, but is not required.
+
+    For the operators u, o, x, and X, the corresponding argument should be 
+    a pointer of type unsigned, unsigned short, or unsigned long, 
+    depending on the size specification.
+
+c   One or more characters are read, as specified by the the field
+    width.  The corresponding argument should be a pointer of type
+    char.  Space characters are not skipped over.  No terminating
+    null is appended.
+    (Size specification not relevant)
+s   A character string, delimited by whitespace, is read from the
+    input.  The argument should be a pointer to char.  The
+    destination should be large enough to hold the characters read
+    and a terminating null, which is added.  It is a good idea to
+    specify a field width with this operator.
+f, e, E, g, G
+    Signed decimal floating point conversion is performed.  These
+    operators are identical.  The format for floating point numbers
+    is an optionally signed string of digits, possibly containing a
+    decimal point, followed by an optional exponent field consisting
+    of an e or E followed by an optionally signed integer.  The
+    pointer argument should be of type float or double, depending on
+    the size specification.
+%   A single % is expected, but no assignment is performed.
+    (The suppression flag (*), field width and size specification not
+    relevant)
+[   Indicates a string which is not to be delimited by whitespace.
+    The characters between [ and ] are regarded as a set.  The
+    character ^ acts as a negation flag if it is the first character
+    following the [.  If there is no negation flag, a terminating
+    character is one not in the set.  If the negation flag is present,
+    a terminating character is in the set.  Characters are read from
+    the input until a terminating character is seen (the terminating
+    character remains unread), until EOF is reached, or until the
+    maximum number of characters has been read (if a field width has
+    been specified.)  ^ may appear as part of the set if the negation
+    flag is present or if some other character proceeds it.  [ may be
+    in the set, but ] may not.  It is recommended that a field width
+    be specified when using this operator.
+    (Size specification not relevant)
+
+Fscanf reads characters from the stream and interprets them according to
+the specifications of the format control string.  Depending on the contents 
+of the format string, additional arguments may be required.  Each of these 
+must be pointer indicating where the converted input values should be stored.
+Fscanf is just like scanf except it allows you to specify the input stream.
+
+Fscanf terminates when end-of-file is reached, at the end of the format 
+string, or if there is a conflict between the format string and the 
+character read from the input.  It returns the number of successful
+assignments made.   The conflicting character remains unread.  If EOF
+is read immediately, fscanf returns EOF.
+
+The format control string usually contains conversion specifications
+which direct interpretation of the input.  The contents may contain:
+
+1.  Whitespace characters (blank, tab, newline).  Any sequence of
+    consecutive whitespace characters in the format string will cause
+    any sequence of consecutive whitespace characters in the input
+    stream, (possibly of different length), to be read and discarded.
+
+2.  An ordinary character (other than a %) which must match the next
+    character in the input stream.
+
+3.  Conversion specifications, consisting of a %, followed by
+    conversion elements which should appear in the following order:
+	1.  An optional assignment suppression flag, * .  If the
+	    conversion operation normally performs an assignment,
+	    then characters are read from the input and processed but
+	    no assignment is done and no pointer argument is consumed.
+	2.  An optional maximum field width, written as an unsigned
+	    postive decimal integer.
+	3.  An optional size specification:
+	    h, meaning assignment to a location of type short.
+	    (May be used with d, u, o, or x)
+	    l, meaning assignment to a location of type long when
+	    used with the d, u, o, or x operators, and assignment to
+	    a location of type double, rather than float, when used
+	    with the e, f, or g operators.
+	4.  A required conversion operator:
+	    c, d, e, E, f, g, G, o, s, u, x, X, %, or [ .
+	    The [ operator causes all the characters up to and
+	    including the matching ] to be part of the conversion
+	    specification.
+
+SEE ALSO
+scanf
+sscanf
+int	fseek(stream, offset, type) FILE *stream; long offset; int type;
+Sets the position of the stream.
+#include <stdio.h>
+
+Fseek is used to set the position of the next input or output operation 
+on the stream.  The type argument may have the following values:
+0   The position of the stream is set to the value of the offset
+    argument.  Values returned by ftell can be used for the second
+    argument.
+1   The position of the stream is set to the current value plus the
+    signed offset.
+2   The position of the stream is set to the end of the file plus the 
+    signed offset.
+
+Fseek returns 0 if successful, and a non-zero value otherwise.
+Not all implementations treat the type values 1 and 2 consisitently.
+
+SEE ALSO
+ftell
+rewind    
+long	ftell(stream) FILE *stream;
+Gives the position of the stream.
+#include <stdio.h>
+
+Ftell returns the position in the stream, which must be open, in a
+form that is suitable for using as the second argument to fseek.
+
+SEE ALSO
+fseek
+rewind
+int	fwrite(ptr, size_of_ptr, count, stream) 
+char *ptr; unsigned size_of_ptr; int count; FILE *stream;
+Writes a block of data from the specified buffer to the output stream.
+#include <stdio.h>
+
+Fwrite writes a block of data to the output stream.  The first
+argument, ptr, points to the first item in the source buffer.
+The second argument is the size of the items read and 
+should be computed as  sizeof(*ptr) .  A maximum of count items is
+written to the stream, which must be open for output.
+
+Data is output until the maximum number of items have been written, or
+until an error occurs.  If count is less than 1, no output occurs.
+The position of the stream is advanced by the number of items
+written.  However, this position is unpredictable if an error occurs.
+The source buffer is not affected.
+
+Fwrite returns the number of items actually written, unless an error
+occurs, in which case, it returns 0.
+int	getc(stream) FILE *stream;
+Reads a character from the stream, returns it as a value of type int.
+#include <stdio.h>
+
+Getc reads the next character from the stream, which must be open
+for input, and returns it as a value of type int.  Successive calls
+return successive characters from the input stream.
+
+If an error occurs or end-of-file is reached, getc returns EOF.
+The function feof should be used to determine if end-of-file was
+really reached.
+
+Since getc is usually implemented as a macro, the argument expression
+should not have any side effects (ie, getc(*f++) ) because it may be
+evaluated more than once.
+SEE ALSO
+fgetc
+getchar
+int	getchar()
+Reads a character from the standard input stream, stdin.
+#include <stdio.h>
+
+Getchar reads the next character from the standard input stream,
+stdin, and returns it as a value of type int.  It is identical in
+operation to getc(stdin).  Successive calls return successive
+characters from stdin.
+
+If an error occurs or end-of-file is reached, getchar returns EOF.
+The function feof should be used to determine if end-of-file was
+really reached.
+
+Like getc, getchar is usually implemented as a macro.
+
+SEE ALSO
+fgetc
+getc
+char	*gets(s) char *s;
+Reads characters from the standard input stream, stdin, storing them in s.
+#include <stdio.h>
+
+Gets reads characters from the standard input stream, stdin, and
+stores them in the string s.  S is assumed to point to the beginning
+of an array.  Characters are read until a newline is read or
+end-of-file is reached.  If the newline was read, it is discarded.
+The string is terminated with a null character.  
+
+If successful, gets returns s.  If EOF is the first character read,
+then no characters are stored in s, not even the terminating null,
+and a null pointer is returned.  If an input error occurs, then a
+null pointer is returned and the string (array) s may be unaltered,
+partially altered, or may contain invalid data.
+
+It is the user's responsibility to ensure that s is large enough to
+contain all the characters that may be read from the input.
+
+SEE ALSO
+fgets
+int	getw(stream) FILE *stream;
+Returns the next C int (word) from the input stream.
+#include <stdio.h>
+
+Getw returns the next word from the input stream.  It returns EOF
+upon end-of-file or if an error occurs.  One of the function feof 
+or ferror should be used to determine if EOF has actually been read.
+
+Getw does not assume any special alignment.  Data files read with
+getw or written by the associated function putw are not portable.
+
+SEE ALSO
+putw
+int	printf(format, arg1, arg2 ....) char *format;
+Writes formatted output to the standard output stream, stdout.
+#include <stdio.h>
+
+Conversion Operators
+d   Signed decimal conversion from type int or long.
+    (# flag not relevant)
+u   Unsigned decimal conversion from type unsigned.
+    (# and + flags are not relevant)
+o   Unsigned octal conversion from type unsigned.
+    (+ and space flags not relevant)
+x,X Unsigned hexadecimal conversion from type unsigned.  The x
+    operator uses abcdef, whereas the X operator uses ABCDEF.
+    (+ and space flags not relevant)
+c   Argument is printed as a character.
+    (+,#,and space flags, and the l and precision specifications not relevant)
+s   Argument is printed as a string.  The argument must be of type
+    pointer to char.
+    (+,#,space, and l flags not relevant)
+f   Signed decimal floating point conversion of the form [-]ddd.dddd.
+    (l flag not relevant)
+e,E Signed decimal floating point conversion of the form
+    [-]d.ddddde+dd (for e) and [-]d.dddddE+dd (for E).
+    (l flag not relevant)
+
+    If a precision is not specified, 6 digits are used.
+
+g,G Signed decimal floating point conversion using whichever of d, e,
+    or f requires less space.
+    (l flag not relevant)
+%   Print a '%' sign.
+    (+,#,and space flags, and the l and precision specifications not relevant)
+
+Conversion Specifications
+A conversion specification begins with a "%".  Following the % may
+appear in the following order:
+1.  0 or more optional flag characters:
+	-   Left justify within the field width rather than right-justify
+	+   Always produce a sign ('+' or '-')
+    space   Always produce either a the sign '-' or a space.
+	#   Use an alternate form of the main conversion operation.
+	0   Use '0' as the pad character, instead of a space.
+2.  An optional minimum field width, expressed as a decimal integer
+    constant.  If the value is smaller than the field width, then pad
+    characters are used.  The field width will always be expanded to
+    accomodate larger values.  
+3.  An optional precision specification, expressed as a '.' followed
+    by an optional decimal integer.  It specifies the number of
+    digits that should follow the decimal point in an "e" or "f"
+    conversion, or the maximum number of characters to be printed for
+    a string.
+
+    A "*" may also be used to specify the field width or precision.
+    In this case, an integer argument supplies the value to be used.
+
+4.  An optional long size specification, expressed as 'l', indicating
+    that the argument is long.  (Used with 'd','o','u','x', and 'X')
+5.  A required conversion operator:
+    c, d, e, E, f, g, G, o, s, u, x, X, and %
+
+Printf places output on the standard output stream, stdout, according to 
+the specifications of the format control string.  Depending on the contents 
+of the format control string, the additional arguments arg1, arg2 ... 
+may be required.  In most implementations, printf returns the number of 
+characters written to the output.  If an output error occurs, EOF or a
+negative value is returned.
+
+The format control string is a character string which contains two
+types of objects:  plain characters, which are copied directly to the
+output stream, and conversion specifications, each of which requires
+a corresponding argument (arg 1, ..) which it converts and prints.
+
+SEE ALSO
+fprintf
+sprintf
+int	putc(c, stream) char c; FILE *stream;
+Writes the character c to the output stream.
+#include <stdio.h>
+
+Putc writes the character c to the stream, which must be open for 
+output, and returns the character c as a value of type int.
+Successive calls to putc will write the characters successively to
+the output stream.  
+
+If an error occurs, putc returns EOF.  Since putc is usually
+implemented as a macro, the argument expression should not have any
+side effects (ie, putc(c, *f++) ) because it may be evaluated more
+than once.
+
+SEE ALSO
+putchar
+fputc
+int	putchar(c) char c;
+Writes the character c to the standard output stream, stdout.
+#include <stdio.h>
+
+Putchar writes the character c to the standard output stream,
+stdout, returning the character as a value of type int.  It is
+identical in operation to putc(c, stdout).  Successive calls write
+the characters successively to stdout.
+
+If an error occurs, putchar returns EOF.  
+
+SEE ALSO
+putc
+fputc
+int	puts(s) char *s;
+Writes the string "s" to the standard output, stdout, appending a newline.
+#include <stdio.h>
+
+Puts writes the contents of the null-terminated string "s" to the 
+standard output stream, stdout, and appends a newline character.
+Note that newlines contained in the string "s" are also written to
+the output.  The terminating null character of "s" is not written to
+the output.
+
+If an error occurs, puts returns EOF; otherwise it returns a value
+other than EOF.  This value is dependent on the implemenatation.
+
+SEE ALSO
+fput
+int	putw(w, stream) int w; FILE *stream;
+Writes the word w to the output stream.
+#include <stdio.h>
+
+Putw writes the word w to the stream, which must be open for output.
+It returns the integer written, or EOF if an error occurs.  The
+function ferror should be used to determine if an output error
+actually occurred.  
+
+Putw does not assume or cause any special alignment.  Data written
+with putw or read with the associated function getw is not portable.
+
+SEE ALSO
+getw
+void	rewind(stream) FILE *stream;
+Resets the position of a stream to the beginning.
+#include <stdio.h>
+
+Rewind resets the stream, which must be open for input or output, to
+the the beginning.  Its operation is identical to fseek(stream, 0L, 0).
+No value is returned.
+
+SEE ALSO
+fseek
+int	scanf(format, pntr1, pntr2, ...) char *format;
+Performs parsing of formatted input text from the standard input stream.
+#include <stdio.h>
+
+Conversion Operators
+d   a signed decimal integer is expected; the corresponding argument should
+    be a pointer of type int, short, or long, depending on the size
+    specification.
+u   An unsigned decimal integer is expected.
+o   Unsigned octal conversion is performed.
+x,X Unsigned hexadecimal conversion is performed.  x and X are identical.
+    A prefix 0x or 0X may appear in the input, but is not required.
+
+    For the operators u, o, x, and X, the corresponding argument should be 
+    a pointer of type unsigned, unsigned short, or unsigned long, 
+    depending on the size specification.
+
+c   One or more characters are read, as specified by the the field
+    width.  The corresponding argument should be a pointer of type
+    char.  Space characters are not skipped over.  No terminating
+    null is appended.
+    (Size specification not relevant)
+s   A character string, delimited by whitespace, is read from the
+    input.  The argument should be a pointer to char.  The
+    destination should be large enough to hold the characters read
+    and a terminating null, which is added.  It is a good idea to
+    specify a field width with this operator.
+f, e, E, g, G
+    Signed decimal floating point conversion is performed.  These
+    operators are identical.  The format for floating point numbers
+    is an optionally signed string of digits, possibly containing a
+    decimal point, followed by an optional exponent field consisting
+    of an e or E followed by an optionally signed integer.  The
+    pointer argument should be of type float or double, depending on
+    the size specification.
+%   A single % is expected, but no assignment is performed.
+    (The suppression flag (*), field width and size specification not
+    relevant)
+[   Indicates a string which is not to be delimited by whitespace.
+    The characters between [ and ] are regarded as a set.  The
+    character ^ acts as a negation flag if it is the first character
+    following the [.  If there is no negation flag, a terminating
+    character is one not in the set.  If the negation flag is present,
+    a terminating character is in the set.  Characters are read from
+    the input until a terminating character is seen (the terminating
+    character remains unread), until EOF is reached, or until the
+    maximum number of characters has been read (if a field width has
+    been specified.)  ^ may appear as part of the set if the negation
+    flag is present or if some other character proceeds it.  [ may be
+    in the set, but ] may not.  It is recommended that a field width
+    be specified when using this operator.
+    (Size specification not relevant)
+
+Scanf reads characters from the standard inupt stream, stdin, and 
+interprets them according to the specifications of the format control 
+string.  Depending on the contents of the format string, additional 
+arguments may be required.  Each of these must be pointer indicating 
+where the converted input values should be stored.
+
+Scanf terminates when end-of-file is reached, at the end of the format 
+string, or if there is a conflict between the format string and the 
+character read from the input.  It returns the number of successful
+assignments made.   The conflicting character remains unread.  If EOF
+is read immediately, scanf returns EOF.
+
+The format control string usually contains conversion specifications
+which direct interpretation of the input.  The contents may contain:
+
+1.  Whitespace characters (blank, tab, newline).  Any sequence of
+    consecutive whitespace characters in the format string will cause
+    any sequence of consecutive whitespace characters in the input
+    stream, (possibly of different length), to be read and discarded.
+
+2.  An ordinary character (other than a %) which must match the next
+    character in the input stream.
+
+3.  Conversion specifications, consisting of a %, followed by
+    conversion elements which should appear in the following order:
+	1.  An optional assignment suppression flag, * .  If the
+	    conversion operation normally performs an assignment,
+	    then characters are read from the input and processed but
+	    no assignment is done and no pointer argument is consumed.
+	2.  An optional maximum field width, written as an unsigned
+	    postive decimal integer.
+	3.  An optional size specification:
+	    h, meaning assignment to a location of type short.
+	    (May be used with d, u, o, or x)
+	    l, meaning assignment to a location of type long when
+	    used with the d, u, o, or x operators, and assignment to
+	    a location of type double, rather than float, when used
+	    with the e, f, or g operators.
+	4.  A required conversion operator:
+	    c, d, e, E, f, g, G, o, s, u, x, X, %, or [ .
+	    The [ operator causes all the characters up to and
+	    including the matching ] to be part of the conversion
+	    specification.
+
+SEE ALSO
+fscanf
+sscanf
+int	sprintf(string, format, arg1, arg2 ...) char *string, *format;
+Writes formatted output to the string specified as the first argument.
+#include <stdio.h>
+
+Conversion Operators
+d   Signed decimal conversion from type int or long.
+    (# flag not relevant)
+u   Unsigned decimal conversion from type unsigned.
+    (# and + flags are not relevant)
+o   Unsigned octal conversion from type unsigned.
+    (+ and space flags not relevant)
+x,X Unsigned hexadecimal conversion from type unsigned.  The x
+    operator uses abcdef, whereas the X operator uses ABCDEF.
+    (+ and space flags not relevant)
+c   Argument is printed as a character.
+    (+,#,and space flags, and the l and precision specifications not relevant)
+s   Argument is printed as a string.  The argument must be of type
+    pointer to char.
+    (+,#,space, and l flags not relevant)
+f   Signed decimal floating point conversion of the form [-]ddd.dddd.
+    (l flag not relevant)
+e,E Signed decimal floating point conversion of the form
+    [-]d.ddddde+dd (for e) and [-]d.dddddE+dd (for E).
+    (l flag not relevant)
+
+    If a precision is not specified, 6 digits are used.
+
+g,G Signed decimal floating point conversion using whichever of d, e,
+    or f requires less space.
+    (l flag not relevant)
+%   Print a '%' sign.
+    (+,#,and space flags, and the l and precision specifications not relevant)
+
+Conversion Specifications
+A conversion specification begins with a "%".  Following the % may
+appear in the following order:
+1.  0 or more optional flag characters:
+	-   Left justify within the field width rather than right-justify
+	+   Always produce a sign ('+' or '-')
+    space   Always produce either a the sign '-' or a space.
+	#   Use an alternate form of the main conversion operation.
+	0   Use '0' as the pad character, instead of a space.
+2.  An optional minimum field width, expressed as a decimal integer
+    constant.  If the value is smaller than the field width, then pad
+    characters are used.  The field width will always be expanded to
+    accomodate larger values.  
+3.  An optional precision specification, expressed as a '.' followed
+    by an optional decimal integer.  It specifies the number of
+    digits that should follow the decimal point in an "e" or "f"
+    conversion, or the maximum number of characters to be printed for
+    a string.
+
+    A "*" may also be used to specify the field width or precision.
+    In this case, an integer argument supplies the value to be used.
+
+4.  An optional long size specification, expressed as 'l', indicating
+    that the argument is long.  (Used with 'd','o','u','x', and 'X')
+5.  A required conversion operator:
+    c, d, e, E, f, g, G, o, s, u, x, X, and %
+
+Sprintf writes output to the string given as the first argument,
+according to the specifications of the format control string.  A
+terminating null character is appended to the string after output is
+completed.  It is the user's responsibility to ensure that the string
+is large enough to contain the output.  In most implementations, the 
+function returns the number of characters written (not including the 
+terminating null).  If an error occurs, EOF or a negative value is 
+returned.
+
+Depending on the contents of the format control string, the
+additional arguments arg1, arg2, ... may be required.  Sprintf is
+like fprintf and printf except that output is written to the array
+pointed to by "string", rather than an output stream.
+
+The format control string is a character string which contains two
+types of objects:  plain characters, which are copied directly to the
+output stream, and conversion specifications, each of which requires
+a corresponding argument (arg 1, ..) which it converts and prints.
+
+SEE ALSO
+fprintf
+printf
+int	sscanf(s, format, pntr1, pntr2, ...) char *s, *format;
+Performs parsing of formatted input text from the string "s".
+#include <stdio.h>
+
+Conversion Operators
+d   a signed decimal integer is expected; the corresponding argument should
+    be a pointer of type int, short, or long, depending on the size
+    specification.
+u   An unsigned decimal integer is expected.
+o   Unsigned octal conversion is performed.
+x,X Unsigned hexadecimal conversion is performed.  x and X are identical.
+    A prefix 0x or 0X may appear in the input, but is not required.
+
+    For the operators u, o, x, and X, the corresponding argument should be 
+    a pointer of type unsigned, unsigned short, or unsigned long, 
+    depending on the size specification.
+
+c   One or more characters are read, as specified by the the field
+    width.  The corresponding argument should be a pointer of type
+    char.  Space characters are not skipped over.  No terminating
+    null is appended.
+    (Size specification not relevant)
+s   A character string, delimited by whitespace, is read from the
+    input.  The argument should be a pointer to char.  The
+    destination should be large enough to hold the characters read
+    and a terminating null, which is added.  It is a good idea to
+    specify a field width with this operator.
+f, e, E, g, G
+    Signed decimal floating point conversion is performed.  These
+    operators are identical.  The format for floating point numbers
+    is an optionally signed string of digits, possibly containing a
+    decimal point, followed by an optional exponent field consisting
+    of an e or E followed by an optionally signed integer.  The
+    pointer argument should be of type float or double, depending on
+    the size specification.
+%   A single % is expected, but no assignment is performed.
+    (The suppression flag (*), field width and size specification not
+    relevant)
+[   Indicates a string which is not to be delimited by whitespace.
+    The characters between [ and ] are regarded as a set.  The
+    character ^ acts as a negation flag if it is the first character
+    following the [.  If there is no negation flag, a terminating
+    character is one not in the set.  If the negation flag is present,
+    a terminating character is in the set.  Characters are read from
+    the input until a terminating character is seen (the terminating
+    character remains unread), until EOF is reached, or until the
+    maximum number of characters has been read (if a field width has
+    been specified.)  ^ may appear as part of the set if the negation
+    flag is present or if some other character proceeds it.  [ may be
+    in the set, but ] may not.  It is recommended that a field width
+    be specified when using this operator.
+    (Size specification not relevant)
+
+Sscanf read characters from the string "s", and interprets them
+according to the specifications of the format control string.
+Depending on the contents of the format string, additional arguments 
+may be required.  Each of these must be pointer indicating where the 
+converted input values should be stored.  Sscanf is just like scanf
+and fscanf except that input is read from a string, rather than an
+input stream.
+
+Sscanf terminates when a null character is encountered in the string,
+at the end of the format string, or if there is a conflict between
+the format string and the character read from string "s".  It returns
+the number of successful assignments made.   If input ends before any
+conversions or conflicts, EOF is returned.
+
+The format control string usually contains conversion specifications
+which direct interpretation of the input.  The contents may contain:
+
+1.  Whitespace characters (blank, tab, newline).  Any sequence of
+    consecutive whitespace characters in the format string will cause
+    any sequence of consecutive whitespace characters in the input
+    stream, (possibly of different length), to be read and discarded.
+
+2.  An ordinary character (other than a %) which must match the next
+    character in the input stream.
+
+3.  Conversion specifications, consisting of a %, followed by
+    conversion elements which should appear in the following order:
+	1.  An optional assignment suppression flag, * .  If the
+	    conversion operation normally performs an assignment,
+	    then characters are read from the input and processed but
+	    no assignment is done and no pointer argument is consumed.
+	2.  An optional maximum field width, written as an unsigned
+	    postive decimal integer.
+	3.  An optional size specification:
+	    h, meaning assignment to a location of type short.
+	    (May be used with d, u, o, or x)
+	    l, meaning assignment to a location of type long when
+	    used with the d, u, o, or x operators, and assignment to
+	    a location of type double, rather than float, when used
+	    with the e, f, or g operators.
+	4.  A required conversion operator:
+	    c, d, e, E, f, g, G, o, s, u, x, X, %, or [ .
+	    The [ operator causes all the characters up to and
+	    including the matching ] to be part of the conversion
+	    specification.
+
+SEE ALSO
+fscanf
+scanf
+int	ungetc(c, stream) char c; *FILE stream;
+Pushes the character c back onto the input stream.
+#include <stdio.h>
+
+Ungetc pushes the character c back onto the stream, which must be
+open for input, and returns the character c as a value of type int.
+That character will be returned by the next call to getc on that
+stream.
+
+A character can be pushed back as long as something has been read
+from the input, and the input is actually buffered.  With some streams, 
+you can push back more than one character.  You can not push EOF.  If
+a character can not be pushed back, ungetc returns EOF.
+
+A call to fseek or freopen erases all memory of pushed back
+characters.  Ungetc is useful in "peeking ahead" at the input.
+char	*calloc(count, elsize) unsigned count, elsize;
+Allocates a region of memory; the region is cleared (set to zero).
+
+Calloc allocates a region of memory large enough to hold "count"
+elements, each of size "elsize".  The region allocated is cleared
+(set to zero).   The second argument is usually specified using the
+sizeof operator.  A pointer to the first element in the region is
+returned and is typically cast to an appropriate pointer type (that
+of the objects that will be stored there).  If the allocation can not
+be made for some reason, a NULL pointer is returned.
+
+SEE ALSO
+malloc
+realloc
+char	*clalloc"(count, elsize) unsigned long count, elsize;
+Allocates a region of memory; the region is cleared (set to zero).
+
+Clalloc allocates a region of memory large enough to hold "count"
+elements, each of size "elsize".  The region allocated is cleared
+(set to zero).   The second argument is usually specified using the
+sizeof operator.  A pointer to the first element in the region is
+returned and is typically cast to an appropriate pointer type (that
+of the objects that will be stored there).  If the allocation can not
+be made for some reason, a NULL pointer is returned.
+
+Clalloc is the same as calloc, except the arguments are of type
+unsigned long, rather than unsigned.
+
+SEE ALSO
+malloc
+realloc
+void	free(ptr) char *ptr;
+Deallocates a region of memory.
+
+Free deallocates a region of memory previously allocated by a malloc,
+realloc, or relalloc command.  The pointer argument, ptr, must be a
+pointer previously returned by these commands (possible type casting
+is allowed for), and one that has not already been used in a call to
+free.
+
+It is recommended that free be used to free memory allocated by a
+malloc, realloc, or relalloc command, and cfree be used to free
+memory allocated by a calloc or clalloc command.
+
+You should not use a region of memory that has been deallocated.
+
+SEE ALSO
+cfree
+char	*malloc(size) unsigned size;
+Allocates a region of memory.
+
+Malloc allocates a region of memory of size "size".  The region is
+not initialized in any way.  The argument can be specified using the
+sizeof operator.  A pointer to the first element in the region is
+returned and is typically cast to an appropriate pointer type (that
+of the objects that will be stored there).  If the allocation can not
+be made for some reason, a NULL pointer is returned.
+
+SEE ALSO
+calloc
+realloc
+char	*mlalloc(size) unsigned long size;
+Allocates a region of memory.
+
+Mlalloc allocates a region of memory of size "size".  The region is
+not initialized in any way.  The argument can be specified using the
+sizeof operator.  A pointer to the first element in the region is
+returned and is typically cast to an appropriate pointer type (that
+of the objects that will be stored there).  If the allocation can not
+be made for some reason, a NULL pointer is returned.  
+
+Mlalloc is the same as malloc, except that the argument is of type
+unsigned long, rather than unsigned.
+
+SEE ALSO
+calloc
+realloc
+char	*realloc(ptr, size) char *ptr; unsigned size;
+Changes size, but not contents, of a previously allocated memory region.
+
+Realloc changes the size of the memory region pointed to by "ptr" to
+"size" and returns a pointer to the possibly relocated region.  The
+pointer is typically cast to an appropriate pointer type (that of the
+objects that will be stored there.)
+
+The contents of the region are preserved.  If "size" is smaller than 
+the original size, some of the old contents will be discarded.  If
+"size" is larger, the old contents are preserved and new space is
+added - this new space is not initialized in any way.  If the
+allocation can not be made formsome reason, a NULL pointer is returned.
+
+If the pointer returned is different from "ptr", you should not
+attempt to use the region pointed to by "ptr" as it has been deallocated.
+Realloc will also work if "ptr" points to a region freed since the
+last call to one of the memory allocation functions.
+
+SEE ALSO
+malloc
+calloc
+char	*relalloc(ptr, size) char *ptr; unsigned long size;
+Changes size, but not contents, of a previously allocated memory region.
+
+Relalloc changes the size of the memory region pointed to by "ptr" to
+"size" and returns a pointer to the possibly relocated region.  The
+pointer is typically cast to an appropriate pointer type (that of the
+objects that will be stored there.
+
+The contents of the region are preserved.  If "size" is smaller than 
+the original size, some of the old contents will be discarded.  If
+"size" is larger, the old contents are preserved and new space is
+added - this new space is not initialized in any way.  If the
+allocation can not be made for some reason, a NULL pointer is returned.
+
+If the pointer returned is different from "ptr", you should not
+attempt to use the region pointed to by "ptr" as it has been deallocated.
+Realloc will also work if "ptr" points to a region freed since the
+last call to one of the memory allocation functions.
+
+Relalloc is the same as realloc, except the argument "size" is of
+type unsigned long, rather than unsigned.
+
+SEE ALSO
+malloc
+calloc
+int	abs(x) int x;
+Returns the absolute value of the integer x.
+
+Abs returns the absolute value of the integer x.  
+
+In a two's complement notation, the absolute value of the most
+negative integer is either undefined or the integer itself.
+
+SEE ALSO
+fabs
+double	atan(x) double x;
+Returns the arc tangent of x, in the range -PI/2 to PI/2.
+#include <math.h>
+
+Atan computes a floating point approximation to the arc tangent of x.
+Both the argument and result are of type double.  The result is in
+radians in the range -PI/2 to PI/2.
+
+ALSO KNOWN AS
+arctan
+double	arctan(x) double x;
+Returns the arc tangent of x, in the range -PI/2 to PI/2.
+#include <math.h>
+
+Arctan computes a floating point approximation to the arc tangent of x.
+Both the argument and result are of type double.  The result is in
+radians in the range -PI/2 to PI/2.
+
+ALSO KNOWN AS
+atan
+double	atan2(y, x) double y, x;
+Returns the tangent of y/x, in the range -PI to PI.
+#include <math.h>
+
+Atan2 computes a floating point approximation to the arc tangent of
+y/x, using the signs of the arguments to determine the quadrant
+of the return value.  The result (in terms of Cartesian coordinates)
+is the angle between the positive x-axis and a line drawn through the
+origin to the point (x,y).  It is in radians in the range -PI to PI.
+
+If x is 0, the result is approximately PI/2 if y is positive and
+-PI/2 if y is negative.  If both x and y are 0, 0 is returned and 
+the error code EDOM is stored in the external variable, errno.  
+(On some implementations, a value other than 0 is returned.)
+double	cabs(z) struct {double x, y;} z;
+#include <math.h>
+Returns the Euclidean distance between x and y.
+
+Cabs computes a floating point approximation to:
+	sqrt(x*x + y*y).
+
+SEE ALSO
+hypot
+double	ceil(x) double x;
+Returns the smallest integer not less than x.
+#include <math.h>
+
+Ceil rounds the argument x up to the nearest integer, returning a floating
+point number whose value is an exact integer.  If the value of x is
+an exact mathematical integer, the result equals x.
+
+SEE ALSO
+floor
+double fabs(x) double x;
+Returns the absolute value of x.
+#include <math.h>
+
+Fabs returns the absolute value of x. 
+
+SEE ALSO
+abs
+double	floor(x) double x;
+Returns the largest integer not greater than x.
+#include <math.h>
+
+Floor rounds the argument x down to the nearest integer, returning a 
+floating point number whose value is an exact integer.  If the value 
+of x is an exact mathematical integer, the result equals x.
+
+SEE ALSO
+ceil
+double	frexp(value, eptr) double value; int *eptr;
+Returns x and stores n in *eptr such that value = x * (2 ** n)
+
+Frexp determines the mantissa, x, and the exponent, n, such that
+value = x * (2 ** n).  The function returns x and stores n in the
+location pointed to by eptr.  X is in the range 0.5 <= |x| < 1.0 and
+n is an integer.
+
+SEE ALSO
+ldexp
+double	gamma(x) double x;
+Log gamma function.
+#include <math.h>  extern int signgam;
+
+Look in the entry, gamma(3M), in your manual for a detailed
+description of this function.
+double	j0(x) double x;
+Returns the Bessel function of x of the first kind of order 0.
+#include <math.h>
+
+j0 returns the Bessel function of x of the first kind of order 0.
+
+SEE ALSO
+j1 jn
+y0 y1 yn
+double	j1(x) double x;
+Returns the Bessel function of x of the first kind of order 1.
+#include <math.h>
+j1 returns the Bessel function of x of the first kind of order 1.
+
+SEE ALSO
+j0 jn
+y0 y1 yn
+double	jn(n,x) int n; double x;
+Returns the Bessel function of x of the first kind of order n.
+#include <math.h>
+
+jn returns the Bessel function of x of the first kind of order n.
+
+SEE ALSO
+j0 j1
+y0 y1 yn
+long int    labs(x) long int x;
+Returns the absolute value of its argument.
+#include <math.h>
+
+Labs returns the absolute value of its argument.   It is just like
+abs, except that the argument and result are of type long int.
+
+In a two's complement notation, the absolute value of the most
+negative integer is either undefined or the integer itself.
+
+SEE ALSO
+abs
+double	ldexp(value, exp) double x; int exp;
+Returns the quantity value * (2 ** exp).
+
+Ldexp returns the quantity value * (2 ** exp).
+
+SEE ALSO
+frexp
+double	modf(value, iptr) double value; int *iptr;
+Returns x and stores n in *iptr such that value = n + x.
+
+Modf splits a floating point number into an integer part, n, and a
+fractional part x such that the argument, value, is equal to n + x.
+The function returns x and stores the integer n in the location pointed 
+to by iptr.  The |x| < 1.0.  
+
+SEE ALSO
+frexp
+double	tanh(x) double x;
+Returns the hyperbolic tangent of x.
+#include <math.h>
+
+Tanh computes a floating point approximation to the hyperbolic
+tangent function of x.
+
+SEE ALSO
+tan
+int	isalnum(c) char c;
+Returns a non-zero value if c is the code for an alphanumeric character.
+#include <ctype.h>
+
+Isalnum returns a non-zero value if c is the code for an alphanumeric 
+character, and 0 otherwise.
+
+The function isascii is defined on all integer values.
+This macro is defined only where isascii(c) is true and on the single
+non-ASCII value EOF.
+int	isalpha(c) char c;
+Returns a non-zero value if c is the code for an alphabetic character.
+#include <ctype.h>
+
+Isalpha returns a non-zero value if c is the code for an alphabetic
+character, and 0 otherwise.
+
+The function isascii is defined on all integer values.
+This macro is defined only where isascii(c) is true and on the single
+non-ASCII value EOF.
+int	isascii(c) char c;
+Returns a non-zero value if c is an ASCII character code.
+#include <ctype.h>
+
+Isascii returns non-zero if c is non-negative and less than 0200 (the
+size of the standard 128-character ASCII character set), and 0
+otherwise.  Isascii operates on any value of type int.
+int	iscntrl(c) char c;
+Returns a non-zero value if c is the code for a "control character".
+#include <ctype.h>
+
+Iscntrl returns a non-zero value if c is the code for a "control
+character", and 0 otherwise.  A control character is defined as one
+that is not a printing character.   In the standard 128-character 
+ASCII set, control characters are those with codes less than 040, 
+and also 0177 (the delete character).
+
+The function isascii is defined on all integer values.
+This macro is defined only where isascii(c) is true and on the single
+non-ASCII value EOF.
+int	iscsym(c) char c;
+Returns a non-zero value if c is acceptable as part of an identifier.
+#include <ctype.h>
+
+Iscsym returns a non-zero value if c is the code for a character that
+may appear in an identifier, that is, the C compiler will accept c as
+part of an identifier.  Otherwise, the function returns 0.
+
+The characters for which iscsym(c) returns a non-zero value include,
+at the very least, the alphanumeric characters and the underscore.
+It may include more, depending on the implementation.
+
+The function isascii is defined on all integer values.
+This macro is defined only where isascii(c) is true and on the single
+non-ASCII value EOF.
+int	iscsymf(c) char c;
+Returns a non-zero value if c can be the first character of an identifier.
+#include <ctype.h>
+
+Iscsymf returns a non-zero value if c is the code for a character
+that may appear as the first character of an identifier, that is, the
+C compiler will accept c as the first character of some identifier.  
+Otherwise, the function returns 0.
+
+The characters for which iscsymf(c) returns a non-zero value include,
+at the very least, the alphabetic characters and the underscore.
+It may include more, depending on the implementation.
+
+The function isascii is defined on all integer values.
+This macro is defined only where isascii(c) is true and on the single
+non-ASCII value EOF.
+int	isdigit(c) char c;
+Returns a non-zero value if c is the code for a decimal digit.
+#include <ctype.h>
+
+Isdigit returns a non-zero value if c is the code for a decimal
+digit, and 0 otherwise.
+
+The function isascii is defined on all integer values.
+This macro is defined only where isascii(c) is true and on the single
+non-ASCII value EOF.
+int	isgraph(c) char c;
+Returns a non-zero value if c is any printing character other than space.
+#include <ctype.h>
+
+Isgraph returns a non-zero value if c is the code for a "graphic"
+character, that is, any printing character other than a space.
+Otherwise, 0 is returned.  A printing character is one that is not a
+control character.  If the standard 128-character ASCII set is used, 
+isgraph(c) will return a non-zero value for characters with codes 
+041 through 0176.
+
+The function isascii is defined on all integer values.
+This macro is defined only where isascii(c) is true and on the single
+non-ASCII value EOF.
+
+SEE ALSO
+isprint
+int	islower(c) char c;
+Returns a non-zero value if c is a lowercase alphabetic character.
+#include <ctype.h>
+
+Islower returns a non-zero value if c is the code for a lowercase
+alphabetic character, and 0 otherwise.
+
+The function isascii is defined on all integer values.
+This macro is defined only where isascii(c) is true and on the single
+non-ASCII value EOF.
+int	isodigit(c) char c;
+Returns a non-zero value if c is the code for an octal digit.
+#include <ctype.h>
+
+Isodigit returns a non-zero value if c is the code for an octal
+digit, that is, 0, 1, 2, 3, 4, 5, 6, or 7.  Otherwise, the function
+returns 0.
+
+The function isascii is defined on all integer values.
+This macro is defined only where isascii(c) is true and on the single
+non-ASCII value EOF.
+int	isprint(c) char c;
+Returns a non-zero value if c is the code for a printing character.
+#include <ctype.h>
+
+Isprint returns a non-zero value if c is the code for a printing
+character, and 0 otherwise.  A printing character is one that is not
+a control character.  If the standard 128-character ASCII set is used, 
+isprint(c) will return a non-zero value for characters with codes 
+040 through 0176.
+
+The function isascii is defined on all integer values.
+This macro is defined only where isascii(c) is true and on the single
+non-ASCII value EOF.
+
+SEE ALSO
+isgraph
+int	ispunct(c) char c;
+Returns a non-zero value if c is a punctuation character.
+#include <ctype.h>
+
+Ispunct returns a non-zero value if c is the code for a punctuation
+character, that is, a printing character that is neither a control
+character or an alphanumeric character.  Otherwise, the function
+returns 0.
+
+The function isascii is defined on all integer values.
+This macro is defined only where isascii(c) is true and on the single
+non-ASCII value EOF.
+int	isspace(c) char c;
+Returns a non-zero value if c is the code for a whitespace character.
+#include <ctype.h>
+
+Isspace returns a non-zero value if c is the code for a whitespace
+character, and 0 otherwise.  If the standard 128-character ASCII set
+is used, isspace(c) returns a non-zero value for characters with
+codes 011 (horizontal tab), 012 (newline), 013 (vertical tab), 
+014 (form feed), 015 (carriage return), and 040 (space).
+
+The function isascii is defined on all integer values.
+This macro is defined only where isascii(c) is true and on the single
+non-ASCII value EOF.
+
+ALSO KNOWN AS
+iswhite
+int	iswhite(c) char c;
+Returns a non-zero value if c is the code for a whitespace character.
+#include <ctype.h>
+
+Iswhite returns a non-zero value if c is the code for a whitespace
+character, and 0 otherwise.  If the standard 128-character ASCII set
+is used, iswhite(c) returns a non-zero value for characters with
+codes 011 (horizontal tab), 012 (newline), 013 (vertical tab), 
+014 (form feed), 015 (carriage return), and 040 (space).
+
+The function isascii is defined on all integer values.
+This macro is defined only where isascii(c) is true and on the single
+non-ASCII value EOF.
+
+ALSO KNOWN AS
+isspace
+int	isupper(c) char c;
+Returns a non-zero value if c is an uppercase alphabetic character.
+#include <ctype.h>
+
+Isupper returns a non-zero value if c is the code for an uppercase
+alphabetic character, and 0 otherwise.
+
+The function isascii is defined on all integer values.
+This macro is defined only where isascii(c) is true and on the single
+non-ASCII value EOF.
+int	isxdigit(c) char c;
+Returns a non-zero value if c is the code for a hexadecimal digit.
+#include <ctype.h>
+
+Isxdigit returns a non-zero value if c is the code for a hexadecimal
+digit, that is, 0-9, A, B, C, D, E, F, a, b, c, d, e, or f.
+Otherwise the function returns 0.
+
+The function isascii is defined on all integer values.
+This macro is defined only where isascii(c) is true and on the single
+non-ASCII value EOF.
+int	toascii(c) char c;
+Reduces any integer value to the range of valid ASCII character codes.
+#include <ctype.h>
+
+Toascii takes any integer value and reduces it to the range of valid
+ASCII character codes by discarding the low seven bits of the value c.
+
+If c is valid ASCII code, the function returns the argument.
+int	toint(c) char c;
+Returns the "weight" of a hexadecimal digit.
+#include <ctype.h>
+
+Toint returns the weight of a hexadecimal digit, and -1 if c is not a
+hexadecimal digit.  The weights of hexadecimal digits are 0 - 9 for
+the hexadecimal digits '0' -'9' respectively, 10 for 'A' or 'a',
+11 for 'B' or 'b', ... 15 for 'F' or 'f'.
+if (expression)		If the <statement> is a compound statement,
+  then <statement>	it must be enclosed in {}.
+  [else <statement>]
+
+while (expression)	If <statement> is a compound statement,
+    <statement>		it must be enclosed in {}.
+
+do <statement>		If <statement> is a compound statement,
+while (expression)	it must be enclosed in {}.
+
+for ([initialize]; [test condition]; [action];)
+    <statement>
+
+Most commonly, the first expression initializes a control variable.  
+The second expression is a test condition - the for loop continues 
+executing until this condition is met (ie, the test is true).  
+The third expression is an action that is taken after each iteration 
+of the for loop.  Most commonly, the action increments/decrements the 
+value of the control variable.  If <statement> is a compound statement, 
+it must be enclosed in {}.
+
+Any one of the three expressions may be omitted.  If the second
+expression, the test condition, is omitted, it is treated as
+permanently true.  This causes the for loop to execute infinitely,
+presumeably to be broken by some other means, such as a break or
+return statement.
+switch (expression)
+    case '<constant expression>': <statement>
+				  break;
+    case '<constant expression>': <statement>
+				  break;
+	    .
+	    .
+    [default: <statement>
+	      break;]
+
+C Language Operator Precedence
+    Operator				Associativity
+    ()   []   -> .			left to right
+    !  ~  ++ -- - (type) * & sizeof	right to left
+    *   /   %				left to right
+    +   -				left to right
+    <<   >>				left to right
+    <   <=   >   >=			left to right
+    ==   !=				left to right
+    &					left to right
+    ^					left to right
+    |					left to right
+    &&					left to right
+    ||					left to right
+    ?:					right to left
+    =   +=   -=   etc.			right to left
+    ,					left to right
+
+
+int main (argc, argv, envp) int argc; char *argv[]; char *envp[];
+
+main is a C program's entry point; it is given control when the program is
+first started.  It is always called with two arguments, conventionally known as
+argc and argv, through which the program can access the arguments with which it
+was started.  Do not confuse the arguments to main (argc and argv) with the
+arguments given to the program on the invoking command line.  argc and argv are
+ways that main can access the latter.  The program arguments consist of a set
+of words.  argc and argv view the program arguments as a list of words:argc is
+an int that gives the number of words in the list, and argv is an array of
+character pointers which each point to a word in the list.
+
+For instance, if a program called "extract" is invoked by the shell command
+"extract lines matching 'excel in'", its arguments would be three words:
+"lines", "matching", and "excel in".  (Note that the quotes on the command line
+served to tell the shell to include the space in the word before it called the
+program, but they do not appear in the word itself.)
+
+Some systems also call main with a third argument, envp, which allows the
+program to access the "environment variables" it has inherited from the program
+that called it.  envp is an array of character pointers, each of which points
+to a string of the form "VAR=value".  Most programs do not use this argument
+directly but instead use the library function getenv(3) to retrieve the value
+of a given environment variable.
+
+main must return an integer value to the program that invoked it.  It may
+return it simply by executing a return statement with that value as its
+argument, as in return(0).  It may also return a value by using the exit(2)
+system call (which may also be used by any function in the program).  By
+convention, a return value of zero indicates that the program succeeded, and a
+nonzero value indicates that it failed in some way.  Alas, there are no widely
+established conventions governing exactly which nonzero values mean what.  It
+is a good idea to end main with a return(0) statement to keep the system from
+thinking that the program failed when it really didn't.
+
+See the documentation for your shell (usually sh(1) or csh(1) in the Unix
+documentation) for more information on environment variables and program return
+values.
+
+int is the type given to integer values that fit into the machine's "natural"
+word size.  On 32-bit machines (MC68000, VAX, NS32000, Pyramid, Gould) an int
+is 32 bits wide (same as a long); on 16-bit machines (PDP-11, 8086) it is 16
+bits wide (same as a short).  Avoid declaring as int values that may be too
+large to fit into 16 bits.  Programmers who say "int" when they mean "long" are
+your leading sources of nonportable software.
+
+Actual function arguments of types that are shorter than an int (short and
+char) are promoted to int before being passed to the function, but values that
+are long are not demoted to int.  Be especially careful not to pass an int to a
+function that is expecting a long.
+
+int values, if implemented properly, are the size of data easiest for the
+hardware to pass around inside.  Using a char instead of an int for small
+values does not always make your code more efficient.  Even though the machine
+may have to move fewer bits around to assign a char to an int, for example, it
+may still have to perform one or more sign extensions to fit the char into the
+new value, which is much more expensive.  You might be able to get away with it
+by declaring the char to be unsigned, thus avoiding the sign extensions, but
+beware that your compiler may not be so cooperative as to support unsigned
+chars properly, or at all.
+
+
+long is the type given to integer values that may be very large.  A long is
+almost always 32 bits wide on 32-bit machines (MC68000, VAX, etc.) as well as
+16-bit machines (PDP-11, 8086).  It may be even larger than that on big
+machines, such as Crays, but it is almost a sure bet that it will be at least
+32 bits wide.  On 32-bit machines, long is the same size as int, but do not
+rely on its always being so if you are concerned about portability.
+
+long values that are passed as function arguments are passed as longs, without
+being demoted.  Be sure that the function is really expecting a long value,
+however; passing a long to a function that expects an int on a 16-bit machine
+will almost certainly cause a core dump.
+
+
+short is the type given to integer values of moderate range.  A short is almost
+always 16 bits wide.  On many 16-bit machines (PDP-11, 8086) a short is the
+same size as an int, but do not rely on it always being so if you are worried
+about portability.
+
+short values that are passed as function arguments are promoted to int before
+actually being passed to the function.  This may imply that they will be
+sign-extended.
+
+Using a short instead of an int for small values does not always make your code
+more efficient.  Even though the machine may have to move fewer bits around to
+assign a short to an int, for example, it may still have to perform one or more
+sign extensions to fit the short into the new value, which is much more
+expensive.  You might be able to get away with it by declaring the short to be
+unsigned, thus avoiding the sign extensions, but beware that your compiler may
+not be so cooperative as to support unsigned shorts properly.
+
+
+char is the data type given to small integer values.  A char is almost always 8
+bits wide, though some implementations allow only 7 bits.  These are most often
+used to store ASCII characters.
+
+char values that are passed as function arguments are promoted to int before
+actually being passed to the function.  This may imply that they will be
+sign-extended.  Unexpected sign extension often also cause problems when using
+char values as array indices -- it is best to explicitly mask the value in the
+array index, as in array[(c & 0xff)].
+
+There are still some systems that do not support values of the type unsigned
+char, mostly due to deficiencies in the machine architecture, so if you're
+concerned about portability you should apply explicit masking operations (&) to
+an int to yield an "unsigned" 8-bit quantity.
+
+Using a char instead of an int for small values does not always make your code
+more efficient on some machines.  Even though the machine may have to move
+fewer bits around to assign a char to an int, it may still have to perform one
+or more sign extensions to fit the char into the new value, which is much more
+expensive.  You might be able to get away with it by declaring the char to be
+unsigned, thus avoiding the sign extensions, but see the previous paragraph.
+
+char values that are passed as function arguments are promoted to int before
+actually being passed to the function.  This may imply that they will be
+sign-extended.
+
+
+enum is the data type given to a value that may assume one a limited (small)
+set of values.
+
+There are still some compilers that do not support enum, so you should avoid
+using it for maximum portability.  It is always possible to simulate a given
+enum by declaring the variable as an int and using #define to create the
+possible values that it may assume.
+
+The keyword const can be added before the declaration of an object to make
+that object a constant instead of a variable.
+
+Example:	const int foo = 1;
+
+Since a constant cannot be assigned to, it must be initialized.  Declaring
+something const ensures that its value will not change within its scope.
+const is a type modifier.  It is therefore possible and often desireable to
+declare a function that returns a constant.
+
+Example:	const char *peek(int i)	    // function returning a constant
+		{
+		    return private[i];
+		}
+
+Here are some examples: (from pp 271 of STROUSTRUP)
+
+		const a = 10; *pc = &a, *const cpc = pc;
+		int b, *const cp = &b;
+
+This declares a: a constant integer of value 10, pc: a pointer to a constant
+integer, cpc a constant pointer to a constant integer, b: an integer, and
+cp: a constant pointer to integer.  The value of a, cpc, and cp cannot be
+changed after inialization.  The value of pc can be changed and so can the
+object pointed to by cp.
+
+(from pp 62 of STROUSTRUP)
+A non-member function that is allowed access to a private part of a class is
+called a friend of that class.  A function is made a friend of a class by a
+friend declration in that class. 
+
+Example:    class foo;
+	    class bar { 
+		float v[4];
+		// ...
+		friend vector multiply( foo&, bar& );
+	    };
+	    
+	    class foo {
+		vector v[4];
+		// ...
+		friend vector multiply( foo&, bar& );
+	    };
+
+The friend function introduces the name of the function into the outermost
+scope of a program and is checked against other declarations of that name.
+A friend declaration can be placed in either the private or public part of a
+class declaration, it does not matter where.
+
+
+It is not unusual for all functions of one class to be friends of another.
+There is a short way of expressing this:
+	    
+	    class x {
+		friend class y;
+		// ...
+	    };
+
+This friend declaration makes all of y's member functions friends of x.
+
+(from pp 149 of STROUSTRUP)
+The inline specifier is only a hint to the compiler.  It does not affect the
+meaning of the program and may be ignored.  I indicates that inline
+substitution of the function body is preferred to the usual function call
+implementation.  
+
+A function that is defined within the declaration of a class is inline by
+default.  You can indicate that you want a function inline expanded by
+preceding its definition by the keyword inline, or, for a member function,
+simply by including the function definition in the class declaration.  
+
+When used well, inline functions can increase the running speed and decrease
+the object code size of a program.  However, inline functions can clutter
+class declarations and slow down compilation.  They should be avoided when
+they are not necessary.  For in line substitution to be of substantial
+benefit, the function must be very small.
+
+
+(from pp 266,30 of STROUSTRUP)
+new creates objects that can be used after returning from the object in
+which it is created.  An object created by new exists until it is explicitly
+destroyed by delete, then the space that it occupied can be reused by a
+subsequent new.  There is no "garbage collector" that looks out for
+unreferenced objects and maked them available for reuse.  The delete
+operator may be applied only to a pointer returned by new or to zero.
+Applying new to zero has no effect.  
+
+Vectors of objects can be created using new.  
+
+Example:
+
+	char *save_string(char* p)
+	{
+	    char *s = new char[strnlen(p) + 1];
+	    strcpy(s,p);
+	    return s;
+	}
+
+Note that to de-allocate space allocated by new, delete must be able to
+determine the size of the object allocated.  
+
+Example:
+
+
+(from pp 90 of STROUSTRUP)
+overload is used to give the same name to functions that perform the same task
+on objects of different types.  It is convenient to give identical names to
+functions that perform the same task.
+
+Example:
+
+	overload print;
+	void print(int);
+	void print(char*);
+
+To protect the programmer for the accidental misuse of a name, a name can be
+used for more than one function only after it is declared to be overloaded.
+
+(from pp 122 of STROUSTRUP)
+	class date {	
+	    int month, day, year;
+	public:
+	    void set(int, int, int);
+	    void get(int*, int*, int*);
+	    void next();
+	    void print();
+	};
+
+The public label separates a class body into two parts.  The names in the
+first part are private and can only be used by member functions.  The names in
+the second part are public and make up the interface to that class. 
+
+
+(from pp 136 of STROUSTRUP)
+In a member function, one can refer directly to members of the object for
+which the member function is invoked.
+
+Example:
+
+	class x {
+	    int m;
+	public:
+	    int readm() { return m; }
+	};
+
+	x aa;
+	x bb;
+
+	void f()
+	{
+	    int a = aa.readm();
+	    int b = bb.readm();
+	    // ...
+	}
+
+In the first call of the member readm(), m refers to aa.m and in the second
+it refers to bb.m.
+
+A pointer to the object for which a member function is invoked constitutes a
+hidden arguement to the function.  The implicit arguement can be explicitly
+refered to as this.  In every function os a class x, the pointer this is
+implicitly declared as 
+
+	x* this;
+
+and initialized to point to the object for which the member function is
+invoked.  Since this is a keyword it cannot be explicitly declared.  Class x
+could equivalently be declared like this:
+
+	class x {
+	    int m;
+	public:
+	    int readm() { return this->m; }
+	};
+
+Using this when refering to members is unnecessary; the major use of this is
+for writing member functions that manipulate pointers directly.
+
+
+(from pp 137 of STROUSTRUP)
+Virtual functions overcome the problems with the type-field solution by
+allowing the programmer to declare functions in a base class that can be
+redefined in each derived class.  The compiler and loader will guarantee the
+correct correspondence between objects and functions applied to them.  
+
+Example:
+
+	struct employee {
+	    employee*	next;
+	    char*	name;
+	    short	department;
+	    // ...
+	    virtual void print();
+	};
+
+The keyword virtual indicates that the function print() can have different
+versions for different derived classes and that it is the task of the
+compiler to find the appropriate one for each call of print().  The type of
+the function is declared in the base class and cannot be redeclared in a
+derived class.  A virtual function must be defined for the class in which it
+is first declared.
+
+Example:
+
+	void employee::print()
+	{
+	    cout << name << "\t" << department << "\n";
+	    // ...
+	};
+
+The virtual function can therefore be used even if no class is derived from
+its class, and a derived class that does not need a special version of a
+virtual function need not provide one.  When deriving a function, one simply
+provides an appropriate function if it is needed.  
+
+(from pp 201 of STROUSRUP)
+delete de-allocates space allocated by new.  In order to de-allocate the
+space, delete must be able to determine the size of the object allocated.
+
+Example:
+
+	int main(int argc, char* argv[])
+	{
+	    if (argc < 2) exit(1);
+	    char* p = save_string(arg[1]);
+	    delete p;
+	}
+
+Note that delete is the only way to reclaim space allocated by new; there is
+no "garbage collector" that looks for unreferenced objects and de-allocates
+them.
+
+
+(from pp 91 STROUSTRUP)
+A class is like a struct but with access restrictions.  Classes can contain a
+sequence of objects of various types, a set of functions for manipulating
+these objects, and a set of restrictions on the access to these objects and
+functions.
+
+Example:
+
+	class date {	
+	    int month, day, year;
+	public:
+	    void set(int, int, int);
+	    void get(int*, int*, int*);
+	    void next();
+	    void print();
+	};
+
+The month, day, and year objects are private to the class date and are only
+available to member functions and friends.  The objects under the public:
+can be used by any function.
+
+Classes my be declared within another class.  That however is only a
+notational convenience since the inner class belongs to the enclosing scope.
+
+Example:
+
+	int x;
+
+	class enclose {
+	    int x;
+	    class inner {
+		int y;
+		void f(int);
+	    };
+	    int g(inner*);
+	};
+
+	inner a;
+	void inner::f(int i) { x = i; } // assign to ::x
+	int enclose::g(inner* p) { return p->y; } // error
+
+(from pp 251,281,284 of STROUSTRUP)
+C++ allows the user to define new operators for manipulating class objects.
+One does this by defining the new operator within the class definition and
+then writing functions which give the new operator meaning.  
+
+Once the operators have been defined:
+
+	    class complex {
+		double re, im;
+	    public:
+		complex (double r, double i) {re = r; im = i;} 
+		friend complex opertor+(complex, complex);
+		friend complex opertor*(complex, complex);
+	    }; 
+
+then operator+() and operator*() can be written. 
+
+Then one can write:
+
+	    complex x = a + b;
+		or
+	    complex y = operator+(a, b);
+
+(from pp 170 of STROUSTRUP)
+You can define a integer data item explicitly as signed  rather than depending
+on the machine architecture automatically representing an int as signed.
+    
+    signed int i;     // explicit signed 
+    unsigned int j;   //explicit unsigned...uses all sizeof(int) bits 
+    int k;	      // usually signed but may be unsigned on some machines 
+
+Reserved for future use! (from pp 246 of STROUSTRUP)
+Reserved for future use! (from pp 246 of STROUSTRUP)
+
+netlong = htonl(hostlong) u_long netlong, hostlong;
+Converts 32 bit quantity from host byte order to network byte order.
+#include <sys/types.h>
+#include <netinet/in.h>
+
+netshort = htons(hostshort) u_short netshort, hostshort;
+Converts 16 bit quantity from host byte order to network byte order.
+#include <sys/types.h>
+#include <netinet/in.h>
+
+hostlong = ntohl(netlong) u_long hostlong, netlong;
+Converts 32 bit quantity from net byte order to host byte order.
+#include <sys/types.h>
+#include <netinet/in.h>
+
+hostshort = ntohs(netshort) u_short hostshort, netshort;
+Converts 16 bit quantity from net byte order to host byte order.
+#include <sys/types.h>
+#include <netinet/in.h>
+
+struct hostent	*gethostent()
+Reads the next line of the network host data base file, /etc/hosts.
+If necessary, it opens the file.
+#include <netdb.h>
+
+struct hostent	*gethostbyname(name) char *name;
+Searches network host file /etc/hosts for entry with matching host name.
+#include <netdb.h>
+
+struct hostent	*gethostbyaddr(addr, len, type) char *addr; int len, type;
+Searches network host file /etc/hosts for entry with matching host address.
+#include <netdb.h>
+
+	sethostent(stayopen) int stayopen;
+Opens and rewinds the network host database file /etc/hosts.
+#include <netdb.h>
+
+If the argument stayopen is non-zero, the database will remain open
+between calls to the function gethostent.
+	endhostent()
+Closes the network host database file /etc/hosts.
+#include <netdb.h>
+
+struct netent	*getnetent()
+Reads the next line of the network data base file, /etc/networks.
+If necessary, it opens the file.
+#include <netdb.h>
+
+struct netent	*getnetbyname(name) char *name;
+Searches network data base file /etc/networks for entry with matching net name.
+#include <netdb.h>
+
+struct netent	*getnetbyaddr(net, type) long net; int type;
+Searches network file /etc/networks for entry with matching net address.
+#include <netdb.h>
+
+	setnetent(stayopen) int stayopen;
+Opens and rewinds the network database file /etc/networks.
+#include <netdb.h>
+
+If the argument stayopen is non-zero, the database will remain open
+between calls to the function getnetent.
+	endnetent()
+Closes the network database file /etc/networks.
+#include <netdb.h>
+
+	innetgr(netgroup, machine, user, domain)
+char *netgroup, *machine, *user, *domain;
+Returns 1 if netgroup contains the machine, user, domain triple; 0 otherwise.
+
+	setnetgrent(netgroup) char *netgroup;
+Sets up netgroup as that from which function getnetgrent will obtain members.
+
+	endnetgrent()
+Frees the space allocated during calls to function getnetgrent.
+
+	getnetgrent(machinep, userp, domainp) 
+char **machinep, **userp; **domainp;
+Returns next member of a network group - information returned via arguments.
+
+struct protoent	*getprotoent()
+Reads the next line of the network protocol data base file /etc/protocols.
+If necessary, it opens the file.
+#include <netdb.h>
+
+struct protoent *getprotobyname(name) char *name;
+Searches file /etc/protocols for entry with matching protocol name.
+#include <netdb.h>
+
+struct protoent *getprotobynumber(proto) int proto;
+Searches file /etc/protocols for entry with matching protocol number.
+#include <netdb.h>
+
+	setprotoent(stayopen) int stayopen;
+Opens and rewinds the network protocol database file /etc/protocols.
+#include <netdb.h>
+
+If the argument stayopen is non-zero, the database will remain open
+between calls to the function getprotoent.
+	endprotoent()
+Closes the network protocol database file /etc/protocols.
+#include <netdb.h>
+
+struct servent	*getservent()
+Reads the next line of the network services data base file /etc/services.
+If necessary, it opens the file.
+#include <netdb.h>
+
+struct servent	*getservbyname(name, proto) char *name, *proto;
+Searches file /etc/services for entry with matching service name -
+if proto argument is non-NULL, entry must match protocol also.
+#include <netdb.h>
+
+struct servent	*getservbyport(port, proto) int port; char *proto;
+Searches file /etc/services for entry with matching port number -
+if proto argument is non-NULL, entry must match protocol also.
+#include <netdb.h>
+
+	setservent(stayopen) int stayopen;
+Opens and rewinds the network services data base file /etc/services.
+#include <netdb.h>
+
+If the argument stayopen is non-zero, the database will remain open
+between calls to the function getservent.
+Closes the network services data base file /etc/services.
+#include <netdb.h>
+
+unsigned long	inet_addr(cp) char *cp;
+Interprets character string representing a number in the Internet
+"." notation, returning number suitable for use as Internet address.
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+
+int	inet_network(cp) char *cp;
+Interprets character string representing a number in the Internet
+"." notation, returning number suitable for use as Internet network number. 
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+
+</WeNDy ThE POoH/>
+dbadd common "inet_makeaddr" <<"</WeNDy ThE pOoH/>"
+struct in_addr	inet_makeaddr(net, ina) int net, ina;
+Constructs Internet address from specified net number and local net address.
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+
+int	inet_lnaof(in) struct in_addr in;
+Returns local network address portion of the specified Internet host address.
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+
+Returns network number portion of the specified Internet host address.
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+
+char	*inet_ntoa(in) struct in_addr in;
+Returns a pointer to a string in base 256 notation "d.d.d.d".
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+
+int	rcmd(ahost, inport, locuser, remuser, cmd, fd2p)
+char **ahost; u_short inport; char *locuser, *remuser, *cmd; int *fd2p;
+Executes a command on a remote machine using an authentication scheme
+based on reserved port numbers.
+
+int	rresvport(port) int *port;
+Obtains a socket with a privileged address bound to it.
+
+int	ruserok(rhost, superuser, ruser, luser)
+char *rhost; int superuser; char *ruser, *luser;
+Checks if the request for service from the remote host is allowed.
+
+int	rexec(ahost, inport, user, passwd, cmd, fd2p)
+char **ahost; u_short inport; char *user, *passwd, *cmd; int *fd2p;
+Return stream to a remote command.
+

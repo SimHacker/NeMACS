@@ -1,0 +1,120 @@
+Emacs release V2.20 supports asynchronous processes using pipes for
+communication.  The asynchronous process facility is used to implement
+command execution (execute-shell-command) and interactive shell windows
+(shell).  In theory this mechanism will work on all Unices except V6 and
+V7, but it has only been thoroughly tested under System V, System III, and
+4.[23]bsd.
+
+Some programs have trouble running interactively in a window (see
+start-interactive-process).  Usually this is because the program is
+designed to behave differently when stdin or stdout is or is not a
+terminal.  Since stdin and stdout are connected to pipes in asynchronous
+processes running under the pipe mechanism, such processes do not realize
+that they are being used interactively.  They may not generate prompts, and do
+not line buffer their output as they would if stdout was a terminal.
+Some programs have a way to force them to behave as if they were talking to
+a terminal, as does the -i flag of sh and csh.
+
+To run properly in an interactive process using pipes, as on System V,
+a program must be careful to flush its output buffers before reading input.
+On many systems, adb does not do this, making it difficult to
+use in an interactive window.
+
+For those interested in the internals of the pipe mechanism, the code
+resides in the file D.unix/pipechan.c.  The pipe mechanism will not work on V7
+systems, though it works on all other widely used flavors of Unix (SYS_III,
+SYS_V, 4.nbsd).  In theory, the code will work on any system that supports
+pipes (ie, all unix).  In practice, unless someone can find a way to
+reliably tell when a process associated with a pipe has really gone away
+(as opposed to the pipe just being empty), it requires SIGCHLD or wait3 to
+detect when processes have died, without hanging as wait does.  kill(pid,
+0) does not work here, because it will return success even for a zombie
+process (which has exited, but on which Emacs has not waited; Emacs will
+not wait on it unless it thinks it has exited, etc.).  One possible
+solution might be to have Emacs try writing to the processes' input pipe,
+which may generate an error if the process no longer exists.
+
+Pipe Connect for Emacs Foreign Process Handling
+
+Under Unix System V release 2, the EIPC (Emacs interprocess communication)
+facility allows a foreign process to use named pipes to connect to an Emacs
+session.  The following are the basic characteristics of named pipes that
+are used by emacs:
+
+- Any user may create a named pipe
+
+- Permission for any user to open, read, and write an existing named
+  pipe is based on the ordinary Unix permission mecahnism.
+
+- An attempt to open a named pipe for writing, when no other process
+  has that pipe open for reading, will result in an error return.
+
+- A named pipe may be opened normally for reading, regardless of
+  whether anyone else has the pipe open for writing or not.
+
+- Once a named pipe has been opened, the file may be unlinked, but
+  the  file descriptor may still be used for reading or writing.
+  This is the same as for ordinary Unix files.
+
+- Reads from named pipes may be made non-blocking.
+
+- An attempt to write on a named pipe which is not opened by some
+  other process for reading reults in an error return.  This is
+  true even though the pipe was previously opened successfully.
+
+The implementation is as follows:
+
+When emacs starts, the routine InitChan() creates a pair of named
+pipes, called /tmp/ttyXX_in and /tmp/ttyXX_out.  It ONLY creates the
+pipes at this time; it does not attempt to open either of them.
+
+On each pass through fill_chan(), emacs attempts to open the file
+/tmp/ttyXX_out, with the flags O_WRONLY and O_NDELAY set.  If no
+other process has opened that file for reading, this open will fail
+immediately.
+
+When another process wishes to connect to emacs, it begins by opening
+the /tmp/ttyXX_out file, with the O_RDONLY | O_NDELAY.  It then opens
+the ttyXX_in file, with only the O_WRONLY flag set (i.e. without the
+O_NDELAY flag).  This will block the process until the emacs session
+opens the other end of the pipe.
+
+When the emacs session sees that the open of /tmp/ttyXX_out succeeds,
+indicating that someone else wants to connect, it immediately unlinks
+the file (to prevent multiple connects on the same pipe).  It then
+opens the /tmp/ttyXX_in file, with the O_RDONLY | O_NDELAY flags set,
+and immediately unlinks that file.  Two new named pipes, again called
+/tmp/ttyXX_{in|out}, are created by emacs, so it is ready for another
+process to connect.
+
+Emacs then places the named pipes in the async process list, just as
+it would for its own children, so they can be serviced by the normal
+async process routines.  The process name and buffer associated with
+the process are the same - p_connect for the first active connection,
+and p_connect<%d> for each addtional connection simultaneously active.
+The input from this process is turned over to the unexpected process
+handling routines, which can be bound by the user.
+
+The connection is at this point well established.  Both processes
+have a read and a write pipe open, and both of these pipes have been
+unlinked, so when the processes close them, they will go away - there
+is no need for emacs to try to keep track of all of the file names to
+be deleted later.  The process is repeatable, because new named pipes
+have been put in place.  The only problem is determining when the
+connecting process has closed the pipes.  In using non-blocking reads
+on a pipe, there is no way to differentiate between an empty pipe,
+and one that the other end is closed on.  However, if emacs does not
+close its ends of the pipes when the connecting process closes, it
+will continue to use process table slots for these 'dead' pipes, and
+the maximum number of open file descriptors will be reached rather
+quickly.
+
+To solve this problem, we use the behavior of write pipes.  Attempts
+to write to a pipe which no one is reading generates SIGPIPE, and
+causes a -1 return from the write call.  The InitChan() routine sets
+SIGPIPE to be ignored, so this will not crash emacs.  Then each call
+to send_chan() starts by attempting a zero-length write to the pipe.
+If the write fails, emacs assumes that whoever was on the other end
+has shut down the pipes, and it flags the process as EXITED.  This
+seems to work quite well.
+

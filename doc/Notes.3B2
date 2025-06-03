@@ -1,0 +1,35 @@
+The kernel constant MAXMEM limits the amount of "core" memory a process
+can allocate to itself. The default value on a 3b2 running SVR2.? is
+too small for Emacs to run.
+
+These are the steps to change the kernel constant MAXMEM to a size large enough
+for Emacs to run.
+
+1.  The first step is to `cd` to /etc/master.d
+    In this directory you will find several files that are used to configure
+    the 3b2.
+
+2.  Edit the file "kernel". You will find a section of this file labeled
+    Tunable Parameters. Just under that you will find MAXMEM with a number to
+    its right. Each unit represents 2K of memory. If using your 3b as a single
+    user machine, we recommend that you allow a process to access as much
+    memory is available. On a 1 Meg machine this means setting MAXMEM to 512.
+    On a machine with more memory and/or multiple users, we recommend
+    setting MAXMEM between 512 and 768 [1 Meg and 1.5 Meg].
+
+3.  Next, `cd` to /boot. This directory contains more configuration files.
+
+4.  `/etc/mkboot -k KERNEL` This command rebuilds the file KERNEL from
+    /etc/master.d/kernel.
+
+5.  The final step is to bring the machine into firmware mode and reboot.
+    To bring the machine into firmware issue the command `init 5`. N.B.: This
+    command will halt the machine. When you see FIRMWARE MODE, enter the
+    firmware password. [This is "mcp" by default] The machine will now
+    ask for the name of a program to execute. Respond with "/etc/system". It
+    will then ask for a device on which to find this program. Tell it which
+    device contains the root file system. The correct answer is most
+    likely "1".
+
+At this point your machine will come back up with the new MAXMEM value
+in effect.

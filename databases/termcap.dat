@@ -1,0 +1,204 @@
+
+     xt	    bool	Tabs are destructive, magic so char (Teleray 1061)
+
+     xs	    bool	Standout not erased by writing over it (HP 264?)
+
+     xr	    bool	Return acts like ce \r \n (Delta Data)
+
+     xn	    bool	A newline is ignored after a wrap (Concept)
+
+     xb	    bool	Beehive	(f1=escape, f2=ctrl C)
+
+     vs	    str		Sequence to start open/visual mode
+
+     ve	    str		Sequence to end	open/visual mode
+
+     vb	    str		Visible	bell (may not move cursor)
+
+     us	    str		Start underscore mode
+
+     up	    str		Upline (cursor up)
+
+     ul	    bool	Terminal underlines even though	it doesn't overstrike
+
+     ug	    num		Number of blank	chars left by us or ue
+
+     ue	    str		End underscore mode
+
+     uc	    str		Underscore one char and	move past it
+
+     ts	    str		Go to status line
+
+     ti	    str		String to begin	programs that use cm
+
+     te	    str		String to end programs that use	cm
+
+     tc	    str		Entry of similar terminal - must be last
+
+     ta	    str	  (P)	Tab (other than	^I or with padding)
+
+     sr	    str	  (P)	Scroll reverse (backwards)
+
+     so	    str		Begin stand out	mode
+
+     sg	    num		Number of blank	chars left by so or se
+
+     sf	    str	  (P)	Scroll forwards
+
+     se	    str		End stand out mode
+
+     pt	    bool	Has hardware tabs (may need to be set with is)
+
+     pc	    str		Pad character (rather than null)
+
+     os	    bool	Terminal overstrikes
+
+     ns	    bool	Terminal is a CRT but doesn't scroll.
+
+     nl	    str	  (P*)	Newline	character (default \n)
+
+     nd	    str		Non-destructive	space (cursor right)
+
+     nc	    bool	No correctly working carriage return (DM2500,H2000)
+
+     mu	    str		Memory unlock (turn off	memory lock).
+
+     ms	    bool	Safe to	move while in standout and underline mode
+
+     ml	    str		Memory lock on above cursor.
+
+     mi	    bool	Safe to	move while in insert mode
+
+     ma	    str		Arrow key map, used by vi version 2 only
+
+     ll	    str		Last line, first column	(if no cm)
+
+     li	    num		Number of lines	on screen or page
+
+     l0-l9  str		Labels on"other" function keys
+
+     ku	    str		Sent by	terminal up arrow key
+
+     ks	    str		Put terminal in	"keypad	transmit" mode
+
+     kr	    str		Sent by	terminal right arrow key
+
+     ko	    str		Termcap	entries	for other non-function keys
+
+     kn	    num		Number of"other" keys
+
+     kl	    str		Sent by	terminal left arrow key
+
+     kh	    str		Sent by	home key
+
+     ke	    str		Out of"keypad transmit" mode
+
+     kd	    str		Sent by	terminal down arrow key
+
+     kb	    str		Sent by	backspace key
+
+     k0-k9  str		Sent by	"other"	function keys 0-9
+
+     is	    str		Terminal initialization	string
+
+     ip	    str	  (P*)	Insert pad after character inserted
+
+     in	    bool	Insert mode distinguishes nulls	on display
+
+     im	    bool	Insert mode (enter); give":im=:" if ic
+
+     if	    str		Name of	file containing	is
+
+     ic	    str	  (P)	Insert character
+
+     i2	    str		Supplemental initialization string (for	status)
+
+     hz	    str		Hazeltine; can't print ~'s
+
+     hu	    str		Half-line up (reverse 1/2 linefeed)
+
+     hs	    bool	Has status line
+
+     ho	    str		Home cursor (if	no cm)
+
+     hd	    str		Half-line down (forward	1/2 linefeed)
+
+     hc	    bool	Hardcopy terminal
+
+     fs	    str		Return from status line
+
+     ff	    str	  (P*)	Hardcopy terminal page eject (default ^L)
+
+     es	    bool	OK to use escape codes on status line
+
+     eo	    str		Can erase overstrikes with a blank
+
+     ei	    str		End insert mode; give":ei=:" if ic
+
+     ed	    str		End delete mode
+
+     ds	    str		Disable	status line
+
+     do	    str		Down one line
+
+     dm	    str		Delete mode (enter)
+
+     dl	    str	  (P*)	Delete line
+
+     dc	    str	  (P*)	Delete character
+
+     db	    bool	Display	may be retained	below
+
+     da	    bool	Display	may be retained	above
+
+     dT	    num		Number of millisec of tab delay	needed
+
+     dN	    num		Number of millisec of nl delay needed
+
+     dF	    num		Number of millisec of ff delay needed
+
+     dC	    num		Number of millisec of cr delay needed
+
+     dB	    num		Number of millisec of bs delay needed
+
+     cv	    str	  (P)	Like ch	but vertical only.
+
+     cs	    str	  (P)	Change scrolling region	(vt100), like cm
+
+     cr	    str	  (P*)	Carriage return, (default ^M)
+
+     co	    num		Number of columns in a line
+
+     cm	    str	  (P)	Cursor motion
+
+     cl	    str	  (P*)	Clear screen
+
+     ch	    str	  (P)	Like cm	but horizontal motion only, line stays same
+
+     cg	    num		Number of columns less in status line
+
+     ce	    str	  (P)	Clear to end of	line
+
+     cd	    str	  (P*)	Clear to end of	display
+
+     bw	    bool	Backspace wraps	from column 0 to last column
+
+     bt	    str	  (P)	Back tab
+
+     bs	    bool	Terminal can backspace with ^H
+
+     bc	    str		Backspace if not ^H
+
+     as	    str	  (P)	Start alternate	character set
+
+     am	    bool	Terminal has automatic margins
+
+     al	    str	  (P*)	Add new	blank line
+
+     ae	    str	  (P)	End alternate character	set
+
+     DL	    str	  (P*)	Delete multiple lines (use %d for number)
+
+     CC	    str		Command	character in prototype if terminal settable
+
+     AL	    str	  (P*)	Add multiple new blank lines (use %d for number)

@@ -1,0 +1,13 @@
+BEGIN	{
+	FS = "\t";
+}
+/^TOC/	{
+	if ($3 == "H" )  {
+		print ".ne 5v";
+		print ".sp 1.25v";
+		printf("\\fB%s\t%s  \t%s\\fP\n", $4, $5, $2);
+		print ".sp .75v";
+	} else  {
+		printf("%s\t%s  \t%s\n", $4, $5, $2);
+	}
+}

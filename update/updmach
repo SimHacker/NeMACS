@@ -1,0 +1,21 @@
+: " updmach	update a specific machine "
+
+# This creates an update for the given machine, based on the timestamp file
+# created the last time that machine was update (list-mach), and arranges for
+# it to be sent to that machine.  It renames the previous timestamp file to
+# Last-mach, and creates a new list-mach that marks the time of this update for
+# the next time updmach is run for that machine.
+#
+# The list-<machine> timestamp file must exist in the current directory.  This
+# refers to the update only by the update name; it has no knowledge of which
+# files it is actually stored in, or exactly how it is to be sent.
+# It relies on mkupdate and sendupdate to worry about that.
+# 
+# Once the update has reached the receiving machine, instupdate may be run
+# there to install it.
+#
+mach=$1
+
+mv list-$mach Last-${mach} &&\
+	mkupdate Last-${mach} $mach &&\
+	sendupdate ${mach}

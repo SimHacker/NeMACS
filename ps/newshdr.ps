@@ -1,0 +1,197 @@
+% D.new/sysinit.ps	    executed by NeWS Emacs presentation engine
+%
+%		Copyright (c) 1988 UniPress Software, Inc.
+%
+% This file sets up the netscript environment (procedures, variables, etc.)
+% that are used by Emacs facilities that use the PreScript presentation engine.
+% This file is in effect prepended to all PreScript/PostScript output generated
+% by Emacs.  Such output may be rendered on a LaserWriter instead of a
+% PostScript canvas by prepending laserhdr.ps instead of news.ps.
+
+%----------------------------------------------------------------------
+% Standard fonts
+%----------------------------------------------------------------------
+
+/pointsize 18 def
+
+/tinyfont	/Times-Roman findfont	pointsize 2 idiv    scalefont def
+/bigfont	/Times-Roman findfont	pointsize 1.3 mul   scalefont def
+/hugefont	/Times-Roman findfont	pointsize 2.0 mul   scalefont def
+/romanfont	/Times-Roman findfont	pointsize	    scalefont def
+/boldfont	/Times-Bold findfont	pointsize	    scalefont def
+/italicfont	/Times-Italic findfont	pointsize	    scalefont def
+
+/cromanfont	/Courier findfont	pointsize	    scalefont def
+/cboldfont	/Courier-Bold findfont	pointsize	    scalefont def
+
+/sromanfont	/Helvetica findfont  pointsize	    scalefont def
+/sboldfont	/Helvetica-Bold findfont   pointsize	    scalefont def
+
+/numfont	/Helvetica findfont	pointsize 1.25 mul  scalefont def
+
+%----------------------------------------------------------------------
+% Standard frame and subwindow operators
+%----------------------------------------------------------------------
+
+% These will probably go away in favor of litewin.
+
+/nocurrentwindow {
+    (nocurrentwindow\n) print
+    stop
+} def
+
+systemdict /windict known not { systemdict /windict 32 dict put } if
+
+/CurrentFrame null def
+/CurrentSubwin null def
+
+/currentwindow {
+    CurrentSubwin null eq
+	{
+	    CurrentFrame null eq { nocurrentwindow } if
+	    CurrentFrame
+	}
+	{
+	    CurrentSubwin
+	}
+    ifelse
+} def
+
+% framename frame --	    makes frame current, creating it if necessary
+% 
+/frame {
+    dup				    % get the frame name
+    windict exch known not	    % see if it's a new window
+	{   			    % it is a new one
+	    dup windict exch
+ 	     {
+		newprocessgroup
+		framebuffer /new DefaultWindow send
+ 	     } fork waitprocess
+	    put
+	}
+    if
+    windict exch get /CurrentFrame exch def % make this window be the current frame
+} def
+/endframe { } def
+
+/canvas { pop } def
+/endcanvas { } def
+
+/fit { } def
+
+/winpaint {
+ 	/paintclient CurrentFrame send
+} def
+
+/framepaint {
+  	/paint CurrentFrame send
+} def
+
+/winshow {
+    0 ne {
+	{ GetCanvas /Mapped get } currentwindow send {
+	    winpaint	    % already mapped, just paint client
+	} {
+	    { newprocessgroup /map CurrentFrame send } fork pop
+	    framepaint
+	} ifelse
+	/totop CurrentFrame send
+    }  {
+	/unmap CurrentFrame send }
+    ifelse
+} def
+
+/frameshowlabel { } def
+/framelabel { 
+	{ /FrameLabel exch def } currentwindow send
+% 	framepaint
+} def
+
+/getwinsize {
+	{ FrameWidth FrameHeight BorderTop 2 mul sub} currentwindow send
+} def
+
+/getwinpos { { FrameX FrameY } currentwindow send } def
+
+/setwinsize {
+    getwinpos
+    2 2 roll
+    reshapewin
+} def
+
+/setwinpos { /move currentwindow send } def
+/reshapewin { /reshape currentwindow send } def
+
+/winbuttondownproc { pop } def
+
+%----------------------------------------------------------------------
+% drawing canvas primitives
+%----------------------------------------------------------------------
+
+% canvas initcanvas --		initializes the drawing canvas
+% 
+/initcanvas {
+    { erasepage } incanvas
+} def
+
+% canvas proc incanvas -- executes its procedure arg in the drawing canvas
+% 
+/incanvas {
+    exch pop	% ignore canvas name for now, always use DefaultFrame
+    /DefaultFrame frame
+	{ /PaintClient exch def } CurrentFrame send
+	/paint CurrentFrame send
+} def
+
+% showcanvas ensures that the drawing canvas is visible and its frame appears
+% in front of all the other frames.
+% 
+/showcanvas {
+%      /DefaultFrame frame 1 winshow
+} def
+
+% create and layout the initial set of frames
+
+/initframes {
+
+	/DefaultFrame frame
+	    550 0 600 325 reshapewin
+	    (Emacs Drawing Canvas) framelabel
+	    { /PaintClient { erasepage } def } currentwindow send
+	    0 winshow
+	endframe
+} def
+
+/killframes {
+    windict {
+	/unmap exch send pop
+    } forall
+} def
+
+/fixframes {
+    windict {
+	/ForkFrameEventMgr exch send pop
+    } forall
+} def
+
+
+%----------------------------------------------------------------------
+% define SysXxx procedures
+%----------------------------------------------------------------------
+
+
+% SysInit is invoked as the last thing done by init.ps.
+% 
+/SysInit {
+    (emacswins.ps) runns	    % Emacs style windows
+
+    (Initializing frames\n) vprint
+    initframes
+} def
+
+% SysExit is invoked just before the PreScript engine exits.
+% 
+/SysExit {
+    killframes
+} def

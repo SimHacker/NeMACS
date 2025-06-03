@@ -1,0 +1,74 @@
+: "doindex	generate index from raw file produced by Ix macros"
+#
+# usage: doindex rawindex > index.nr
+# 
+# This script is used by documents that use the tmac.unipress macro package.
+# The first argument is the name of a file that contains the output from the
+# Ix macros in the document.  This is the file into which the stderr was
+# collected when troff was run on the document.  This script generates on
+# stdout the troff source for the index, which may be formatted with 
+# 'troff -ms' to produce the finished index.
+
+rawindex=$1
+grep '^INDEX' $rawindex | sort -u '-t	' +1df -2 +2n  >TMPindex.tmp
+echo dummyline >>TMPindex.tmp
+
+cat >TMPdoindex.awk <<"EndOfAwkScript"
+#  doindex.awk  06 Feb 87  rnj
+#
+#  input line format:	INDEX \t entry \t pagenum
+#
+#  Makefile must insure that lines are sorted and unique, and
+#  that the last line of input is a throwaway.  Suggested sort:
+#	sort -u -t\t +1df -2 +2n
+
+BEGIN	{
+    FS = "\t";
+}
+
+/CHAPTER/  {
+    next;
+}
+
+{
+    if ($2 == lastentry)  {
+	pagelist = pagelist ", " $3;
+	next;
+    }
+
+    if (entry) {	
+	print "\&" entry "  " pagelist;
+	print ".br";
+	lastentry = $2;
+	pagelist = $3;
+    }
+
+    if (split($2, e, ",") > 1)  {
+	if (e[1] != key)  {
+	    key = e[1];
+	    print "\&" key ",";
+	    print ".br"
+	}
+	entry = "\\h'3n'" e[2] e[3] e[4] e[5];
+    } else
+	entry = key = $2;
+}
+
+EndOfAwkScript
+
+cat <<"EndOfHeader"
+'#\" the first few lines of index.nr to define format
+.af PN I
+.P1
+.TI "" "INDEX"
+'#.nr PO 6P
+'#.nr LL 6.5i
+.2C
+.nf
+
+EndOfHeader
+
+awk -f TMPdoindex.awk TMPindex.tmp
+
+rm TMPindex.tmp
+rm TMPdoindex.awk

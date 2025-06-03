@@ -1,0 +1,53 @@
+% ehandler.ps	    display error reports on canvas (or page)
+%
+% ErrorHandler prints errors rather than inhaling them; not as good as adobe's,
+% but better'nothing
+% 
+
+EmacsDict begin
+
+/ErrorHandler {
+    erasepage
+    clippath pathbbox	40 exch moveto pop pop pop
+    /Times-Bold findfont 40 scalefont setfont
+
+    0 -50 rmoveto
+    gsave
+    (*** ERROR **** ERROR ***) show stroke
+    grestore
+
+    /Times-Bold findfont 20 scalefont setfont
+    0 -50 rmoveto
+    gsave
+    (The contents of $error are:) show stroke
+    grestore
+    0 -20 rmoveto
+     $error { 
+ 	0 -30 rmoveto
+ 	gsave
+ 	exch 40 string cvs show
+	currentpoint exch 150 idiv 1 add 150 mul exch moveto
+ 	( :   ) show
+	dup type /arraytype eq {
+	    ([ ) show
+	    { 90 string cvs show  (  ) show
+	      currentpoint pop 580 ge {exit} if 
+	    } forall
+	    ( ]) show
+	} {
+	    90 string cvs show
+	} ifelse
+ 	stroke
+ 	grestore
+     } forall
+    showpage
+} def
+
+% UnderErrorHandler executes its argument such that any errors that it incurs
+% will be caught by ErrorHandler.
+% 
+/UnderErrorHandler {
+    { exec } stopped { ErrorHandler } if
+} def
+
+end % EmacsDict

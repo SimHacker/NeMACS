@@ -1,0 +1,18 @@
+
+	If you answer TRUE to this question then the contents of 
+einstall.LOG will be printed onto your screen.  This is the equivalent
+of a 'tail -f einstall.LOG'.   If this is the first time that you are
+installing Emacs or you have made a change in the customization, it is
+reccommended that you do watch the output of this file.  You will see 
+the installation program setting Emacs variables according to your 
+preferences and system type.  The name of each file will be printed as 
+it is compiled so you will know exactly where the trouble is should a 
+problem arise.
+
+	If you don't want to watch Emacs compile, then answer FALSE to 
+this question and Emacs will compile in the background.  If you decide
+later that you do want to see the results of the compilation, type
+'sh einstall watch'.  All of the output from the most recent installation 
+will be in the file einstall.LOG.   If you have a problem, have the 
+output of einstall.LOG available when you call UniPress at (201)985-8000.
+

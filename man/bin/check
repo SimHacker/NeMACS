@@ -1,0 +1,8 @@
+: "check	checks documents for proper macro usage"
+# usage: check file1 file2 ...
+#
+# runs checknr with flags for macros in tmac/tmac.unipress.
+# This is used by all documents.  Be sure to update this file
+# when adding a macro that should be checked to tmac.unipress.
+
+checknr -a.SC.SE -a.Cr.Ce -a.Vr.Ve -a.MS.ME $*

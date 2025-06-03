@@ -1,0 +1,559 @@
+% animate.ps	    various types of animated objects
+%
+%		Copyright (c) 1988 UniPress Software, Inc.
+% 
+% This file defines three classes of items, based on the Item class defined in
+% liteitem.ps.
+% 
+% DraggableItem	    may be dragged with the mouse
+% MovingItem	    may be dragged or may move on its own
+% ThrowableItem	    may be dragged or thrown
+% 
+
+systemdict /Item known not { (NeWS/liteitem.ps) run } if
+
+EmacsDict begin
+
+%----------------------------------------------------------------------
+% DraggableItem
+%----------------------------------------------------------------------
+
+/DraggableItem Item dictbegin
+    /ury 0		def		% bounds of parent canvas
+    /urx 0		def
+    /lly 0		def
+    /llx 0		def
+    /Client null	def
+dictend
+classbegin
+    /new { 64 64 /new super send begin
+	    gsave ItemParent setcanvas clippath pathbbox grestore
+	    /ury exch def
+	    /urx exch def
+	    /lly exch def
+	    /llx exch def
+	    currentdict
+	end
+    } def
+
+    /zap {
+	ItemCanvas /Mapped false put	% unmap the canvas
+	StopItem			% kill the event manager
+    } def
+
+    /totop {
+	ItemCanvas canvastotop
+    } def
+
+    /Hide { ItemCanvas /Mapped false put } def
+    /Show { ItemCanvas /Mapped true put } def
+
+    /PaintItem { erasepage 0 strokecanvas } def
+
+    /makeinterests {
+	makestartinterests
+	maketrackinterests
+    } def
+
+     /makestartinterests {
+ 	/StartInterest null def
+     } def
+
+    /maketrackinterests {
+	version (1.0) eq {
+	    /ItemInterests
+	} {
+	    /TrackInterests
+	} ifelse
+	10 dict dup begin
+	   /DragItem
+		AdjustButton
+		{ ItemBegin
+		   { newprocessgroup false /dragcanvas self send } fork pop
+		  ItemEnd
+		} DownTransition ItemCanvas
+		eventmgrinterest
+	    def
+	   /ItemMenu
+		MenuButton
+		{ ItemBegin
+		   { newprocessgroup 
+% 		     5 dict begin
+			/theItem self def
+			/showat ItemMenu send
+% 		     end
+		   } fork pop
+		  ItemEnd
+		} DownTransition ItemCanvas
+		eventmgrinterest
+	    def
+
+	end def
+
+
+	/ItemMenu [ 
+	    (Repaint)		{/paint theItem send}
+	    (Zap)		{/zap theItem send}
+	] /new DefaultMenu send def
+    } def
+
+    % dragpath is invoked upon each mouse increment while dragging the item.
+    % It is invoked with the new lower-left corner of the canvas on top of the
+    % stack.  It should move the canvas and perform whatever other operations,
+    % if any, are necessary to update the surrounding scene.  If it leaves a
+    % non-empty path, that path will be drawn in the overlay canvas.
+    % 
+    /dragpath {
+	gsave
+	Canvas setcanvas
+	[1 0 0 1 0 0] setmatrix
+	movecanvas
+	grestore
+	newpath
+    } def
+
+    % dragdone is invoked just after the canvas has been dragged to its new
+    % location.
+    % 
+    /dragdone nullproc def
+
+    % dragstart is invoked just before the canvas is first moved.
+    % 
+    /dragstart nullproc def
+
+    /dragcanvas {	% dragframe? (currentcanvas)  =>  - 
+    20 dict begin
+	[1 0 0 1 0 0] setmatrix % initmatrix
+	/Canvas currentcanvas def
+% 	/parent currentcanvas parentcanvas def
+	/dragframe? exch def
+% 	/absmovecanvas {
+% 	    gsave Canvas setcanvas [1 0 0 1 0 0] setmatrix
+% 	    yo add exch xo add exch movecanvas
+% 	    grestore
+% 	} def
+
+	% currentmouse
+	currentcursorlocation /yo exch neg def /xo exch neg def
+	clippath pathbbox /height exch def /width exch def pop pop
+
+	/dragstart self send
+	% gsave parent createoverlay setcanvas
+	currentcanvas parentcanvas createoverlay setcanvas
+	0 0 dragframe? {{
+	    moveto xo yo rmoveto
+	    0 height rlineto width 0 rlineto 0 height neg rlineto
+	    closepath
+	}} {{
+	    % absmovecanvas
+	    yo add exch xo add exch
+	    dragpath
+	}} ifelse getanimated waitprocess aload pop
+	grestore
+	% dragframe? {yo add exch xo add exch movecanvas} {pop pop} ifelse
+	dragframe? {
+	    % absmovecanvas
+	} {pop pop} ifelse
+	/dragdone self send
+    end
+    } def
+classend def
+
+%----------------------------------------------------------------------
+% MovingItem
+%----------------------------------------------------------------------
+
+/MovingItem DraggableItem dictbegin
+    /VelX	0	def
+    /VelY	0	def
+    /Animating?	false	def		% true if timeout pending
+    /ContinueAnimating? true def	% false if should stop animating
+    /TimeOutEvent null def
+    /NotifyUser { ItemNotifyMsg sendtoemacs } def
+
+dictend
+classbegin
+    /ItemNotifyMsg {
+	(\033[V%\n%\n) [ GA_VelX cvi GA_VelY cvi ] sprintf
+    } def
+
+    /fracsec 30 def
+    /DeltaTime .027 fracsec div def
+
+    /StartAnimate {
+ 	/ContinueAnimating? true store
+	IssueTimeOut			% issue first timeout
+    } def
+
+    /StopAnimate {
+ 	/ContinueAnimating? false store
+    } def
+
+    /IssueTimeOut {
+	/Animating? true store
+	TimeOutEvent
+	dup begin
+	    /TimeStamp currenttime DeltaTime add def
+	end sendevent
+    } def
+
+    /makeinterests {		% for 1.0 compatibility
+	maketrackinterests
+    } def
+
+    /maketrackinterests {
+	/maketrackinterests super send
+	/TimeOutEvent createevent store
+	TimeOutEvent begin
+	    /Name   /AnimateTimeOut def
+	    /Canvas ItemCanvas def
+	end
+
+	version (1.0) eq {
+	    ItemInterests
+	} {
+	    TrackInterests
+	} ifelse
+	begin
+	   /TimeOut
+		/AnimateTimeOut
+		{ ItemBegin
+		    ContinueAnimating? TimeOutAction and
+			{ IssueTimeOut }
+			{ /Animating? false store }
+		      ifelse	
+		  ItemEnd
+		} null ItemCanvas
+		eventmgrinterest
+	    def
+	   /ToggleAnimate
+		PointButton
+		{ ItemBegin
+		    Animating? {
+			StopAnimate
+		    } {
+			StartAnimate		% issue first timeout
+		    } ifelse
+		  ItemEnd
+		} DownTransition ItemCanvas
+		eventmgrinterest
+	    def
+	end
+
+	0 (Start)   {/StartAnimate theItem send} /insertitem ItemMenu send
+	0 (Stop)    {/StopAnimate theItem send} /insertitem ItemMenu send
+
+    } def
+
+    % nextpos moves item to next location.  Returns false if we should stop
+    % animation.
+    % 
+    /nextpos {  location exch VelX add exch VelY add move true } def
+
+    % nextimage sets up paint procedure for next item in sequence.  Returns
+    % false if we should stop animation.
+    % 
+    /nextimage { true } def
+    
+    % TimeOutAction is invoked every n milliseconds while animation is active
+    % (after StartAnimate and before StopAnimate).
+    % 
+    /TimeOutAction {    %  - => continue    continue = false if finished, true if not
+	nextimage nextpos and
+	pause
+    } def
+
+
+classend def
+
+%----------------------------------------------------------------------
+% Items that can be thrown with the mouse
+%----------------------------------------------------------------------
+
+/ThrowableItem MovingItem dictbegin
+
+    /ItemX	    0	def
+    /ItemY	    0	def
+
+dictend
+classbegin
+
+    /throw { % - => -  (throw item)
+	ItemCanvas setcanvas
+ 	{
+ 	    newprocessgroup
+	    InteractionLock { false dragcanvas } monitor
+ 	} fork waitprocess pop
+
+	ItemParent getcanvaslocation
+	neg exch neg exch /move self send
+	/VelX GA_VelX def
+	/VelY GA_VelY def
+	/StartAnimate self send
+    } def
+
+    /catch {
+	/StopAnimate self send
+    } def
+
+    % move item to next position, return result of checktarget
+    % (if false, stop animation)
+    % 
+    /nextpos {
+	    ItemParent getcanvaslocation
+	    /ItemY exch neg def  /ItemX exch neg def
+	    ItemX VelX fracsec div add
+	      dup llx lt { pop llx /VelX VelX neg def } if
+	      dup urx ItemWidth sub ge {
+		pop urx ItemWidth sub /VelX VelX neg def
+	      } if
+	    ItemY VelY fracsec div add
+	      dup lly lt { pop lly /VelY VelY neg def } if
+	      dup ury ItemHeight sub ge {
+		pop ury ItemHeight sub /VelY VelY neg def
+	      } if
+	movecanvas
+ 	/checktarget self send
+    } def
+
+    % if Item has hit a target, do the appropriate thing and return false
+    % indicating that the animation should stop
+    % 
+    /checktarget {
+	%  for now the target is just a magic corner of the screen
+	ItemX 900 ge ItemY 500 ge and dup
+	{   /score score 1 add store
+	    /PaintItem {
+		erasepage
+		0 strokecanvas
+		/Times-Roman findfont 25 scalefont setfont
+		20 20 moveto
+		score (     ) cvs show
+	    } def
+	    /paint self send
+ 	    NotifyUser
+	} if
+	not
+    } def
+
+    /makeinterests {
+	maketrackinterests
+    } def
+
+    /maketrackinterests {
+	/maketrackinterests super send
+	version (1.0) eq {
+	    ItemInterests
+	} {
+	    TrackInterests
+	} ifelse
+	begin
+	    % redefine super's point-action
+	   /ToggleAnimate
+		PointButton
+		{ ItemBegin
+		    Animating? {
+			catch
+		    } {
+ 			throw
+		    } ifelse
+		  ItemEnd
+		} DownTransition ItemCanvas
+		eventmgrinterest
+	    def
+	end
+    } def
+classend def
+
+/score 0 def
+
+%----------------------------------------------------------------------
+% Icon sequence animation
+%----------------------------------------------------------------------
+
+% This class animates a sequence of icons whose names are given in an array.
+% 
+/IconAnimation MovingItem dictbegin
+
+    /images nullarray def
+    /CurIndex	0	def
+    /CurIcon null def
+
+dictend
+classbegin
+
+    % imagearray parentcanvas => item
+    % 
+    /new {
+	/new super send begin
+	    /images exch def
+	    /CurIcon images 0 get def
+	    currentdict
+	end
+    } def
+
+    /nextimage {
+	/CurIndex CurIndex 1 add store
+	/CurIcon images CurIndex images length mod get store
+	/paint self send
+    } def
+
+    /PaintItem { erasepage 0 0 moveto CurIcon showicon true } def 
+
+classend def
+
+%----------------------------------------------------------------------
+% utilities
+%----------------------------------------------------------------------
+
+/senditems {	    % dict/array msg -- (sends msg to these items)
+    10 dict begin
+	/msg exch def
+	mark exch {	    % mark dict/array
+	    msg exch send pause
+	    cleartomark mark
+	} forall
+	pop		    % ..the mark
+    end
+} def
+
+/startitems {	    % dict/array => - (starts these items)
+    /StartItem senditems
+} def
+
+/zapitems {	    % dict/array => - (zaps these items)
+    /zap senditems
+} def
+
+/totopitems {
+    /totop senditems
+} def
+
+
+%----------------------------------------------------------------------
+% tests
+%----------------------------------------------------------------------
+
+/can framebuffer def
+
+/iconitems 10 dict dup begin
+    /horse
+	[ /horse1 /horse2 /horse3 /horse4 /horse5 ] can /new IconAnimation send
+    def
+    /eye
+	[ /eye /eye1 /eye2 /eye3 /eye4] can /new IconAnimation send
+    def
+    /a
+	can /new MovingItem send
+    def
+    /b
+	can /new ThrowableItem send
+    def
+end def
+
+/testicons {
+    iconitems begin
+	5 750 /move horse send
+    	{ /VelX 6 def} horse send
+
+	5 680 /move eye send
+	5 610 /move a send
+	5 620 /move b send
+    	{ /VelX 6 def  /VelY -3 def } a send
+    end
+    iconitems paintitems
+    iconitems startitems
+} def
+
+/test {
+    /a framebuffer /new ThrowableItem send def
+    5 50 /move a send
+    /paint a send
+    /StartItem a send
+} def
+
+%----------------------------------------------------------------------
+%  mouse velocity support
+%----------------------------------------------------------------------
+
+% This version of getanimated is exactly the same as the default one
+% found in util.ps, except that it records the velocity of the last mouse
+% motion before the button was released.  Velocities are recorded as user
+% coordinate distances per minute.  It may be better to average the last three
+% or so velocities...
+%  
+/GA_lasttime 0 def
+/GA_lastx 0 def
+/GA_lasty 0 def
+/GA_VelX 0 def
+/GA_VelY 0 def
+
+/getanimated {		%  proc  =>  [ x y ]
+    10 dict begin
+    /proc exch  def /y0 exch def /x0 exch def
+    currentcursorlocation /y exch def /x exch def
+    GA_constraint null ne GA_value null eq and {
+	/GA_value currentcursorlocation GA_constraint 1 eq {exch} if pop store
+    } if
+    .033333 blockinputqueue
+    {	createevent dup begin
+	  /Action [/UpTransition /DownTransition] def
+          /Exclusivity true def
+	end expressinterest
+	createevent dup /Name /MouseDragged put expressinterest
+	unblockinputqueue
+	{   
+	    GA_constraint 0 eq {/x GA_value def} if
+	    GA_constraint 1 eq {/y GA_value def} if
+	    erasepage x0 y0 moveto x y /proc load exec stroke
+	    awaitevent begin
+	      Action UpTransition eq { end exit } if
+	      /x XLocation store /y YLocation store
+
+% begin velocity code
+ 	      /dt TimeStamp GA_lasttime sub 60 mul def
+	      dt 0 eq { /dt 1 def } if
+ 	      /GA_VelX x GA_lastx sub dt div GA_VelX add 2 div store
+ 	      /GA_VelY y GA_lasty sub dt div GA_VelY add 2 div store
+ 	      /GA_lastx x store /GA_lasty y store
+ 	      /GA_lasttime TimeStamp store
+% end velocity
+
+	    end
+	} loop
+	erasepage
+	/GA_constraint null store
+	/GA_value null store
+	[x y] 
+    } fork
+    end
+} def
+
+
+%----------------------------------------------------------------------
+%
+% Alternate method of animation uses a separate process dedicated only to
+% updating the image.  This might be marginally more efficient than the event
+% manager method used above, but it is not as flexible and requires a separate
+% process besides the one used to service mousebuttons, etc.
+% 
+% - => -  (Invoke TimeOutAction every n milliseconds until it returns false)
+% 
+%     /Animate { 
+% 	{
+% 	    newprocessgroup
+%     	    createevent dup /Name /AnimateTimeOut put expressinterest
+% 	    createevent dup /Name /AnimateTimeOut put
+% 	    120 {
+% 		dup begin
+% 		    /TimeStamp currenttime DeltaTime add def
+% 		    /Process currentprocess def
+% 		end sendevent
+% 		awaitevent
+% 		TimeOutAction
+% 		{ exit } not if
+% 	    } repeat
+% 	} fork pop
+%     } def
+
+end % EmacsDict
