@@ -18,6 +18,8 @@
 #include "SysSignal.h"
 
 #include "event.h"		/* for EventCode et al */
+#include <sys/fcntl.h>		/* O_NDELAY, F_SETFL; SunOS 4.1 does not
+				   get these from sgtty.h */
 
 
 #if !(SYS_4_2 || SYS_4_1 || SYS_V)
