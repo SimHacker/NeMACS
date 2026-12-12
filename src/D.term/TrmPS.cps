@@ -134,6 +134,16 @@ cdef ps_versionok (v)	=> tVersionOk (v)
     tVersionOk tagprint
     typedprint
 
+% ps_lite begins the Lite package on a server with no lite toolkit of its own
+% (OpenWindows 3), and LiteBegin's writable stand-in for systemdict, so the
+% NeWS 1.1 code below runs there.  NeWS 1.1 and OpenWindows 2 have lite, and
+% are left as they are.
+%
+cdef ps_lite()
+    /LiteWindow where { pop } {
+	{ /Lite 3 0 findpackage beginpackage LiteBegin } stopped pop
+    } ifelse
+
 % ps_runfile loads the given file, returning nonzero if it succeeded.
 % This returns (via tagprint) zero if the given file was not loaded
 % successfully, either because it didn't exist or incurred some error.

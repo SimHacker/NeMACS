@@ -642,6 +642,8 @@ ServerConnect ()
     (void) signal (SIGPIPE, sigpipehandler);
 #endif
 
+    ps_lite ();
+
     {
 	int i = 0;
 	char *initfn = getenv ("PRESENTATION");
