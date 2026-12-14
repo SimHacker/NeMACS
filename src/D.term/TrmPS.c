@@ -1184,14 +1184,32 @@ SetCursor (up)
 }
 
 
+/* With no lines left to move, inserting or deleting lines still blanks
+ * the scroll region from curY down, as a terminal does: CalcID inserts at
+ * the region's last line and then draws the new line as if on a blank one.
+ */
+hidden
+PsBlankToRegionBottom ()
+{
+    register int row;
+
+    for (row = curY; row <= TTdesScrRegBottom; row++) {
+	DEBUG4 ("ps_blanks (%d, %d, %d);\n",
+		PCtoSX (1), PCtoSY (row), SCtoSX (TTColumns));
+	ps_blanks (PCtoSX (1), PCtoSY (row), SCtoSX (TTColumns));
+    }
+}
+
 hidden
 PsInslines (n)
 register int n;
 {
     register int nlines = TTdesScrRegBottom - curY + 1 - n;
 
-    if (nlines <= 0)
+    if (nlines <= 0) {
+	PsBlankToRegionBottom ();
         return;
+    }
     DEBUG4 ("ps_inslines (%d, %d, %d);\n",
 	    PCtoSY (curY), SCtoSY (n), SCtoSY (nlines));
     ps_inslines (PCtoSY (curY), SCtoSY (n), SCtoSY (nlines));
@@ -1203,8 +1221,10 @@ register int n;
 {
     register int        nlines = TTdesScrRegBottom - curY + 1 - n;
 
-    if (nlines <= 0)
+    if (nlines <= 0) {
+	PsBlankToRegionBottom ();
         return;
+    }
     DEBUG4 ("ps_dellines (%d, %d, %d);\n",
 	    PCtoSY (curY), SCtoSY (n), SCtoSY (nlines));
     ps_dellines (PCtoSY (curY), SCtoSY (n), SCtoSY (nlines));
